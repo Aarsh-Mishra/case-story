@@ -41,7 +41,7 @@
 
 **Purpose:** start a report quickly and make saved work findable after login.
 
-**Content:** greeting from Mitra; one main “Report a problem” button; language selection; if prior records exist, show up to three compact rows with category, area, date, and prototype status; quiet sign-out control. Empty state has no list box.
+**Content:** a short Mitra welcome; one main “Tell Mitra what needs attention” action; language choice for Hindi, Hinglish, or English; if prior records exist, show up to three compact rows with issue group, area, date, and prototype status; quiet sign-out control. Empty state has no list box.
 
 **Mobile:** main action near the top; recent rows form a short list below. Keep the page scroll short.
 
@@ -53,7 +53,7 @@
 
 **Purpose:** let the resident speak the problem and location in their normal language.
 
-**Content:** short spoken/text prompt, Hindi/English voice selection, explicit microphone disclosure/consent before the browser listens, small listening animation around Mitra, live transcript, separate area/landmark follow-up if missing, a clear stop/continue action, and a quiet typed fallback.
+**Content:** a short spoken/text prompt, Hindi/Hinglish/English choice, explicit microphone disclosure/consent before the browser listens, small listening animation around Mitra, live transcript, and only the follow-up details that are missing (for example, the issue group, landmark, or how long it has been happening). Include a clear stop/continue action and a quiet typed fallback.
 
 **Mobile:** one stacked conversation view; one active listening state at a time; keep the keyboard and next action visible when a person types.
 
@@ -95,5 +95,5 @@
 - No horizontal scroll, clipped form labels, or off-screen primary buttons.
 - Ensure the mobile design is not simply a squeezed desktop layout.
 - Confirm the same Mitra illustration and colors follow the Canva page set.
-- Test long Hindi/Hinglish text, long email addresses, validation errors, and empty recent reports.
+- Test Hindi, Hinglish, and English transcripts, including a code-switched phrase; keep the typed correction fallback available if recognition is unclear. Also check long email addresses, validation errors, and empty recent reports.
 - Screen readers announce labels, validation, listening state, and save result.

@@ -9,7 +9,7 @@
 - **Database:** PostgreSQL. Use Drizzle ORM for typed schema and version-controlled SQL migrations.
 - **Shared contracts:** `packages/contracts` for Zod request/response schemas and types used by both web and API packages.
 - **Authentication:** email/password sign-up and login; Argon2id password hashes; signed JWT with a 24-hour `exp`; recommended delivery through an `HttpOnly`, `Secure`, `SameSite` cookie.
-- **Voice:** browser speech recognition and speech synthesis for the first key-free prototype, behind a replaceable voice adapter. No microphone audio is uploaded to Case Story or saved in PostgreSQL. Whether browser speech processing uses an online service depends on the browser and must be disclosed.
+- **Voice:** browser speech recognition and speech synthesis for the first key-free prototype, behind a small replaceable voice adapter. Hindi, Hinglish, and English are the intended prototype modes. Check recognition quality early; code-switching behavior depends on the browser and must not be promised unless tested. No microphone audio is uploaded to Case Story or saved in PostgreSQL. Whether browser speech processing uses an online service depends on the browser and must be disclosed.
 - **Local launch:** Docker Compose starts the web/API container and PostgreSQL. No OpenAI, Google, or government-service secret is needed to start the app. If an optional provider feature is later added, it remains disabled with a clear “key not set” message when no key is configured.
 
 React components support a small, focused page flow; Vite provides the development server and production build; Tailwind integrates directly with Vite; Fastify supports typed routes and plugins; Drizzle supports PostgreSQL and versioned migrations. See the official links under [References](#references).
@@ -79,8 +79,8 @@ The exact structure can be simplified during implementation approval. Do not cre
 | `id` | UUID primary key | Internal identifier. |
 | `user_id` | UUID foreign key to `users.id` | Every read is scoped to the authenticated user. |
 | `reference` | TEXT, unique | Friendly demo receipt reference. Clearly marked as a prototype reference, not a government ticket. |
-| `category` | TEXT or constrained enum | Initial categories are pending product confirmation. |
-| `description` | TEXT | User-reviewed description. |
+| `category` | TEXT or constrained enum | One of a small set of civic issue groups, not a single hardcoded issue. |
+| `description` | TEXT | User-reviewed description of the specific issue. |
 | `location_text` | TEXT | Area/landmark supplied and reviewed by the resident. No precise GPS required in this prototype. |
 | `language` | TEXT | Voice language chosen for the session. |
 | `status` | TEXT | Prototype-only state such as `saved`; must not imply municipal progress. |

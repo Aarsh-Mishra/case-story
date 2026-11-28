@@ -2,32 +2,37 @@
 
 ## Product in one sentence
 
-Case Story helps a resident explain a local civic problem by voice, check the details Mitra understood, and save a clear complaint record.
+Case Story helps residents explain neighbourhood civic issues by voice, answer a few clarifying questions, and save a clear complaint record they have checked.
 
 ## The problem
 
-People often have to type, tap through forms, or explain the same local problem more than once when they report an issue. That can be difficult when someone is on a phone, has limited time, prefers speaking, or is more comfortable in Hindi or Hinglish than writing a formal description.
+Residents who want to raise a neighbourhood issue often have to navigate forms, type a clear description, and provide the right details. This can be hard on a phone or when formal written English is not the language they are most comfortable using. Speaking lets them explain the issue naturally; a guided voice flow can ask for missing details and read the summary back before it is saved.
 
 ## Who it is for
 
-Residents in India who want to report a problem in their neighbourhood, especially people who find long forms or typing on a phone inconvenient. The example used in the prototype is a resident reporting that garbage has not been collected for three days near Shanti Nagar, lane 4.
+Residents in India who want to prepare a clear complaint about a neighbourhood civic issue, especially people who find long forms or typing on a phone inconvenient. The workflow can fit issues such as waste collection, damaged roads, water supply, drainage, or streetlights. These are examples of the same intake task, not separate products.
 
 ## Product flow
 
 1. A resident creates an account or signs in.
-2. Mitra asks what is happening. The resident speaks in Hindi or English; the interface keeps a simple typed fallback.
-3. Mitra asks for the area or a nearby landmark if it was not provided.
-4. Case Story shows the issue, category, and location in plain language. The resident can edit any field and hear the summary read back.
+2. Mitra asks what is happening. The resident speaks in Hindi, Hinglish, or English; the interface keeps a simple typed fallback.
+3. Mitra asks only for useful missing details, such as the type of issue, nearby area or landmark, and how long it has been happening.
+4. Case Story shows the issue, category, and location in plain language. The resident can correct the details by speaking or typing, then hear the summary read back.
 5. After the resident confirms, Case Story stores the complaint under their account and shows a receipt.
 
-The interaction is voice-first because speaking is the main way to describe the problem and answer the follow-up. Reviewing and correcting the transcript is a safety and trust step, not a substitute for the spoken flow.
+The interaction is voice-first because speaking is the main way to describe the issue, answer follow-up questions, and correct the summary. Reviewing the result is a trust step, not a substitute for the spoken flow.
+
+## Demo example
+
+The demo video should use one fictional complaint from start to finish so reviewers can see the flow clearly. The example is only a demonstration of the broader civic-complaint workflow; it does not limit Case Story to that one issue. Use a brief example such as a resident describing a broken streetlight or uncollected waste, then show Mitra asking for a landmark, reading the summary back, accepting a spoken correction, and saving the checked record.
 
 ## What the Round 2 prototype does
 
 - Provides simple sign-up and login screens.
 - Issues a signed JWT that expires after 24 hours; the proposed delivery/storage method is in [Agreed decisions](decisions.md).
 - Uses PostgreSQL for account and confirmed complaint records.
-- Captures a spoken issue and location when the browser supports the selected speech features.
+- Supports Hindi, Hinglish, and English as the intended prototype languages; the selected browser speech capability must be checked early, with typed correction available.
+- Captures a spoken issue and relevant location details when the browser supports the selected speech features.
 - Lets the resident review and correct the complaint before saving.
 - Shows the new record and reference after saving.
 - Demonstrates one end-to-end flow with fictional details.

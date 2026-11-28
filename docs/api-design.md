@@ -56,7 +56,7 @@ Clears the auth cookie and returns `204`. If immediate invalidation of a copied 
 
 ### `GET /api/complaints?limit=3`
 
-Returns the current user's recent saved records, newest first. Limit is capped (for example, at 20). Used by the compact home screen. Never return other users' records.
+Returns the current user's recent saved civic issue records, newest first. Limit is capped (for example, at 20). Used by the compact home screen. Never return other users' records. Categories represent issue groups such as roads, waste, water/drainage, and streetlights; the specific complaint stays in the resident-reviewed description.
 
 Response `200`:
 
@@ -66,9 +66,9 @@ Response `200`:
     {
       "id": "uuid",
       "reference": "CS-7F3A21",
-      "category": "Garbage collection",
-      "description": "Garbage has not been collected for three days.",
-      "location": "Shanti Nagar, lane 4",
+      "category": "Streetlights",
+      "description": "The streetlight near the park entrance has not worked for a week.",
+      "location": "Near the park entrance",
       "status": "saved",
       "createdAt": "2026-11-28T10:00:00.000Z"
     }
@@ -84,10 +84,10 @@ Request:
 
 ```json
 {
-  "category": "Garbage collection",
-  "description": "Garbage has not been collected for three days.",
-  "location": "Shanti Nagar, lane 4",
-  "language": "hi-IN",
+  "category": "Streetlights",
+  "description": "The streetlight near the park entrance has not worked for a week.",
+  "location": "Near the park entrance",
+  "language": "Hinglish",
   "consent": true
 }
 ```
@@ -99,9 +99,9 @@ Response `201`:
   "complaint": {
     "id": "uuid",
     "reference": "CS-7F3A21",
-    "category": "Garbage collection",
-    "description": "Garbage has not been collected for three days.",
-    "location": "Shanti Nagar, lane 4",
+    "category": "Streetlights",
+    "description": "The streetlight near the park entrance has not worked for a week.",
+    "location": "Near the park entrance",
     "status": "saved",
     "createdAt": "2026-11-28T10:00:00.000Z"
   },
