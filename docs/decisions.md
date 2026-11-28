@@ -13,7 +13,7 @@ This file records the settled product scope and current local implementation cho
 | Issue flow | Resident speaks, answers only necessary follow-ups, reviews/corrects, and confirms sharing. A coordinator triages and assigns; a responder or coordinator posts progress; the resident sees the status and update history. |
 | Issue types | Shared community services and maintenance, including water supply, cleaning/waste, lighting, lifts, and repairs. No single issue defines the product. |
 | Issue visibility | Reporter sees their own issues; coordinators see the community queue; responders see issues assigned to them. No resident-wide public feed by default. All issue updates shown in the prototype are visible to the reporter and responsible team. |
-| Languages | Hindi, Hinglish, and English are the intended prototype language options. A typed correction path remains available. Do not promise reliable code-switching until tested. |
+| Languages | Hindi, Hinglish, and English are the intended prototype language options. The report step is voice-only; transcript correction happens during review. Do not promise reliable code-switching until tested. |
 | Integrations | Case Story is a standalone product. It does not depend on government or municipal systems, and the prototype does not submit issues to them. |
 | Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report through team assignment/update to a visible resolution. The demo issue is illustrative only. |
 | Simplicity | Keep the prototype to the complete resident-to-team loop. No public feed, analytics dashboard, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
@@ -48,7 +48,7 @@ This file records the settled product scope and current local implementation cho
 
 1. Correct the shared Canva draft's inconsistent issue description, date correction, and timeline details; do not copy its current inconsistencies into the demo.
 2. Review the implementation against the updated screen set and decide whether to approve Canva exports as a closer visual reference.
-3. Check speech recognition support and quality in target demo browsers. Browser speech is the approved prototype approach, with typed entry available; Pipecat is not selected.
+3. Browser speech recognition is the prototype approach. The report step is voice-only, with transcript and detail correction in review; unsupported browsers explain the limitation. Pipecat is not selected.
 
 ## Explicitly out of scope for this prototype
 

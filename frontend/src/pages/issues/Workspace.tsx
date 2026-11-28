@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { statusLabel, type Community, type Issue } from '../../models';
 
-type IssueFilter = 'all' | 'open' | 'resolved' | 'needs_info';
+type IssueFilter = 'all' | 'open' | 'resolved';
 
 type WorkspaceProps = {
   community: Community;
@@ -19,43 +19,37 @@ export function Workspace({ community, issues, busy, onReport, onOpen, onCreateI
     ? issues
     : filter === 'open'
       ? issues.filter((issue) => issue.status !== 'resolved')
-      : issues.filter((issue) => issue.status === filter);
-  return <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-4xl flex-col px-4 py-10 sm:px-6 sm:py-16">
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div><p className="mb-1 text-xs font-semibold text-case-muted">{role === 'resident' ? 'Your issues' : role === 'coordinator' ? 'Coordinator' : 'Responder'}</p>
-        <h1 className="text-2xl font-semibold">{role === 'resident' ? 'Your reports' : role === 'coordinator' ? 'Community issues' : 'Assigned issues'}</h1></div>
-      {role === 'resident' && <button className="min-h-11 rounded-lg bg-case-coral px-4 text-sm font-semibold text-white" onClick={onReport}>+ Report an issue</button>}
+      : issues.filter((issue) => issue.status === 'resolved');
+  return <main className="mx-auto w-full max-w-5xl px-4 py-8 font-sans sm:px-6 sm:py-12">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      {role === 'resident'
+        ? <div className="flex items-center gap-3"><img className="h-12 w-12 rounded-full object-cover object-top" src="/mitra.webp" alt="" /><div><p className="text-sm font-semibold">Hi, I’m Mitra.</p><h1 className="text-xl font-semibold">What needs attention?</h1><p className="mt-1 text-xs text-case-muted">Speak in Hindi, Hinglish, or English.</p></div></div>
+        : <h1 className="text-xl font-semibold">{role === 'coordinator' ? 'Community issues' : 'Assigned issues'}</h1>}
+      {role === 'resident' && <button className="min-h-12 rounded-lg bg-case-coral px-5 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={onReport}>Tell Mitra</button>}
+      {role === 'coordinator' && <details className="relative text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-3 py-2.5 transition-colors hover:bg-case-canvas">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-44 rounded-lg border border-case-line bg-white p-1 shadow-lg"><button className="block w-full rounded px-3 py-2 text-left transition-colors hover:bg-case-canvas" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button><button className="block w-full rounded px-3 py-2 text-left transition-colors hover:bg-case-canvas" onClick={() => onCreateInvite('responder')} disabled={busy}>Invite responder</button></div></details>}
     </div>
 
-    {role === 'coordinator' && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-case-line bg-case-paper p-3">
-      <span className="text-sm text-case-muted">{issues.length} {issues.length === 1 ? 'issue' : 'issues'}</span>
-      <div className="flex gap-2"><button className="rounded-md border border-case-line px-3 py-2 text-xs" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button><button className="rounded-md border border-case-line px-3 py-2 text-xs" onClick={() => onCreateInvite('responder')} disabled={busy}>Invite responder</button></div>
-    </div>}
-
-    {role !== 'resident' && <div className="mb-3 flex flex-wrap gap-2" aria-label="Filter issues">
+    {role !== 'resident' && issues.length > 0 && <div className="mb-3 flex gap-1 border-b border-case-line" aria-label="Filter issues">
       {([
-        ['all', 'All issues', issues.length],
-        ['open', 'Open', issues.filter((issue) => issue.status !== 'resolved').length],
-        ['needs_info', 'Needs info', issues.filter((issue) => issue.status === 'needs_info').length],
-        ['resolved', 'Resolved', issues.filter((issue) => issue.status === 'resolved').length],
-      ] as const).map(([value, label, count]) => <button
+        ['all', 'All'],
+        ['open', 'Open'],
+        ['resolved', 'Resolved'],
+      ] as const).map(([value, label]) => <button
         key={value}
         type="button"
-        className={`rounded-full border px-3 py-2 text-xs ${filter === value ? 'border-case-ink bg-case-ink text-white' : 'border-case-line bg-case-paper text-case-muted'}`}
+        className={`border-b-2 px-3 py-2 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none ${filter === value ? 'border-case-coral text-case-ink' : 'border-transparent text-case-muted'}`}
         aria-pressed={filter === value}
         onClick={() => setFilter(value)}
-      >{label} <span className="ml-1 opacity-70">{count}</span></button>)}
+      >{label}</button>)}
     </div>}
 
     {visibleIssues.length
-      ? <div className="divide-y divide-case-line overflow-hidden rounded-xl border border-case-line bg-case-paper">{visibleIssues.map((issue) => <button className="flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left hover:bg-case-canvas sm:px-5" key={issue.id} onClick={() => onOpen(issue.id)}>
+      ? <div className="divide-y divide-case-line overflow-hidden rounded-xl border border-case-line bg-case-paper">{visibleIssues.map((issue) => <button className="flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left transition-colors duration-150 hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-case-coral motion-reduce:transition-none sm:px-5" key={issue.id} onClick={() => onOpen(issue.id)}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issue.category === 'water_supply' ? '≈' : '⌁'}</span>
         <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issue.title}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location} · {formatRelative(issue.updatedAt)}</small></span>
         <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
       </button>)}</div>
-      : <div className="rounded-xl border border-dashed border-case-line bg-case-paper px-5 py-12 text-center"><h2 className="text-lg font-semibold">{role === 'resident' ? 'No reports yet' : filter === 'all' ? 'No issues yet' : `No ${filter === 'needs_info' ? 'issues waiting for details' : filter + ' issues'}`}</h2><p className="mt-2 text-sm text-case-muted">{role === 'resident' ? 'Report a community issue to get started.' : 'New reports will appear here.'}</p>{role === 'resident' && <button className="mt-5 rounded-lg bg-case-coral px-4 py-3 text-sm font-semibold text-white" onClick={onReport}>Report an issue</button>}</div>}
-
-    <footer className="mt-6 text-xs text-case-muted">Private to {community.name}</footer>
+      : <p className="py-10 text-center text-sm text-case-muted">{role === 'resident' ? 'Your reports will appear here.' : filter === 'all' ? 'No issues yet.' : `No ${filter} issues.`}</p>}
   </main>;
 }
 

@@ -37,16 +37,16 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - [x] Organize the frontend around a central React Router and the page → logic → CRUD → API flow.
 - [x] Organize the FastAPI backend into router → logic → CRUD → Pydantic models, with database, auth, errors, and structured logging in infrastructure.
 - [x] Complete local dependency locks, frontend build, backend import/OpenAPI smoke checks, and Compose configuration check for the new stack.
-- [x] Complete resident home/community entry, voice or typed report, review and explicit share, private issue history/reply, coordinator queue/filter/assignment/update, and responder progress/resolution.
+- [x] Complete resident home/community entry, voice report, transcript/detail review and explicit share, private issue history/reply, coordinator queue/filter/assignment/update, and responder progress/resolution.
 - [x] Preserve existing `/api/v1` routes and database model. Breaking API changes use `/api/v2` with a migration and compatibility note.
 - [x] Enforce community/privacy boundaries in the API; no government integration or public issue feed is present.
 
 ### 4. Local data and validation
 
-- [ ] Back up existing local database data before resetting this project's demo database; retain the dump outside the repository.
-- [ ] Apply reviewed migrations and seed one coherent fictional community journey.
+- [x] Back up existing local database data before resetting this project's demo database; retain the verified dump outside the repository at `%TEMP%\case-story-before-reset-20261128.dump`.
+- [x] Keep normal startup schema-only; make fictional community and role data an explicit local test fixture.
 - [ ] Add/run API access and status-transition tests plus Playwright coverage for resident → coordinator → responder → resident resolution.
-- [ ] Validate speech consent/support and typed fallback, responsive layouts, keyboard/screen-reader states, safe logs, Docker Compose startup, and builds.
+- [ ] Validate browser speech support and microphone flow, transcript review, responsive layouts, keyboard/screen-reader states, safe logs, Docker Compose startup, and builds.
 - [ ] Review final screenshots against approved Canva references and update this checklist with evidence and any remaining limitations.
 
 ## Design and demo defaults
@@ -56,7 +56,7 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - Supplemental visual source: earlier resident-only UI set, only where it fills a genuine gap.
 - Canonical demonstration: Shanti Apartments parking-area water leak; resident corrects that it began the day before yesterday; coordinator assigns Maintenance and posts progress; responder resolves it; resident sees the same issue history.
 - User roles: resident, coordinator, responder. A resident sees only their own reports, a coordinator sees their community queue, and a responder sees issues assigned to them.
-- Voice: guided browser speech with explicit microphone disclosure/consent and typed correction fallback; no audio is sent to the Case Story API.
+- Voice: guided browser speech with transcript preview and correction on the review step; the browser handles microphone permission, and audio is not sent to the Case Story API.
 - Local database reset: only the project's demo database/volume, after a verified backup. No other Docker data is in scope.
 - No deployment, hosted services, remote GitHub workflow operations, or GitHub Actions.
 
@@ -81,3 +81,5 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 | 2026-11-28 | Mitra artwork | Exported and reviewed the separate female Mitra reference, cropped the character art to a 42 KB WebP, and replaced the CSS-drawn avatar in the sign-in and voice flow. The eight-slide deck remains unchanged. Local browser preview and Docker runtime checks are still blocked by socket access in this environment. |
 | 2026-11-28 | Community switcher | Added an accessible top-bar selector for accounts in more than one community. It loads the new community's issues and coordinator members before switching screens, avoiding stale issue history on a failed load. Frontend production build passes. |
 | 2026-11-28 | Minimal Tailwind UI | Replaced authored frontend CSS with Tailwind utilities across the shell and all pages. Reduced reporting to a short describe step and an editable detail review before explicit sharing; removed decorative report mockup and demo-fill link. Mobile view checked at 390px. `npm run build`, nine backend tests, Compose config, and a real frontend container rebuild pass. Durable Playwright coverage remains unavailable because npm registry access failed; no test dependency or scaffolding was kept. |
+| 2026-11-28 | Voice-first simplification | Made the home screen's report action primary and removed duplicate status/helper blocks from team views. Reduced responder updates to one note field. Added a local UI font stack with Hindi fallbacks and no remote font request. Desktop sign-in, resident home/report/review, coordinator queue, and resident timeline reviewed; mobile recheck and full design approval remain pending. |
+| 2026-11-28 | Voice-only report and clean startup | Removed text entry from the report step and retained transcript/detail correction in review. Removed the microphone checkbox; the browser handles its own permission prompt and the page explains browser speech processing. Normal backend startup now applies migrations without creating demo accounts or communities; the optional fixture remains manual. Backed up the local database, cleared its known demo/test rows, and verified zero users, communities, memberships, issues, and events. Tailwind-only spacing and transitions were reviewed on sign-in, resident home/report/review, issue detail, coordinator queue, and fresh-community onboarding. |

@@ -8,7 +8,7 @@
 - Mobile is the resident's primary layout. The coordinator queue should be comfortable on a laptop and still usable on a phone.
 - Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
 - Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
-- Keep clear listening, stopped, correction, loading, empty, error, and saved states. Provide typed entry if speech is unavailable or unclear.
+- Keep clear listening, stopped, correction, loading, empty, error, and saved states. Explain clearly if speech is unavailable.
 
 ## Page 1 — Sign up / sign in
 
@@ -54,13 +54,13 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** resident.
 
-**Content:** short prompt; language choice; microphone explanation and consent before capture; small listening animation around Mitra; the resident's words as they are recognized; one follow-up at a time for missing issue type, building/area, landmark, or start time; stop and continue controls; quiet typed fallback.
+**Content:** short prompt; language choice; one-sentence browser speech-processing disclosure; a large speak/stop control; transcript preview; one follow-up at a time for missing issue type, building/area, landmark, or start time. No text-entry field on this step.
 
 **Mobile:** one stacked conversation; keep the latest question and next action visible above the keyboard.
 
 **Laptop:** comfortable centered conversation column with Mitra beside the prompt, no large dashboard panel.
 
-**API:** none while the resident speaks. The browser holds unconfirmed text. If recognition is uncertain, ask the resident to correct it or type the detail.
+**API:** none while the resident speaks. The browser holds unconfirmed text. If recognition is uncertain, ask the resident to repeat or correct it in review.
 
 ## Page 5 — Review and share
 

@@ -21,7 +21,7 @@ export default function AppRouter() {
   }
 
   return (
-    <div className="min-h-screen bg-case-canvas text-case-ink">
+    <div className="min-h-screen bg-case-canvas font-sans text-case-ink">
       <TopBar story={story} />
       <GlobalMessage story={story} />
       <AppRoutes story={story} />
@@ -104,24 +104,23 @@ function TopBar({ story }: { story: Story }) {
   if (!email) return null;
 
   return (
-    <header className="flex min-h-16 items-center justify-between border-b border-case-line bg-case-paper px-4 sm:px-7">
-      <Link className="flex items-center gap-2.5 font-bold tracking-tight text-case-ink" to="/issues" aria-label="Case Story home">
-        <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">cs</span>
-        <span>case story</span>
-      </Link>
-      <div className="flex items-center gap-2 sm:gap-5">
-        {story.community && (story.communities.length > 1
-          ? <label className="flex items-center rounded-full bg-orange-50 px-2 py-2 text-xs text-case-ink"><span className="mr-2 h-2 w-2 rounded-full bg-case-sage" /><select
-            className="max-w-32 bg-transparent text-xs outline-none sm:max-w-48"
-            aria-label="Switch community"
-            value={story.community.id}
-            onChange={(event) => void story.switchCommunity(event.target.value)}
-            disabled={story.busy}
-          >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
-          : <span className="max-w-32 truncate rounded-full bg-orange-50 px-3 py-2 text-xs sm:max-w-none">{story.community.name}</span>)}
-        <div className="flex items-center gap-2 text-xs text-case-muted">
-          <span className="hidden max-w-48 truncate sm:inline">{email}</span>
-          <button className="px-1 py-2 font-semibold hover:text-case-ink" onClick={() => void story.signOut()}>Sign out</button>
+    <header className="border-b border-case-line bg-case-paper">
+      <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
+        <Link className="flex items-center gap-2.5 font-bold tracking-tight text-case-ink transition-opacity hover:opacity-80" to="/issues" aria-label="Case Story home">
+          <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">cs</span>
+          <span>case story</span>
+        </Link>
+        <div className="flex items-center gap-2 sm:gap-5">
+          {story.community && (story.communities.length > 1
+            ? <label className="flex items-center rounded-full bg-orange-50 px-2 py-2 text-xs text-case-ink"><span className="mr-2 h-2 w-2 rounded-full bg-case-sage" /><select
+              className="max-w-32 bg-transparent text-xs outline-none sm:max-w-48"
+              aria-label="Switch community"
+              value={story.community.id}
+              onChange={(event) => void story.switchCommunity(event.target.value)}
+              disabled={story.busy}
+            >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
+            : <span className="max-w-32 truncate rounded-full bg-orange-50 px-3 py-2 text-xs sm:max-w-none">{story.community.name}</span>)}
+          <button className="px-1 py-2 text-xs font-semibold text-case-muted transition-colors hover:text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => void story.signOut()}>Sign out</button>
         </div>
       </div>
     </header>
@@ -133,7 +132,7 @@ function GlobalMessage({ story }: { story: Story }) {
   if (!message) return null;
 
   const isError = Boolean(story.error);
-  return <div className={`fixed left-1/2 top-20 z-20 flex w-[min(600px,calc(100%-2rem))] -translate-x-1/2 items-center justify-between rounded-lg border px-4 py-3 text-sm shadow-lg ${isError ? 'border-red-200 bg-red-50 text-red-900' : 'border-green-200 bg-green-50 text-green-900'}`} role={isError ? 'alert' : 'status'}>
-    {message}<button className="ml-3 text-lg" onClick={story.dismissMessage} aria-label="Dismiss">×</button>
+  return <div className={`mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-4xl items-center justify-between rounded-lg border px-4 py-3 text-sm ${isError ? 'border-red-200 bg-red-50 text-red-900' : 'border-green-200 bg-green-50 text-green-900'}`} role={isError ? 'alert' : 'status'}>
+    {message}<button className="ml-3 text-lg transition-opacity hover:opacity-60" onClick={story.dismissMessage} aria-label="Dismiss">×</button>
   </div>;
 }

@@ -31,7 +31,6 @@ interface ResidentReportFlowProps {
 }
 
 export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, onCancel, busy }: ResidentReportFlowProps) {
-  const [consented, setConsented] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const recognizerRef = useRef<SpeechRecognitionLike | null>(null);
@@ -49,12 +48,8 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
 
   const startListening = () => {
     setVoiceError('');
-    if (!consented) {
-      setVoiceError('Please read and accept the microphone note before listening.');
-      return;
-    }
     if (!SpeechRecognitionCtor) {
-      setVoiceError('Speech recognition is unavailable in this browser. Type your report instead.');
+      setVoiceError('Voice reporting is unavailable in this browser. Open Case Story in a browser with speech recognition.');
       return;
     }
 
@@ -71,7 +66,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
       }));
     };
     recognizer.onerror = () => {
-      setVoiceError('I couldn’t catch that. Try again or type the detail.');
+      setVoiceError('I couldn’t catch that. Try again or correct the transcript during review.');
       setListening(false);
     };
     recognizer.onend = () => setListening(false);
@@ -80,7 +75,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
       recognizer.start();
       setListening(true);
     } catch {
-      setVoiceError('I couldn’t start listening. You can type your report instead.');
+      setVoiceError('I couldn’t start listening. Check microphone access and try again.');
       setListening(false);
     }
   };
@@ -111,7 +106,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
 
   return <main className="mx-auto w-full max-w-2xl px-4 py-4 sm:px-6 sm:py-8">
     <div className="mb-5 flex items-center justify-between">
-      <button className="py-2 text-sm font-medium text-case-muted hover:text-case-ink" onClick={step === 'review' ? () => setStep('report') : onCancel}>
+      <button className="py-2 text-sm font-medium text-case-muted transition-colors hover:text-case-ink" onClick={step === 'review' ? () => setStep('report') : onCancel}>
         <span aria-hidden="true">←</span> {step === 'review' ? 'Back to report' : 'Back to home'}
       </button>
       <div className="text-xs font-medium text-case-muted" aria-label={`Step ${step === 'report' ? '1' : '2'} of 2`}>
@@ -119,54 +114,35 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
       </div>
     </div>
 
-    {step === 'report' ? <section className="rounded-2xl border border-case-line bg-case-paper p-5 shadow-sm sm:p-8">
-        <div className="mb-5 flex items-center gap-3">
-          <img className="h-12 w-12 rounded-full object-cover object-top" src="/mitra.webp" alt="" />
+    {step === 'report' ? <section className="rounded-2xl border border-case-line bg-case-paper p-5 shadow-sm sm:p-6">
+        <div className="mb-3 flex items-center gap-3">
+          <img className="h-10 w-10 rounded-full object-cover object-top" src="/mitra.webp" alt="" />
           <div><strong className="block text-sm">Mitra</strong><span className="text-xs text-case-muted">Your community helper</span></div>
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight">What needs attention?</h1>
-        <p className="mb-5 mt-2 text-sm text-case-muted">Tell us what happened. You can review it before sharing.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">What needs attention?</h1>
+        <p className="mb-3 mt-1 text-sm text-case-muted">Speak in Hindi, Hinglish, or English. Your browser may process speech to create a transcript.</p>
 
-        <div className="mb-4 inline-flex gap-1 rounded-full border border-case-line bg-case-canvas p-1" aria-label="Choose your language">
+        <div className="mb-3 inline-flex gap-1 rounded-full border border-case-line bg-case-canvas p-1" aria-label="Choose your language">
           {(['Hindi', 'Hinglish', 'English'] as const).map((language) => <button
             key={language}
             type="button"
-            className={`rounded-full px-3 py-2 text-xs ${draft.language === language ? 'bg-case-coral font-semibold text-white' : 'text-case-muted'}`}
+            className={`rounded-full px-3 py-2 text-xs transition-colors duration-150 motion-reduce:transition-none ${draft.language === language ? 'bg-case-coral font-semibold text-white' : 'text-case-muted'}`}
             aria-pressed={draft.language === language}
             onClick={() => update('language', language)}
           >{language}</button>)}
         </div>
 
         <form className="space-y-4" onSubmit={review}>
-          <label className="block text-sm font-semibold">
-            What happened?
-            <textarea
-              className="mt-2 min-h-28 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal leading-6 focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20"
-              rows={3}
-              maxLength={1200}
-              value={draft.description}
-              onChange={(event) => update('description', event.target.value)}
-              placeholder="For example: Hamare parking area mein paani leak ho raha hai…"
-              required
-            />
-          </label>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              className={`min-h-10 rounded-full border px-4 text-sm font-semibold ${listening ? 'border-case-coral bg-case-coral text-white' : 'border-orange-200 bg-orange-50 text-orange-900'}`}
-              aria-pressed={listening}
-              onClick={listening ? stopListening : startListening}
-            >{listening ? 'Stop listening' : 'Tap to speak'}</button>
-          </div>
-
-          <label className="flex items-start gap-2 text-xs leading-5 text-case-muted">
-            <input className="mt-1 h-4 w-4 accent-case-coral" type="checkbox" checked={consented} onChange={(event) => setConsented(event.target.checked)} />
-            <span>Some browsers send speech to their recognition service. Case Story does not store audio.</span>
-          </label>
+          {SpeechRecognitionCtor ? <button
+            type="button"
+            className={`mx-auto flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-orange-100 text-sm font-semibold text-white shadow-sm transition duration-150 active:scale-95 motion-reduce:transition-none ${listening ? 'bg-red-700' : 'bg-case-coral'}`}
+            aria-pressed={listening}
+            onClick={listening ? stopListening : startListening}
+          ><MicrophoneIcon />{listening ? 'Stop' : 'Speak'}</button> : <p className="text-center text-sm text-case-muted">Voice reporting is unavailable in this browser. Open Case Story in a browser with speech recognition.</p>}
 
           {voiceError && <p className="text-sm text-red-700" role="alert">{voiceError}</p>}
-          <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={busy}>{busy ? 'Please wait…' : 'Continue to review'} <span aria-hidden="true">→</span></button>
+          {draft.description && <p className="rounded-lg bg-case-canvas p-4 text-sm leading-6" aria-live="polite"><span className="mb-1 block text-xs font-semibold text-case-muted">Transcript</span>{draft.description}</p>}
+          <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy || !draft.description.trim()}>{busy ? 'Please wait…' : 'Continue to review'} <span aria-hidden="true">→</span></button>
         </form>
     </section> : <div>
       <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); onShare(); }}>
@@ -178,14 +154,21 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
           <label className="block text-sm font-semibold">Short title<input className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal" value={draft.title} onChange={(event) => update('title', event.target.value)} required minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
           <label className="block text-sm font-semibold">Where is it?<input className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal" value={draft.location} onChange={(event) => update('location', event.target.value)} required maxLength={180} placeholder="Area or nearby landmark" /></label>
           <label className="block text-sm font-semibold">Issue type<select className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal" value={draft.category} onChange={(event) => update('category', event.target.value as IssueCategory)}>{issueCategories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <button type="button" className="text-sm font-semibold text-green-800" onClick={readBack}>Hear report</button>
+          <button type="button" className="text-sm font-semibold text-green-800 transition-colors hover:text-green-950" onClick={readBack}>Hear report</button>
           <p className="border-t border-case-line pt-3 text-xs text-case-muted">Only your community team will see this report.</p>
         </section>
         <div className="flex items-center justify-between gap-3">
-          <button type="button" className="py-3 text-sm font-semibold text-case-muted" onClick={() => setStep('report')}>← Back</button>
-          <button type="submit" className="min-h-12 flex-1 rounded-lg bg-case-coral px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={busy}>{busy ? 'Sharing…' : 'Share with my community team'} →</button>
+          <button type="button" className="py-3 text-sm font-semibold text-case-muted transition-colors hover:text-case-ink" onClick={() => setStep('report')}>← Back</button>
+          <button type="submit" className="min-h-12 flex-1 rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy}>{busy ? 'Sharing…' : 'Share with my community team'} →</button>
         </div>
       </form>
     </div>}
   </main>;
+}
+
+function MicrophoneIcon() {
+  return <svg className="mb-1 h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <rect x="9" y="2" width="6" height="12" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
+  </svg>;
 }

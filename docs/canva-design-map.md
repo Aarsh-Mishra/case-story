@@ -18,9 +18,11 @@ All eight slide previews were visually inspected. The common composition is warm
 | Action coral | `#F87B58` (related variants: `#FF7F5C`, `#F87052`) | Primary actions, active labels, microphone emphasis |
 | Warm surface | `#F8F0E8` / `#F6F1EC` | Main canvas and soft cards |
 | Sage status | `#7B9F70`, `#336436` | Progress/resolved status accents |
-| Font roles | Canva refs `YAFdJvAvvwQ,0` and `YAFdJsjyMsM,0` | Heading and supporting type; resolve display names and weights during export/inspection |
+| Font roles | Canva refs `YAFdJvAvvwQ,0` and `YAFdJsjyMsM,0` | The connector exposes font references but not display names; prototype uses a platform UI sans stack with Devanagari fallbacks |
 
 Use a compact token set and accessible contrast rather than copying every near-duplicate color. Keep the resident screen mobile-first and the coordinator workspace dense enough for laptop, while retaining the same cream/coral/espresso visual language. Build the controls as real web UI; the Canva device mockups and scene are references, not raster screenshots to stretch across the app.
+
+The implementation uses Tailwind's `font-sans` stack (`Segoe UI`, `Roboto`, `Noto Sans Devanagari`, `Nirmala UI`, then the platform sans-serif) so Hindi and English have local fallbacks without a remote font request. This is a practical UI choice until the Canva font names can be confirmed.
 
 The connector returns temporary thumbnail URLs, not stable page exports. Do not save those URLs as project assets. A full-resolution PNG export of the separate female Mitra reference was reviewed; its character art is cropped and optimized as [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). The exported page copy and background are not reused in the interface. The eight-slide Shared Issue Desk deck remains a draft and has no exported slide assets in the repository.
 
@@ -32,7 +34,7 @@ The Shared Issue Desk deck contains this content mismatch: the voice screen desc
 | --- | --- | --- | --- | --- |
 | 1 | Join community; sign in or create account | Auth and community entry | Any user / `auth`, `communities` | Keep account entry short; joining must show the community and granted role before acceptance. |
 | 2 | Resident home with private issue list | Workspace home | Resident / `issues` | Show only the current resident's issues and one prominent report action. |
-| 3 | Tell Mitra what needs attention | Voice-led report | Resident / `voice-intake` | Support Hindi, Hinglish, English, microphone consent, listening/stopped states, and typed fallback. |
+| 3 | Tell Mitra what needs attention | Voice-led report | Resident / `voice-intake` | Support Hindi, Hinglish, English, listening/stopped states, and a transcript preview. The browser handles its own microphone permission. |
 | 4 | Review issue and share with community team | Review and confirm | Resident / `voice-intake`, `issues` | Canonical issue is a parking-area water leak; correct transcript/details before sending; share only after explicit confirmation. |
 | 5 | Follow the issue through team updates | Issue detail and timeline | Resident / `issues` | Reuse the same issue identifier, location, status history, and update times as the team views. |
 | 6 | Coordinator issue queue | Team queue | Coordinator / `issues` | Functional status filters; concise list; no dashboard metrics or resident-wide feed. |

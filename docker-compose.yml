@@ -25,7 +25,6 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-case-story-signing-secret-change-before-sharing}
       WEB_ORIGIN: http://localhost:5173
       API_PORT: 3000
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-case-story-demo}
     ports:
       - "3000:3000"
     depends_on:
