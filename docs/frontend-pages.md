@@ -1,6 +1,6 @@
 # Frontend pages and API calls
 
-**Status: proposed page specification for the shared community issue desk. The existing Canva set is resident-side only; add the team screens before coding. Implementation still waits for explicit approval.**
+**Status: approved page specification for the local shared community issue desk prototype. The Canva deck remains a draft visual reference; keep its inconsistent demo copy out of the implementation.**
 
 ## Shared visual rules
 

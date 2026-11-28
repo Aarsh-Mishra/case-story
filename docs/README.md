@@ -14,11 +14,11 @@ This folder is the planning source of truth for Case Story's shared community is
 
 ## Approval boundary
 
-These are planning documents. **No application implementation should start until Aarsh explicitly approves the plan.** Updating and publishing planning documents does not approve writing app code, migrations, or deployments.
+These documents remain the product and technical source of truth. Aarsh approved the proposed local implementation baseline on 28 November 2026; local app code, migrations, and Docker Compose work may proceed. Deployment and live services remain separate from that approval.
 
 ## Source design rule
 
-Use the shared community issue desk Canva draft listed in [Canva design references](canva-designs.md) as the starting visual reference. It includes resident, coordinator, and responder screens, but still needs content cleanup and Aarsh's approval before implementation. Do not base the frontend on the separately supplied Eigi Landing HTML artifact or the older local HTML mock.
+Use the shared community issue desk Canva draft listed in [Canva design references](canva-designs.md) for broad visual direction only. Correct its demo content before treating it as a screen-by-screen reference. Do not base the frontend on the separately supplied Eigi Landing HTML artifact or the older local HTML mock.
 
 ## Hackathon requirements supplied by the participant
 

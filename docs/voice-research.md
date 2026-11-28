@@ -18,7 +18,7 @@ A natural resident exchange needs quick speech recognition, turn-end detection, 
 
 For the Round 2 prototype, start with guided resident turns: Mitra asks one short question, listens, asks for a missing building/area detail, and reads the issue back. The resident corrects it before it is shared with the community team. The coordinator then adds a simple written status/update, which the resident can read or hear in the app. Keep the voice interface behind a small replaceable adapter; do not add a realtime server pipeline unless browser speech fails the required language and reliability checks.
 
-This recommendation is **not approval to implement**. Pipecat has not been selected. Before choosing a realtime provider, compare Hindi/Hinglish accuracy, interruption handling, latency on mobile networks, noise handling, data retention, cost, and operation when the provider is unavailable.
+The guided browser speech recommendation is approved for the local prototype. Pipecat has not been selected. Check Hindi/Hinglish accuracy in the demo browsers; before choosing a realtime provider, compare interruption handling, latency on mobile networks, noise handling, data retention, cost, and operation when the provider is unavailable.
 
 ## Consent and handling
 

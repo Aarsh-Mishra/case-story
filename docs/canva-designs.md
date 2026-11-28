@@ -53,7 +53,7 @@ Before frontend implementation, extend the Canva reference with a small consiste
 6. Coordinator issue detail with assignment, status change, and visible update composer.
 7. Responder assigned-work list and issue update view; this may reuse the coordinator detail layout with fewer actions.
 
-Keep the resident interface friendly and voice-led; keep the team interface visually consistent but efficient. Do not add analytics cards or a public complaint feed. The proposed screen set is not yet created or approved.
+Keep the resident interface friendly and voice-led; keep the team interface visually consistent but efficient. Do not add analytics cards or a public complaint feed. The eight-slide draft exists, but its content needs cleanup and the revised design still needs approval as the screen-by-screen reference.
 
 ## Getting images into the project
 
@@ -61,4 +61,4 @@ The available Canva connector exposes design view links and expiring preview-thu
 
 ## Approval checkpoint
 
-The new shared-workspace Canva deck is still a draft and has content inconsistencies listed above. UI code should not be written until Aarsh reviews and approves the updated screens and plan.
+The new shared-workspace Canva deck is still a draft and has content inconsistencies listed above. Local implementation is approved using the finalized product and page specifications; treat Canva as broad visual guidance until the issue story, correction, and timeline are consistent and Aarsh approves the updated design.

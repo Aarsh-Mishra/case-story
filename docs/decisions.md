@@ -17,7 +17,7 @@ This file separates the product scope Aarsh asked to finalize from technical cho
 | Integrations | Case Story is a standalone product. It does not depend on government or municipal systems, and the prototype does not submit issues to them. |
 | Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report through team assignment/update to a visible resolution. The demo issue is illustrative only. |
 | Simplicity | Keep the prototype to the complete resident-to-team loop. No public feed, analytics dashboard, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
-| Code approval | Documentation and design planning may continue. App code, migrations, deployment, and live services must wait for Aarsh's explicit implementation approval. |
+| Code approval | Aarsh approved local app code, migrations, and Docker Compose on 28 November 2026. Deployment and hosted/live services remain outside that approval. |
 
 ## Confirmed technical requirements
 
@@ -30,7 +30,7 @@ This file separates the product scope Aarsh asked to finalize from technical cho
 | Readability | Keep code straightforward, with each module/file responsible for one clear task and small abstractions that help a new developer follow the flow. Avoid unnecessary layers and over-engineering. |
 | GitHub | Public project under Aarsh's personal `Aarsh-Mishra` account. Never run or add GitHub Actions workflows. |
 
-## Recommended implementation baseline (pending technical approval)
+## Approved local implementation baseline
 
 | Area | Recommendation | Reason |
 | --- | --- | --- |
@@ -44,13 +44,11 @@ This file separates the product scope Aarsh asked to finalize from technical cho
 | Workspace | npm workspaces: `apps/web`, `apps/api`, `packages/contracts` | Separate frontend/backend/shared contracts without introducing microservices. |
 | Local launch | Docker Compose starts app and PostgreSQL without AI-provider secrets | Satisfies the supplied hackathon launch rule. |
 
-## Remaining technical choices before coding
+## Remaining design and release work
 
-1. Approve or adjust the proposed stack, especially Drizzle ORM and the JWT-cookie transport.
-2. Decide whether the demo community is created through the UI or seeded with an invitation code; the product model supports both.
-3. Confirm whether coordinators can invite other coordinators in the first version. The proposed API starts with one coordinator who can invite residents/responders.
-4. Test Hindi/Hinglish/English recognition in target browsers and choose the voice adapter; Pipecat is researched but not selected.
-5. Update and approve the Canva screens to include the coordinator queue and issue detail/status flow before coding.
+1. Correct the shared Canva draft's inconsistent issue description, date correction, and timeline details; do not copy its current inconsistencies into the demo.
+2. Review the implementation against the updated screen set and decide whether to approve Canva exports as a closer visual reference.
+3. Check speech recognition support and quality in target demo browsers. Browser speech is the approved prototype approach, with typed entry available; Pipecat is not selected.
 
 ## Explicitly out of scope for this prototype
 
@@ -58,4 +56,4 @@ This file separates the product scope Aarsh asked to finalize from technical cho
 - A public board exposing residents' reports to all community members.
 - Legal case intake, police workflows, payments, access control, analytics, and emergency dispatch.
 - A large generic role/permission engine or microservice architecture.
-- Any implementation before Aarsh explicitly approves the plan.
+- Deployment or hosted services without separate approval.

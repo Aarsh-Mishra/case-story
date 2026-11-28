@@ -1,6 +1,6 @@
-# Implementation plan — approval required
+# Implementation plan — local prototype
 
-**Planning only. This plan does not authorize app implementation.** The product scope is finalized in [Product brief](product-brief.md); the technical stack below is proposed for Aarsh's approval.
+**Local implementation approved 28 November 2026.** The product scope is finalized in [Product brief](product-brief.md), and the baseline below is approved for the local prototype. Deployment and hosted services require separate approval.
 
 ## Proposed stack
 
@@ -97,7 +97,7 @@ Use foreign keys and indexes for community membership and issue queue queries. C
 - Never authorize using a client-supplied role, user ID, membership ID, or community ID alone. Resolve each against the signed-in user and database.
 - Do not show other residents' reports in a general member feed by default.
 
-## Delivery sequence after approval
+## Delivery sequence
 
 1. **Approve product and designs.** Confirm the resident-to-team workflow, role permissions, status labels, mobile resident screens, and laptop manager queue.
 2. **Create the foundation.** Set up workspaces, versioned `/api/v1` contracts, Docker Compose, PostgreSQL, migrations, and safe logging.
