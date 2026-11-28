@@ -23,6 +23,11 @@ export interface CommunityMembership {
   role: Role;
 }
 
+export interface InvitationPreview {
+  communityName: string;
+  role: 'resident' | 'responder';
+}
+
 export interface TeamMember {
   id: string;
   role: Role;

@@ -10,6 +10,7 @@ from ..models.communities import (
     InvitationCodeRequest,
     InvitationCreateRequest,
     InvitationCreated,
+    InvitationPreviewResponse,
     TeamMemberListResponse,
 )
 
@@ -38,6 +39,11 @@ def create_invitation(
 @router.post('/api/v1/invitations/accept', response_model=InvitationAcceptedResponse, status_code=201)
 def accept_invitation(body: InvitationCodeRequest, user_id: str = Depends(signed_in_user_id)):
     return community_logic.accept_invitation(user_id, body.code)
+
+
+@router.post('/api/v1/invitations/preview', response_model=InvitationPreviewResponse)
+def preview_invitation(body: InvitationCodeRequest, _user_id: str = Depends(signed_in_user_id)):
+    return community_logic.preview_invitation(body.code)
 
 
 @router.get('/api/v1/communities/{community_id}/members', response_model=TeamMemberListResponse)

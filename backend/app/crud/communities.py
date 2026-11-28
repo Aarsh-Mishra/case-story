@@ -68,6 +68,28 @@ def save_invitation(community_id: str, code_hash: str, role: str, user_id: str, 
             )
 
 
+def preview_invitation(code_hash: str) -> dict | None:
+    with database_pool.connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                '''
+                SELECT c.id AS community_id, c.name AS community_name, i.role, i.expires_at
+                FROM invitations AS i
+                JOIN communities AS c ON c.id = i.community_id
+                WHERE i.code_hash = %s AND i.accepted_at IS NULL AND i.expires_at > now()
+                ''',
+                (code_hash,),
+            )
+            invitation = cursor.fetchone()
+            if not invitation:
+                return None
+            return {
+                'community': {'id': invitation['community_id'], 'name': invitation['community_name']},
+                'role': invitation['role'],
+                'expires_at': invitation['expires_at'],
+            }
+
+
 def accept_invitation(user_id: str, code_hash: str) -> dict | None:
     with database_pool.connection() as connection:
         with connection.cursor() as cursor:
@@ -117,10 +139,11 @@ def list_responders(community_id: str) -> list[dict]:
         with connection.cursor() as cursor:
             cursor.execute(
                 '''
-                SELECT id, role
-                FROM memberships
-                WHERE community_id = %s AND role = 'responder' AND state = 'active'
-                ORDER BY joined_at
+                SELECT m.id, m.role, u.email AS label
+                FROM memberships AS m
+                JOIN users AS u ON u.id = m.user_id
+                WHERE m.community_id = %s AND m.role = 'responder' AND m.state = 'active'
+                ORDER BY m.joined_at
                 ''',
                 (community_id,),
             )

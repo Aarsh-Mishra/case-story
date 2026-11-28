@@ -25,6 +25,14 @@ def create_invitation(user_id: str, community_id: str, role: str, expires_in_hou
     return {'invitation_code': code, 'role': role, 'expires_at': expires_at}
 
 
+def preview_invitation(code: str) -> dict:
+    code_hash = sha256(code.encode()).hexdigest()
+    invitation = community_crud.preview_invitation(code_hash)
+    if not invitation:
+        raise ApiError('INVALID_INVITATION', 400, 'This invitation is invalid, expired, or already used.')
+    return invitation
+
+
 def accept_invitation(user_id: str, code: str) -> dict:
     code_hash = sha256(code.encode()).hexdigest()
     result = community_crud.accept_invitation(user_id, code_hash)
@@ -38,7 +46,4 @@ def list_team_members(user_id: str, community_id: str) -> dict:
     if not membership or membership['role'] != 'coordinator':
         raise ApiError('FORBIDDEN', 403, 'Only coordinators can view the team list.')
 
-    members = community_crud.list_responders(community_id)
-    for index, member in enumerate(members):
-        member['label'] = 'Maintenance' if index == 0 else f'Responder {index + 1}'
-    return {'members': members}
+    return {'members': community_crud.list_responders(community_id)}

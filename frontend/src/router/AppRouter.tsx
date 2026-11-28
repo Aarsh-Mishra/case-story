@@ -31,7 +31,7 @@ export default function AppRouter() {
 
 function AppRoutes({ story }: { story: Story }) {
   if (!story.community) {
-    return <CommunitySetup onCreate={story.createCommunity} onAccept={story.acceptInvite} busy={story.busy} />;
+    return <CommunitySetup onCreate={story.createCommunity} onPreview={story.previewInvite} onAccept={story.acceptInvite} invitationPreview={story.invitationPreview} busy={story.busy} />;
   }
 
   return (
@@ -120,7 +120,7 @@ function TopBar({ story }: { story: Story }) {
               disabled={story.busy}
             >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
             : <span className="max-w-32 truncate rounded-full bg-orange-50 px-3 py-2 text-xs sm:max-w-none">{story.community.name}</span>)}
-          <button className="px-1 py-2 text-xs font-semibold text-case-muted transition-colors hover:text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => void story.signOut()}>Sign out</button>
+          <button className="px-1 py-2 text-xs font-semibold text-case-muted transition-colors hover:text-case-ink active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => void story.signOut()}>Sign out</button>
         </div>
       </div>
     </header>

@@ -83,11 +83,15 @@ Return only the signed-in user's community memberships, with community name, typ
 
 ### `GET /api/v1/communities/:communityId/members`
 
-Coordinator-only. Return active responder memberships in the community with a display label for assignment. The response is `{ "members": [{ "id": "uuid", "role": "responder", "label": "Maintenance" }] }`.
+Coordinator-only. Return active responder memberships in the community with the member email as the assignment label. The response is `{ "members": [{ "id": "uuid", "role": "responder", "label": "responder@example.com" }] }`.
 
 ### `POST /api/v1/communities/:communityId/invitations`
 
 Coordinator-only. Create a one-time or expiring invitation code for a `resident` or `responder`. Request: `{ "role": "resident", "expiresInHours": 72 }`. Response `201`: `{ "invitationCode": "one-time-code", "role": "resident", "expiresAt": "..." }`. Return the code once; store only its hash. Coordinators cannot grant another coordinator role through this basic invite flow.
+
+### `POST /api/v1/invitations/preview`
+
+Check an invitation before the signed-in user accepts it. Request: `{ "code": "one-time-code" }`. Response `200` includes the community name and role the code grants. This read-only action does not consume the invitation. Invalid, expired, or used codes return the same generic `400 INVALID_INVITATION` as acceptance.
 
 ### `POST /api/v1/invitations/accept`
 

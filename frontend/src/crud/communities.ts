@@ -1,5 +1,5 @@
 import { api } from './api';
-import type { TeamMember } from '../models';
+import type { InvitationPreview, TeamMember } from '../models';
 
 export async function createCommunity(name: string, type: string) {
   return api('/api/v1/communities', {
@@ -13,6 +13,14 @@ export async function acceptInvitation(code: string) {
     method: 'POST',
     body: JSON.stringify({ code }),
   });
+}
+
+export async function previewInvitation(code: string) {
+  const result = await api<{ community: { name: string }; role: InvitationPreview['role'] }>('/api/v1/invitations/preview', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
+  return { communityName: result.community.name, role: result.role };
 }
 
 export async function listTeamMembers(communityId: string) {

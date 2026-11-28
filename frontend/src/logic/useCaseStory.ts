@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import * as authCrud from '../crud/auth';
 import * as communityCrud from '../crud/communities';
 import * as issueCrud from '../crud/issues';
-import type { Community, Issue, IssueStatus, ReportDraft, ReportStep, TeamMember, User } from '../models';
+import type { Community, InvitationPreview, Issue, IssueStatus, ReportDraft, ReportStep, TeamMember, User } from '../models';
 
 const emptyDraft: ReportDraft = {
   category: 'water_supply',
@@ -23,6 +23,7 @@ export function useCaseStory() {
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [draft, setDraft] = useState<ReportDraft>(emptyDraft);
   const [members, setMembers] = useState<TeamMember[]>([]);
+  const [invitationPreview, setInvitationPreview] = useState<InvitationPreview | null>(null);
   const [busy, setBusy] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
   const [error, setError] = useState('');
@@ -184,8 +185,16 @@ export function useCaseStory() {
   async function acceptInvite(code: string) {
     await act(async () => {
       await communityCrud.acceptInvitation(code);
+      setInvitationPreview(null);
       await loadWorkspace();
       navigate('/issues');
+    });
+  }
+
+  async function previewInvite(code: string) {
+    setInvitationPreview(null);
+    await act(async () => {
+      setInvitationPreview(await communityCrud.previewInvitation(code));
     });
   }
 
@@ -218,9 +227,9 @@ export function useCaseStory() {
   }
 
   return {
-    user, communities, community, issues, selectedIssue, draft, setDraft, members, sessionReady,
+    user, communities, community, issues, selectedIssue, draft, setDraft, members, invitationPreview, sessionReady,
     busy, error, notice, signIn, signUp, signOut, switchCommunity, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
-    assignResponder, createCommunity, acceptInvite, createInvite, startReport, goHome,
+    assignResponder, createCommunity, acceptInvite, previewInvite, createInvite, startReport, goHome,
     dismissMessage, setReportStep,
     reportStep: location.pathname === '/issues/new/review' ? 'review' as const : 'report' as const,
   };

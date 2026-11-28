@@ -17,19 +17,13 @@ export function IssueDetail({ issue, role, members, busy, onBack, onAssign, onSt
   const [replyMessage, setReplyMessage] = useState('');
   const assignedMember = members.find((member) => member.id === issue.assignedResponderMembershipId);
   const nextStatus = role === 'responder' ? 'resolved' : issue.status === 'submitted' ? 'acknowledged' : 'in_progress';
-  const defaultMessage = nextStatus === 'resolved'
-    ? 'The parking area leak has been repaired. Thank you for reporting it.'
-    : nextStatus === 'in_progress'
-      ? 'Maintenance is checking the water line today.'
-      : 'We’ve received this report and will assign the right person.';
-
   return <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-    <button className="mb-6 text-sm font-medium text-case-muted transition-colors hover:text-case-ink" onClick={onBack}>← {role === 'resident' ? 'Your issues' : 'Issue queue'}</button>
+    <button className="mb-6 text-sm font-medium text-case-muted transition-colors hover:text-case-ink active:translate-x-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={onBack}>← {role === 'resident' ? 'Your issues' : 'Issue queue'}</button>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <article>
         <div className="flex flex-wrap items-start gap-3 border-b border-case-line pb-5">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green-50 text-2xl text-green-800">≈</span>
-          <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-xl font-semibold">{issue.title}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location}</p>{issue.assignedResponderMembershipId && <p className="mt-1 text-xs text-case-muted">Assigned to {assignedMember?.label ?? 'Maintenance'}</p>}</div>
+          <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-xl font-semibold">{issue.title}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location}</p>{role === 'coordinator' && assignedMember && <p className="mt-1 text-xs text-case-muted">Assigned to {assignedMember.label}</p>}</div>
           <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
         </div>
         <section className="border-b border-case-line py-5"><h2 className="mb-2 text-sm font-semibold">What was reported</h2><p className="text-sm leading-6 text-case-muted">{issue.description}</p></section>
@@ -41,13 +35,13 @@ export function IssueDetail({ issue, role, members, busy, onBack, onAssign, onSt
       <aside className="space-y-3">
         {role === 'coordinator' && issue.status !== 'resolved' && <section className="space-y-4 rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">Manage issue</h2>
           <label className="block text-xs font-semibold">Assign to<select className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" value={issue.assignedResponderMembershipId ?? ''} onChange={(event) => onAssign(event.target.value)} disabled={busy}><option value="">Choose responder</option>{members.map((member) => <option key={member.id} value={member.id}>{member.label}</option>)}</select></label>
-          <label className="block text-xs font-semibold">Update for resident<textarea className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={defaultMessage}/></label>
-          <button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" disabled={busy || !issue.assignedResponderMembershipId} onClick={() => onStatus(nextStatus, message || defaultMessage)}>{nextStatus === 'acknowledged' ? 'Acknowledge issue' : 'Post progress update'}</button>
+          <label className="block text-xs font-semibold">Update for resident<textarea className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={nextStatus === 'acknowledged' ? 'Acknowledge the report and explain the next step.' : 'Share what the team has done so far.'}/></label>
+          <button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" disabled={busy || !issue.assignedResponderMembershipId || !message.trim()} onClick={() => onStatus(nextStatus, message.trim())}>{nextStatus === 'acknowledged' ? 'Acknowledge issue' : 'Post progress update'}</button>
         </section>}
         {role === 'responder' && issue.status !== 'resolved' && <section className="space-y-4 rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">Update resident</h2>
           <label className="block text-xs font-semibold">Update note<textarea className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What has the team done?" /></label>
-          <button className="w-full rounded-lg border border-case-line px-3 py-3 text-sm font-semibold transition-colors hover:bg-case-canvas disabled:opacity-50" disabled={busy || !message.trim()} onClick={() => { onMessage(message.trim()); setMessage(''); }}>Post update</button>
-          <button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" disabled={busy} onClick={() => onStatus('resolved', message.trim() || defaultMessage)}>Mark resolved</button>
+          <button className="w-full rounded-lg border border-case-line px-3 py-3 text-sm font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral disabled:opacity-50 motion-reduce:transition-none" disabled={busy || !message.trim()} onClick={() => { onMessage(message.trim()); setMessage(''); }}>Post update</button>
+          <button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" disabled={busy || !message.trim()} onClick={() => onStatus('resolved', message.trim())}>Mark resolved</button>
         </section>}
         {role === 'resident' && issue.status === 'needs_info' && <section className="space-y-3 rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">Reply to your team</h2><textarea aria-label="Your reply" className="w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={replyMessage} onChange={(event) => setReplyMessage(event.target.value)} placeholder="Add the details requested."/><button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 motion-reduce:transition-none" disabled={busy || !replyMessage.trim()} onClick={() => { onMessage(replyMessage.trim()); setReplyMessage(''); }}>Send reply</button></section>}
         {role === 'resident' && issue.status !== 'resolved' && <p className="rounded-xl bg-green-50 p-4 text-xs leading-5 text-green-900">Only your coordinator and assigned team can see this report.</p>}

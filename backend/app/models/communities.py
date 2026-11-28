@@ -59,6 +59,17 @@ class InvitationCodeRequest(ApiModel):
     code: str = Field(min_length=10, max_length=100)
 
 
+class InvitationPreviewCommunity(ApiModel):
+    id: UUID
+    name: str
+
+
+class InvitationPreviewResponse(ApiModel):
+    community: InvitationPreviewCommunity
+    role: InviteRole
+    expires_at: datetime
+
+
 class InvitationCreated(ApiModel):
     invitation_code: str
     role: InviteRole

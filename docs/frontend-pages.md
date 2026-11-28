@@ -26,7 +26,7 @@
 
 **Content:** two simple choices: create a community or enter an invitation code. Create asks for community name, type, and optional broad area. The creator becomes its coordinator. Joining an invitation shows the community name and the role they will receive before they accept.
 
-**API:** `POST /api/v1/communities`; `GET /api/v1/communities`; `POST /api/v1/invitations/accept`.
+**API:** `POST /api/v1/communities`; `GET /api/v1/communities`; `POST /api/v1/invitations/preview`; `POST /api/v1/invitations/accept`.
 
 **States:** invalid/expired invitation, already a member, community created, server unavailable.
 
@@ -106,7 +106,7 @@ Show assigned issues and their current status, with a direct open action.
 | --- | --- |
 | Restore signed-in user | `GET /api/v1/auth/me` |
 | Create account / sign in / sign out | `POST /api/v1/auth/signup`, `/login`, `/logout` |
-| Create or join workspace | `POST /api/v1/communities`, `GET /api/v1/communities`, `POST /api/v1/invitations/accept` |
+| Create or join workspace | `POST /api/v1/communities`, `GET /api/v1/communities`, `POST /api/v1/invitations/preview`, `POST /api/v1/invitations/accept` |
 | Create invitation | `POST /api/v1/communities/:communityId/invitations` |
 | Resident opens own issues | `GET /api/v1/communities/:communityId/issues` |
 | Resident speaks and corrects | No request until confirmed |
