@@ -1,6 +1,6 @@
 # Final product decisions and implementation choices
 
-This file separates the product scope Aarsh asked to finalize from technical choices that remain recommendations. The product scope is settled for planning; **no application implementation is approved by this document**.
+This file records the settled product scope and current local implementation choices. Deployment and hosted services are not approved by this document.
 
 ## Finalized product scope
 
@@ -36,12 +36,12 @@ This file separates the product scope Aarsh asked to finalize from technical cho
 | --- | --- | --- |
 | Web | React + TypeScript + Vite | Clear page/feature separation and fast local build. |
 | Styling | Tailwind CSS; use shadcn/ui only for accessible primitives that fit the Canva style | Avoids a stock dashboard look while keeping common controls consistent. |
-| API | Fastify + TypeScript | Small route modules, validation, plugins, and built-in structured logging support. |
-| Database access | PostgreSQL + Drizzle ORM + checked-in SQL migrations | Typed schema with reviewable migrations. |
+| API | FastAPI + Python + Pydantic | Familiar Python backend with typed request and response models. |
+| Database access | PostgreSQL + psycopg + checked-in SQL migrations | Direct SQL remains easy to inspect and review. |
 | Auth transport | JWT in an `HttpOnly`, `Secure`, `SameSite` cookie | Keeps the token out of ordinary browser JavaScript while honoring the 24-hour expiry. |
 | Passwords | Argon2id password hashes | Store no plain-text or reversibly encrypted passwords. |
-| Logging | Fastify's Pino-based structured logger, configured once | Add request ID, route, status, duration, and safe error context with redaction. |
-| Workspace | npm workspaces: `apps/web`, `apps/api`, `packages/contracts` | Separate frontend/backend/shared contracts without introducing microservices. |
+| Logging | structlog configured once for JSON output | Add request ID, route template, status, and duration without personal report data. |
+| Structure | Top-level `frontend/` and `backend/`; `database/migrations/` | Clear separation with familiar folder names and no npm workspaces. |
 | Local launch | Docker Compose starts app and PostgreSQL without AI-provider secrets | Satisfies the supplied hackathon launch rule. |
 
 ## Remaining design and release work

@@ -1,0 +1,80 @@
+import unittest
+from unittest.mock import patch
+
+from pydantic import ValidationError
+
+from app.logic.issues import allowed_transitions
+from app.models.issues import IssueMessageRequest, IssueReportRequest, IssueStatus
+
+
+class IssueModelTests(unittest.TestCase):
+    def test_issue_report_accepts_api_camel_case_and_requires_share_confirmation(self):
+        report = IssueReportRequest.model_validate({
+            'category': 'water_supply',
+            'title': 'Water leak near parking',
+            'description': 'Water is leaking near the parking area.',
+            'location': 'Parking area, near gate',
+            'language': 'Hinglish',
+            'shareWithCommunityTeam': True,
+        })
+
+        self.assertTrue(report.share_with_community_team)
+        self.assertIn('shareWithCommunityTeam', report.model_dump(by_alias=True))
+
+    def test_issue_report_rejects_missing_consent_and_extra_fields(self):
+        report = {
+            'category': 'water_supply',
+            'title': 'Water leak near parking',
+            'description': 'Water is leaking near the parking area.',
+            'location': 'Parking area, near gate',
+            'language': 'Hinglish',
+        }
+
+        with self.assertRaises(ValidationError):
+            IssueReportRequest.model_validate(report)
+        with self.assertRaises(ValidationError):
+            IssueMessageRequest.model_validate({'message': 'Team is checking the line.', 'privateData': 'email'})
+
+    def test_issue_messages_cannot_be_blank(self):
+        with self.assertRaises(ValidationError):
+            IssueMessageRequest.model_validate({'message': '  '})
+
+    def test_resolved_issues_cannot_move_to_another_status(self):
+        self.assertEqual(allowed_transitions[IssueStatus.resolved], [])
+        self.assertIn(IssueStatus.resolved, allowed_transitions[IssueStatus.in_progress])
+
+    @patch('app.logic.issues.community_crud.find_membership')
+    @patch('app.logic.issues.issue_crud.find_issue')
+    def test_resident_can_only_read_their_own_issue(self, find_issue, find_membership):
+        find_issue.return_value = {
+            'community_id': 'community-id',
+            'reporter_membership_id': 'reporter-id',
+            'assigned_responder_membership_id': None,
+        }
+        find_membership.return_value = {'id': 'other-resident-id', 'role': 'resident'}
+
+        from app.logic.issues import issue_access
+
+        self.assertIsNone(issue_access('other-user', 'issue-id'))
+        find_membership.return_value = {'id': 'reporter-id', 'role': 'resident'}
+        self.assertIsNotNone(issue_access('reporter', 'issue-id'))
+
+    @patch('app.logic.issues.community_crud.find_membership')
+    @patch('app.logic.issues.issue_crud.find_issue')
+    def test_responder_can_only_read_an_issue_assigned_to_them(self, find_issue, find_membership):
+        find_issue.return_value = {
+            'community_id': 'community-id',
+            'reporter_membership_id': 'reporter-id',
+            'assigned_responder_membership_id': 'assigned-responder-id',
+        }
+        find_membership.return_value = {'id': 'another-responder-id', 'role': 'responder'}
+
+        from app.logic.issues import issue_access
+
+        self.assertIsNone(issue_access('other-responder', 'issue-id'))
+        find_membership.return_value = {'id': 'assigned-responder-id', 'role': 'responder'}
+        self.assertIsNotNone(issue_access('assigned-responder', 'issue-id'))
+
+
+if __name__ == '__main__':
+    unittest.main()

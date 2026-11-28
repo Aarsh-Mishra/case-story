@@ -4,13 +4,15 @@ This folder is the planning source of truth for Case Story's shared community is
 
 ## Documents
 
-1. [Product brief](product-brief.md) — community users, resident-to-team workflow, privacy, prototype scope, and demo.
-2. [Final product decisions](decisions.md) — the settled product scope and the implementation choices that still need approval.
-3. [Implementation plan](implementation-plan.md) — proposed TypeScript stack, feature structure, database entities, authorization, logging, and delivery phases.
-4. [Versioned API design](api-design.md) — `/api/v1` contracts, permissions, role-specific routes, and page-by-page calls.
-5. [Frontend and page flows](frontend-pages.md) — resident, coordinator, and responder screens with responsive behavior and API calls.
-6. [Canva design references](canva-designs.md) — existing female Mitra designs and the additional community-team designs required.
-7. [Voice technology research](voice-research.md) — browser speech versus Pipecat, language support, consent, privacy, and recommendation.
+1. [Prototype recovery plan](prototype-recovery-plan.md) — staged implementation and review checklist.
+2. [Canva-to-prototype map](canva-design-map.md) — screen mapping, visual tokens, and the consistent demo story.
+3. [Product brief](product-brief.md) — community users, resident-to-team workflow, privacy, prototype scope, and demo.
+4. [Final product decisions](decisions.md) — the settled product scope and implementation baseline.
+5. [Implementation plan](implementation-plan.md) — frontend/backend layers, database entities, authorization, logging, and delivery phases.
+6. [Versioned API design](api-design.md) — `/api/v1` contracts, permissions, role-specific routes, and page-by-page calls.
+7. [Frontend and page flows](frontend-pages.md) — resident, coordinator, and responder screens with responsive behavior and API calls.
+8. [Canva design references](canva-designs.md) — existing female Mitra designs and community-team references.
+9. [Voice technology research](voice-research.md) — browser speech, language support, consent, privacy, and recommendation.
 
 ## Approval boundary
 

@@ -1,0 +1,79 @@
+# Case Story prototype recovery plan
+
+**Status:** In progress
+**Branch:** `feat/prototype-recovery`
+**Product scope:** One complete resident-to-team-to-resolution journey, within the broader shared community issue desk vision.
+
+This plan tracks the recovery in reviewable milestones. Canva content and visual direction will be agreed before the first screen is rebuilt; the first resident screen will then be reviewed before the rest of the journey is implemented.
+
+## Milestones
+
+### 0. Baseline and safety
+
+- [x] Read repository instructions, README, and planning documents.
+- [x] Start a dedicated `feat/...` branch.
+- [x] Remove the unused, untracked `design/mobile-voice-flow.html` mock after confirming the Canva set is the approved visual source.
+- [x] Record the current repository baseline: the UI and API entrypoints are monolithic, and no automated test files are present.
+- [ ] When Docker is available, export the existing `case_story_data` database to a backup outside the repository before resetting only this project's demo data.
+
+### 1. Canva alignment and design map
+
+- [x] Inspect the eight-slide Shared Issue Desk deck text and confirm page order/dimensions.
+- [x] Create separate Canva working copy `DAHcNhO7Www`; the source deck remains unchanged.
+- [ ] Reconcile the story around the parking-area water leak, one corrected start time, and a consistent issue status/timeline. Replace claims that Mitra reliably understands speech with accurate capture/review wording.
+- [ ] Obtain stable page exports/assets for the exact Mitra art and review them. Temporary page previews are not suitable production assets. Do not save Canva edits until their preview is reviewed and approved.
+- [x] Map each slide to the prototype flow, screen, role, and frontend feature in `canva-design-map.md`.
+- [ ] Review and approve the design map before building the resident screen.
+
+### 2. First resident screen checkpoint
+
+- [ ] Rebuild the resident report/review screen as the first representative screen using the approved map, Mitra reference, and design tokens.
+- [ ] Capture mobile and desktop screenshots and review fidelity, clarity, and accessibility.
+- [ ] Get review on this screen before implementing the remaining UI.
+
+### 3. Layered implementation
+
+- [x] Separate the React frontend, Python backend, and SQL migrations into `frontend/`, `backend/`, and `database/`.
+- [x] Organize the frontend around a central React Router and the page → logic → CRUD → API flow.
+- [x] Organize the FastAPI backend into router → logic → CRUD → Pydantic models, with database, auth, errors, and structured logging in infrastructure.
+- [x] Complete local dependency locks, frontend build, backend import/OpenAPI smoke checks, and Compose configuration check for the new stack.
+- [ ] Complete resident home/community selection, voice or typed report, review and explicit share, private issue history/reply, coordinator queue/filter/assignment/update, and responder progress/resolution.
+- [ ] Preserve `/api/v1` compatibility and current database model unless review finds a concrete defect. Put any breaking API change under `/api/v2` with a migration and compatibility note.
+- [ ] Keep community/privacy boundaries enforced by the API and do not introduce government integration or a public issue feed.
+
+### 4. Local data and validation
+
+- [ ] Back up existing local database data before resetting this project's demo database; retain the dump outside the repository.
+- [ ] Apply reviewed migrations and seed one coherent fictional community journey.
+- [ ] Add/run API access and status-transition tests plus Playwright coverage for resident → coordinator → responder → resident resolution.
+- [ ] Validate speech consent/support and typed fallback, responsive layouts, keyboard/screen-reader states, safe logs, Docker Compose startup, and builds.
+- [ ] Review final screenshots against approved Canva references and update this checklist with evidence and any remaining limitations.
+
+## Design and demo defaults
+
+- Primary design source: eight-slide Shared Issue Desk Canva deck.
+- Character source: female Mitra Canva reference.
+- Supplemental visual source: earlier resident-only UI set, only where it fills a genuine gap.
+- Canonical demonstration: Shanti Apartments parking-area water leak; resident corrects that it began the day before yesterday; coordinator assigns Maintenance and posts progress; responder resolves it; resident sees the same issue history.
+- User roles: resident, coordinator, responder. A resident sees only their own reports, a coordinator sees their community queue, and a responder sees issues assigned to them.
+- Voice: guided browser speech with explicit microphone disclosure/consent and typed correction fallback; no audio is sent to the Case Story API.
+- Local database reset: only the project's demo database/volume, after a verified backup. No other Docker data is in scope.
+- No deployment, hosted services, remote GitHub workflow operations, or GitHub Actions.
+
+## Simplicity rules
+
+- Keep the Compose stack to the web app, API, and PostgreSQL; keep one straightforward Dockerfile per app and use the checked-in lockfile for reproducible installs.
+- Use the documented feature/module folders, but add no pass-through service/repository layer, generic component library, or dependency unless it has a clear use in the end-to-end flow.
+- Add only stable visual assets that the implemented UI actually uses. Do not keep temporary exports, obsolete mocks, generated build output, or duplicate planning files in the repository.
+- Keep the plan and design map as the two working documents for this recovery; update them instead of creating additional status/checklist files.
+
+## Review log
+
+| Date | Milestone | Result |
+| --- | --- | --- |
+| 2026-11-28 | Baseline | Started `feat/prototype-recovery`; source deck content has an incident mismatch and inconsistent timeline. Docker daemon is inaccessible from this session; database has not been changed. |
+| 2026-11-28 | Design map | Mapped all eight slides and visually inspected their previews. Created Canva working copy `DAHcNhO7Www`; content correction and stable original artwork remain pending review. |
+| 2026-11-28 | Simplicity | Removed the unused untracked HTML mock; updated both app Dockerfiles to use the committed lockfile with `npm ci`. `docker compose config -q` and `git diff --check` pass; Docker engine access is unavailable for image builds or data backup. |
+| 2026-11-28 | Build baseline | Existing API and web builds pass with `npm run build`. Generated `dist/` and TypeScript build-info files were removed afterward to keep the checkout clean. |
+| 2026-11-28 | Structure | Added React Router and frontend layers; moved to top-level `frontend/`, `backend/`, and `database/`; replaced the TypeScript API with FastAPI, Pydantic request/response models, SQL CRUD, and structlog JSON logging. Frontend production build, backend import/OpenAPI generation, and Compose config pass. Database-backed journey and Docker builds remain pending because Docker is unavailable here. |
+| 2026-11-28 | Journey iteration | Added working team status filters, responder progress updates, resident replies to information requests, Canva palette alignment across authenticated pages, and initial backend validation/access/transition tests. Frontend build, six backend unit tests, API import/OpenAPI generation, and Compose config pass. Database-backed and visual browser review remain pending. |

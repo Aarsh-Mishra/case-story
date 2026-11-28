@@ -1,0 +1,68 @@
+# Canva-to-prototype design map
+
+**Status:** Draft for review; do not treat as a visual approval.
+**Primary source:** [Shared Issue Desk](https://www.canva.com/d/3ymkab5o9aNXtuG), design `DAHcLxdsm08`, eight 1920 × 1080 slides.
+**Working copy:** [Shared Issue Desk — recovery copy](https://www.canva.com/d/TuoABr8nN9LJiVO), design `DAHcNhO7Www`. The source remains unchanged.
+**Character reference:** [Female Mitra](https://www.canva.com/d/XFAjErQHR6wplNI), design `DAHcLIiR_yo`.
+**Supplemental source:** [Case Story UI System](https://www.canva.com/d/eZbJBqI_UFKUMXz), older resident-only set.
+
+## Source review findings
+
+All eight slide previews were visually inspected. The common composition is warm cream/beige, dark espresso text, coral-orange section labels and primary actions, soft sage status/choice treatments, and lifestyle imagery with device mockups. Resident pages use a phone; the coordinator queue pairs a laptop and phone; responder work uses a laptop. Copy and action summaries generally sit on the left, with the device scene on the right. The previews show black bands above and below the designed canvas; these may be part of the Canva page, so confirm before reproducing them.
+
+### Extracted style tokens
+
+| Token | Canva value | Use |
+| --- | --- | --- |
+| Primary text | `#321509` (related variants: `#2F1509`, `#32160A`) | Warm near-black headings and body copy |
+| Action coral | `#F87B58` (related variants: `#FF7F5C`, `#F87052`) | Primary actions, active labels, microphone emphasis |
+| Warm surface | `#F8F0E8` / `#F6F1EC` | Main canvas and soft cards |
+| Sage status | `#7B9F70`, `#336436` | Progress/resolved status accents |
+| Font roles | Canva refs `YAFdJvAvvwQ,0` and `YAFdJsjyMsM,0` | Heading and supporting type; resolve display names and weights during export/inspection |
+
+Use a compact token set and accessible contrast rather than copying every near-duplicate color. Keep the resident screen mobile-first and the coordinator workspace dense enough for laptop, while retaining the same cream/coral/espresso visual language. Build the controls as real web UI; the Canva device mockups and scene are references, not raster screenshots to stretch across the app.
+
+The connector returns temporary thumbnail URLs, not stable page exports. Do not save those URLs as project assets. Use Canva export or stable, user-approved reference assets before claiming the repository contains approved Canva exports.
+
+The Shared Issue Desk deck contains this content mismatch: the voice screen describes a leak in the parking area, while the review screen changes it to low water pressure in Block B. Its timeline also mixes status snippets and times. The separate source copy says “Mitra understands,” which overstates browser speech reliability.
+
+## Screen mapping
+
+| Slide | Canva intent | Product screen | Role / feature | Implementation notes |
+| --- | --- | --- | --- | --- |
+| 1 | Join community; sign in or create account | Auth and community entry | Any user / `auth`, `communities` | Keep account entry short; joining must show the community and granted role before acceptance. |
+| 2 | Resident home with private issue list | Workspace home | Resident / `issues` | Show only the current resident's issues and one prominent report action. |
+| 3 | Tell Mitra what needs attention | Voice-led report | Resident / `voice-intake` | Support Hindi, Hinglish, English, microphone consent, listening/stopped states, and typed fallback. |
+| 4 | Review issue and share with community team | Review and confirm | Resident / `voice-intake`, `issues` | Canonical issue is a parking-area water leak; correct transcript/details before sending; share only after explicit confirmation. |
+| 5 | Follow the issue through team updates | Issue detail and timeline | Resident / `issues` | Reuse the same issue identifier, location, status history, and update times as the team views. |
+| 6 | Coordinator issue queue | Team queue | Coordinator / `issues` | Functional status filters; concise list; no dashboard metrics or resident-wide feed. |
+| 7 | Assign, set status, and update residents | Issue management detail | Coordinator / `issues` | Assign Maintenance and post a reporter-visible progress update. |
+| 8 | Responder assigned work and resolution | Assigned issue detail | Responder / `issues` | Show only assigned work; add a progress update and resolution note to the same timeline. |
+
+## Coherent story to use after copy review
+
+1. Resident reports: “Hamare parking area mein paani leak ho raha hai.”
+2. Mitra asks for a nearby landmark and when it started. The resident says “kal,” then corrects it to “parso” in review.
+3. The confirmed issue is titled “Water leak in parking area,” with the same location and start time on the resident detail, coordinator queue, and responder view.
+4. Coordinator assigns it to Maintenance and posts that the team is on site inspecting the leak.
+5. Responder posts that the leak is stopped and the area is dry; the status moves to resolved. The resident sees the same chronological record.
+
+Exact timestamps should be generated once in demo seed data and displayed consistently; avoid hard-coded contradictory “Today/Yesterday” labels.
+
+## Design decisions to extract during visual review
+
+- Color tokens, page background, card surfaces, borders, and status colors.
+- Type scale, heading/body styles, button shape, and input treatment.
+- Mitra illustration file/asset and its responsive crop/placement.
+- Resident mobile layout versus team laptop/mobile queue layout.
+- Which Canva slides serve as exact references and which only establish shared visual language.
+- Whether the black top/bottom bands are part of the intended slides or a preview artifact.
+- Whether high-resolution Canva exports can be provided/exported so the correct Mitra artwork and exact illustrations can be used; the connector only exposes expiring low-resolution previews.
+
+## Missing prototype screens
+
+The eight-slide set does not fully define account sign-in/create, community creation/invitation acceptance, resident issue reply, empty/error states, or all team queue filters. Extend these from the approved product/page specification and extracted design tokens. Do not add a public report feed, analytics cards, municipal branding, or government integrations.
+
+## Approval gate
+
+The working copy is created but not yet corrected. Review the map and the proposed canonical story first. Once approved, correct the Canva working copy and show its preview; do not save Canva edits until their preview is approved. Then build one resident report/review screen and pause again for review before completing the rest of the journey.
