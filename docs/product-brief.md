@@ -66,7 +66,7 @@ The main voice-first task is how residents report and correct an issue. Coordina
 
 ## Demo story
 
-Use one fictional apartment community, such as “Shanti Apartments.” A resident says, “Hamare Block B mein kal se paani ka pressure bahut kam hai.” Mitra asks which building area is affected and reads the summary back. The resident corrects “kal” to “parso,” then confirms sharing it with the community team. The coordinator sees the issue, assigns it to the maintenance responder, and posts an update. The resident opens the same record and sees the status move to “In progress,” followed by “Resolved” and the completion note.
+Use one fictional apartment community, such as “Shanti Apartments.” A resident says, “Hamare parking area mein paani leak ho raha hai.” Mitra asks for a nearby landmark and when it started. The resident says it began “kal,” then corrects the date to “parso” during read-back. They confirm sharing the corrected issue with the community team. The coordinator assigns it to Maintenance and posts a progress update. The resident opens the same record and sees “In progress,” then “Resolved” with a completion note.
 
 This scenario demonstrates the shared report-to-resolution workflow; it does not limit the product to water issues or apartment societies.
 

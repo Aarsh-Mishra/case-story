@@ -18,7 +18,7 @@ These are planning documents. **No application implementation should start until
 
 ## Source design rule
 
-Use the Case Story Canva designs listed in [Canva design references](canva-designs.md) as the visual source of truth. The current resident-side screens do not yet cover the coordinator/responder experience. Do not base the frontend on the separately supplied Eigi Landing HTML artifact or the older local HTML mock.
+Use the shared community issue desk Canva draft listed in [Canva design references](canva-designs.md) as the starting visual reference. It includes resident, coordinator, and responder screens, but still needs content cleanup and Aarsh's approval before implementation. Do not base the frontend on the separately supplied Eigi Landing HTML artifact or the older local HTML mock.
 
 ## Hackathon requirements supplied by the participant
 

@@ -11,7 +11,22 @@ Case Story's Canva screens are the design source of truth. The supplied Eigi Lan
 
 The connected Canva reader reports each source as a single 794 × 1123 page. Neither one by itself defines the login, sign-up, review, receipt, or desktop layout.
 
-## Existing responsive screen set (old product flow)
+## Shared community issue desk screen set (draft)
+
+A new eight-slide responsive design was generated from the finalized scope and the female Mitra reference: [Open Shared Issue Desk in Canva](https://www.canva.com/d/3ymkab5o9aNXtuG) (design ID `DAHcLxdsm08`; edit link: https://www.canva.com/d/6gf6l_b7pjHpe9c). It covers:
+
+1. Resident sign-up/community invitation-code join.
+2. Resident home with only their own issues and statuses.
+3. Voice report in Hindi, Hinglish, or English.
+4. Read-back, spoken correction, and confirmation to share with the community team.
+5. Resident issue timeline and team updates.
+6. Coordinator queue on laptop and mobile.
+7. Coordinator assignment and visible status update.
+8. Responder's assigned issue and progress/resolution update.
+
+This is a **draft**, not an approved implementation reference. Content review found inconsistencies in the demo record: the voice screen describes a parking-area leak while the review screen switches to low water pressure in Block B, and the issue timeline includes differing times/status snippets. The generated copy “Mitra understands” also promises too much about speech recognition. Correct these items before using the screens as a build reference. The demo example in the [product brief](product-brief.md) is a water leak in the parking area, corrected by voice and shared with Maintenance.
+
+## Previous responsive screen set (resident-only flow)
 
 The six-slide responsive set is available in Canva as a **draft**: [Open Case Story UI System](https://www.canva.com/d/eZbJBqI_UFKUMXz) (design ID `DAHcLfcgrP8`; edit link: https://www.canva.com/d/zC5x72X5_iYXMNf). It was made for the earlier resident-only complaint flow and is not a complete design for the finalized shared issue desk. It currently shows:
 
@@ -46,4 +61,4 @@ The available Canva connector exposes design view links and expiring preview-thu
 
 ## Approval checkpoint
 
-The existing Canva deck is an unapproved design proposal for the previous product flow. The additional shared-workspace screens are still required. UI code should not be written until Aarsh approves the updated screens and plan.
+The new shared-workspace Canva deck is still a draft and has content inconsistencies listed above. UI code should not be written until Aarsh reviews and approves the updated screens and plan.
