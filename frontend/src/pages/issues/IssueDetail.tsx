@@ -23,59 +23,49 @@ export function IssueDetail({ issue, role, members, busy, onBack, onAssign, onSt
       ? 'Maintenance is checking the water line today.'
       : 'We’ve received this report and will assign the right person.';
 
-  return <main className="detail-page page-width">
-    <button className="back-button" onClick={onBack}>← <span>{role === 'resident' ? 'Your issues' : 'Issue queue'}</span></button>
-    <div className="detail-layout">
-      <article className="detail-main">
-        <div className="detail-heading">
-          <span className={`issue-symbol large ${issue.status === 'resolved' ? 'resolved' : ''}`}>≈</span>
-          <div><p className="eyebrow">{issueCategoryLabel[issue.category]} · {formatDate(issue.createdAt)}</p><h1>{issue.title}</h1><p className="muted">⌖ &nbsp;{issue.location}</p></div>
-          <span className={`status-pill ${issue.status}`}>{statusLabel[issue.status]}</span>
+  return <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+    <button className="mb-6 text-sm font-medium text-case-muted hover:text-case-ink" onClick={onBack}>← {role === 'resident' ? 'Your issues' : 'Issue queue'}</button>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <article>
+        <div className="flex flex-wrap items-start gap-3 border-b border-case-line pb-5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green-50 text-2xl text-green-800">≈</span>
+          <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]} · {formatDate(issue.createdAt)}</p><h1 className="mt-1 text-xl font-semibold">{issue.title}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location}</p></div>
+          <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
         </div>
-        <div className="detail-description"><p className="eyebrow">What was reported</p><p>{issue.description}</p></div>
-        <section className="timeline-section">
-          <div className="section-title"><div><p className="eyebrow">One shared history</p><h2>Updates</h2></div><span className="history-lock">◈ Private to the community team and reporter</span></div>
-          <div className="timeline">{(issue.events ?? []).map((event) => <div className="timeline-item" key={event.id}>
-            <span className={`timeline-dot ${event.type === 'status_changed' && event.newStatus === 'resolved' ? 'resolved' : ''}`}/>
-            <div className="timeline-entry"><div className="timeline-meta"><strong>{eventLabel(event, role)}</strong><time>{formatDateTime(event.createdAt)}</time></div>
-              {event.message && <p>{event.message}</p>}
-              {event.type === 'status_changed' && event.newStatus && <span className={`status-pill compact ${event.newStatus}`}>{statusLabel[event.newStatus]}</span>}
-            </div>
-          </div>)}</div>
+        <section className="border-b border-case-line py-5"><h2 className="mb-2 text-sm font-semibold">What was reported</h2><p className="text-sm leading-6 text-case-muted">{issue.description}</p></section>
+        <section className="pt-6"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Updates</h2><span className="text-right text-xs text-case-muted">Private to your team and you</span></div>
+          <div className="mt-5 space-y-5">{(issue.events ?? []).map((event) => <div className="flex gap-3" key={event.id}><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-case-sage"/><div className="min-w-0 flex-1"><div className="flex flex-wrap justify-between gap-x-3 gap-y-1"><strong className="text-sm">{eventLabel(event, role)}</strong><time className="text-xs text-case-muted">{formatDateTime(event.createdAt)}</time></div>{event.message && <p className="mt-1 text-sm leading-5 text-case-muted">{event.message}</p>}{event.type === 'status_changed' && event.newStatus && <span className={`mt-2 inline-block rounded-full px-2 py-1 text-xs ${statusColor[event.newStatus]}`}>{statusLabel[event.newStatus]}</span>}</div></div>)}</div>
         </section>
       </article>
 
-      <aside className="detail-aside">
-        <div className="aside-card"><p className="eyebrow">Issue status</p><div className="current-status"><span className={`status-dot ${issue.status}`}/><strong>{statusLabel[issue.status]}</strong></div>
-          <p className="aside-copy">{issue.status === 'resolved' ? 'This issue has been marked resolved by the team.' : role === 'resident' ? 'You’ll see each team update here.' : 'Status changes are added to the resident-visible timeline.'}</p>
-          {issue.assignedResponderMembershipId && <div className="assigned-chip"><span className="avatar small-avatar">M</span><span><small>Assigned to</small><strong>Maintenance</strong></span></div>}
-        </div>
-        {role === 'coordinator' && issue.status !== 'resolved' && <div className="aside-card coordinator-actions">
-          <p className="eyebrow">Coordinator actions</p>
-          <label>Assign to<select value={issue.assignedResponderMembershipId ?? ''} onChange={(event) => onAssign(event.target.value)} disabled={busy}><option value="">Choose a responder</option>{members.map((member) => <option key={member.id} value={member.id}>{member.label}</option>)}</select></label>
-          <label>Update for the resident<textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={defaultMessage}/></label>
-          <button className="primary-button full-button" disabled={busy || !issue.assignedResponderMembershipId} onClick={() => onStatus(nextStatus, message || defaultMessage)}>{nextStatus === 'acknowledged' ? 'Acknowledge issue' : 'Post progress update'} <span>→</span></button>
-          <p className="micro-note">The update will appear in the resident’s history.</p>
-        </div>}
-        {role === 'responder' && issue.status !== 'resolved' && <div className="aside-card coordinator-actions">
-          <p className="eyebrow">Responder update</p>
-          <label>Progress note<textarea rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Share what the team has done so far." /></label>
-          <button className="secondary-button full-button" disabled={busy || !message.trim()} onClick={() => { onMessage(message.trim()); setMessage(''); }}>Post progress update <span>→</span></button>
-          <label>Resolution note<textarea rows={3} value={resolutionMessage} onChange={(event) => setResolutionMessage(event.target.value)} placeholder={defaultMessage}/></label>
-          <button className="primary-button full-button" disabled={busy} onClick={() => onStatus('resolved', resolutionMessage.trim() || defaultMessage)}>Mark as resolved <span>✓</span></button>
-          <p className="micro-note">Both updates appear in the resident’s issue history.</p>
-        </div>}
-        {role === 'resident' && issue.status === 'needs_info' && <div className="aside-card coordinator-actions">
-          <p className="eyebrow">Reply to your team</p>
-          <label>Your reply<textarea rows={3} value={replyMessage} onChange={(event) => setReplyMessage(event.target.value)} placeholder="Add the details your team requested." /></label>
-          <button className="primary-button full-button" disabled={busy || !replyMessage.trim()} onClick={() => { onMessage(replyMessage.trim()); setReplyMessage(''); }}>Send reply <span>→</span></button>
-        </div>}
-        {role === 'resident' && issue.status !== 'resolved' && <div className="aside-card reassurance"><span>◈</span><p>Your report is visible to your coordinator and assigned team. Other residents can’t see it.</p></div>}
-        {role === 'resident' && issue.status === 'resolved' && <div className="aside-card resolved-card"><span className="resolved-check">✓</span><p><strong>That’s one less thing to worry about.</strong><br/>Your community team marked this issue resolved.</p></div>}
+      <aside className="space-y-3">
+        <section className="rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">{statusLabel[issue.status]}</h2><p className="mt-1 text-xs leading-5 text-case-muted">{issue.status === 'resolved' ? 'The team marked this issue resolved.' : role === 'resident' ? 'Team updates appear here.' : 'Status updates are shared with the resident.'}</p>{issue.assignedResponderMembershipId && <p className="mt-3 border-t border-case-line pt-3 text-xs text-case-muted">Assigned to <strong className="text-case-ink">Maintenance</strong></p>}</section>
+        {role === 'coordinator' && issue.status !== 'resolved' && <section className="space-y-4 rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">Manage issue</h2>
+          <label className="block text-xs font-semibold">Assign to<select className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" value={issue.assignedResponderMembershipId ?? ''} onChange={(event) => onAssign(event.target.value)} disabled={busy}><option value="">Choose responder</option>{members.map((member) => <option key={member.id} value={member.id}>{member.label}</option>)}</select></label>
+          <label className="block text-xs font-semibold">Update for resident<textarea className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={defaultMessage}/></label>
+          <button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white disabled:opacity-50" disabled={busy || !issue.assignedResponderMembershipId} onClick={() => onStatus(nextStatus, message || defaultMessage)}>{nextStatus === 'acknowledged' ? 'Acknowledge issue' : 'Post progress update'}</button>
+        </section>}
+        {role === 'responder' && issue.status !== 'resolved' && <section className="space-y-4 rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">Post an update</h2>
+          <label className="block text-xs font-semibold">Progress<textarea className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What has the team done?" /></label>
+          <button className="w-full rounded-lg border border-case-line px-3 py-3 text-sm font-semibold disabled:opacity-50" disabled={busy || !message.trim()} onClick={() => { onMessage(message.trim()); setMessage(''); }}>Post progress</button>
+          <label className="block text-xs font-semibold">Resolution note<textarea className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={resolutionMessage} onChange={(event) => setResolutionMessage(event.target.value)} placeholder={defaultMessage}/></label>
+          <button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => onStatus('resolved', resolutionMessage.trim() || defaultMessage)}>Mark resolved</button>
+        </section>}
+        {role === 'resident' && issue.status === 'needs_info' && <section className="space-y-3 rounded-xl border border-case-line bg-case-paper p-4"><h2 className="text-sm font-semibold">Reply to your team</h2><textarea aria-label="Your reply" className="w-full rounded-lg border border-case-line bg-white p-3 text-sm" rows={3} value={replyMessage} onChange={(event) => setReplyMessage(event.target.value)} placeholder="Add the details requested."/><button className="w-full rounded-lg bg-case-coral px-3 py-3 text-sm font-semibold text-white disabled:opacity-50" disabled={busy || !replyMessage.trim()} onClick={() => { onMessage(replyMessage.trim()); setReplyMessage(''); }}>Send reply</button></section>}
+        {role === 'resident' && issue.status !== 'resolved' && <p className="rounded-xl bg-green-50 p-4 text-xs leading-5 text-green-900">Only your coordinator and assigned team can see this report.</p>}
+        {role === 'resident' && issue.status === 'resolved' && <p className="rounded-xl bg-green-50 p-4 text-sm font-medium text-green-900">✓ Your community team marked this resolved.</p>}
       </aside>
     </div>
   </main>;
 }
+
+const statusColor = {
+  submitted: 'bg-amber-50 text-amber-800',
+  acknowledged: 'bg-green-50 text-green-800',
+  in_progress: 'bg-sky-50 text-sky-800',
+  needs_info: 'bg-amber-50 text-amber-800',
+  resolved: 'bg-emerald-50 text-emerald-800',
+};
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });

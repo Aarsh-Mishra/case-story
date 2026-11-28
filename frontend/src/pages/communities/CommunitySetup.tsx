@@ -12,23 +12,23 @@ export function CommunitySetup({ onCreate, onAccept, busy }: CommunitySetupProps
   const [type, setType] = useState('apartment_society');
   const [code, setCode] = useState('');
 
-  return <main className="narrow-page setup-page">
-    <p className="eyebrow">Your community workspace</p><h1>Where do you belong?</h1>
-    <p className="muted">Create a shared issue desk, or join one with an invitation code.</p>
-    <div className="segmented">
-      <button className={tab === 'create' ? 'active' : ''} onClick={() => setTab('create')}>Create community</button>
-      <button className={tab === 'join' ? 'active' : ''} onClick={() => setTab('join')}>Join with a code</button>
+  return <main className="mx-auto w-full max-w-lg px-5 py-16 sm:py-24">
+    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-case-muted">Community workspace</p><h1 className="text-3xl font-semibold">Choose your community</h1>
+    <p className="mb-6 mt-2 text-sm text-case-muted">Create a workspace or join with an invitation.</p>
+    <div className="mb-4 flex rounded-lg bg-case-line/60 p-1">
+      <button className={`min-h-10 flex-1 rounded-md text-sm ${tab === 'create' ? 'bg-white font-semibold shadow-sm' : 'text-case-muted'}`} onClick={() => setTab('create')}>Create</button>
+      <button className={`min-h-10 flex-1 rounded-md text-sm ${tab === 'join' ? 'bg-white font-semibold shadow-sm' : 'text-case-muted'}`} onClick={() => setTab('join')}>Join</button>
     </div>
     {tab === 'create'
-      ? <form className="panel form-stack" onSubmit={(event) => { event.preventDefault(); onCreate(name, type); }}>
-        <label>Community name<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} placeholder="e.g. Shanti Apartments" /></label>
-        <label>Community type<select value={type} onChange={(event) => setType(event.target.value)}><option value="apartment_society">Apartment society</option><option value="housing_group">Housing group</option><option value="village_community">Village community</option></select></label>
-        <button className="primary-button" disabled={busy}>Create workspace <span>→</span></button>
-        <p className="micro-note">You’ll be the first coordinator. Invite residents and responders next.</p>
+      ? <form className="space-y-4 rounded-xl border border-case-line bg-case-paper p-5" onSubmit={(event) => { event.preventDefault(); onCreate(name, type); }}>
+        <label className="block text-sm font-medium">Community name<input className="mt-2 w-full rounded-lg border border-case-line bg-white px-3 py-3 text-sm" value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} placeholder="e.g. Shanti Apartments" /></label>
+        <label className="block text-sm font-medium">Community type<select className="mt-2 w-full rounded-lg border border-case-line bg-white px-3 py-3 text-sm" value={type} onChange={(event) => setType(event.target.value)}><option value="apartment_society">Apartment society</option><option value="housing_group">Housing group</option><option value="village_community">Village community</option></select></label>
+        <button className="min-h-11 w-full rounded-lg bg-case-coral px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={busy}>Create workspace →</button>
+        <p className="text-xs text-case-muted">You’ll be the first coordinator.</p>
       </form>
-      : <form className="panel form-stack" onSubmit={(event) => { event.preventDefault(); onAccept(code); }}>
-        <label>Invitation code<input value={code} onChange={(event) => setCode(event.target.value)} required placeholder="Paste your community code" /></label>
-        <button className="primary-button" disabled={busy}>Join community <span>→</span></button>
+      : <form className="space-y-4 rounded-xl border border-case-line bg-case-paper p-5" onSubmit={(event) => { event.preventDefault(); onAccept(code); }}>
+        <label className="block text-sm font-medium">Invitation code<input className="mt-2 w-full rounded-lg border border-case-line bg-white px-3 py-3 text-sm" value={code} onChange={(event) => setCode(event.target.value)} required placeholder="Paste your community code" /></label>
+        <button className="min-h-11 w-full rounded-lg bg-case-coral px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={busy}>Join community →</button>
       </form>}
   </main>;
 }

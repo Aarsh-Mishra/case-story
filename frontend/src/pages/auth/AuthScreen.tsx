@@ -44,32 +44,34 @@ export function AuthScreen({ onLogin, onSignup, busy, error }: AuthScreenProps) 
     setLocalError('');
   }
 
-  return <main className="auth-layout">
-    <section className="auth-story">
-      <div className="brand auth-brand"><span className="brand-mark">cs</span><span>case story</span></div>
-      <div className="story-copy">
-        <div className="mitra-orbit"><img src="/mitra.webp" alt="Mitra, your community helper" /></div>
-        <p className="eyebrow">A shared issue desk</p><h1>Tell your community.<br /><em>Stay in the loop.</em></h1>
-        <p>Speak in Hindi, Hinglish, or English. Your team follows the same issue through to resolution.</p>
+  return <main className="grid min-h-screen bg-case-paper text-case-ink md:grid-cols-2">
+    <section className="hidden flex-col justify-between bg-case-canvas p-10 lg:flex xl:p-16">
+      <div className="flex items-center gap-3 font-bold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-case-coral text-white">cs</span>case story</div>
+      <div className="mx-auto max-w-md">
+        <img className="mb-8 h-52 w-36 rounded-t-full rounded-b-xl object-cover" src="/mitra.webp" alt="Mitra, your community helper" />
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-case-muted">A shared issue desk</p>
+        <h1 className="text-5xl font-semibold leading-tight">Tell your community. <span className="text-case-coral">Stay in the loop.</span></h1>
+        <p className="mt-4 text-sm leading-6 text-case-muted">Report an issue, then follow the same issue through to resolution.</p>
       </div>
-      <div className="auth-footnote"><span className="tiny-lock">◈</span> Your report is shared with your community team only after you confirm.</div>
+      <p className="text-xs text-case-muted">Your report is shared only after you confirm.</p>
     </section>
 
-    <section className="auth-panel">
-      <div className="auth-card">
-        <div className="mobile-brand brand"><span className="brand-mark">cs</span><span>case story</span></div>
-        <p className="eyebrow">Welcome to your community</p><h2>{mode === 'login' ? 'Sign in' : 'Create your account'}</h2>
-        <p className="muted">{mode === 'login' ? 'Pick up where your community left off.' : 'A simple place to report and follow shared issues.'}</p>
-        <form onSubmit={(event) => void submit(event)} className="form-stack">
-          <label>Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label>
-          <label>Password<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} required placeholder="At least 10 characters" /></label>
-          {message && <p className="form-error" role="alert">{message}</p>}
-          <button className="primary-button full-button" disabled={busy || working}>{working || busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'} <span>→</span></button>
+    <section className="flex min-h-screen items-center justify-center px-6 py-8">
+      <div className="w-full max-w-sm">
+        <div className="mb-10 flex items-center gap-3 font-bold lg:hidden"><span className="grid h-9 w-9 place-items-center rounded-xl bg-case-coral text-white">cs</span>case story</div>
+        <h2 className="text-3xl font-semibold">{mode === 'login' ? 'Sign in' : 'Create your account'}</h2>
+        <p className="mb-7 mt-2 text-sm text-case-muted">{mode === 'login' ? 'Pick up where your community left off.' : 'Join your community issue desk.'}</p>
+        <form onSubmit={(event) => void submit(event)} className="space-y-4">
+          <label className="block text-sm font-medium">Email address<input className="mt-2 w-full rounded-lg border border-case-line bg-white px-3 py-3 text-sm focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label>
+          <label className="block text-sm font-medium">Password<input className="mt-2 w-full rounded-lg border border-case-line bg-white px-3 py-3 text-sm focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={10} value={password} onChange={(event) => setPassword(event.target.value)} required placeholder="At least 10 characters" /></label>
+          {message && <p className="text-sm text-red-700" role="alert">{message}</p>}
+          <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60" disabled={busy || working}>{working || busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'} <span>→</span></button>
         </form>
-        <p className="switch-mode">{mode === 'login' ? 'New to Case Story?' : 'Already have an account?'} <button onClick={switchMode}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p>
-        <div className="demo-divider"><span>or explore the demo</span></div>
-        <div className="demo-login-list">{demoAccounts.map((account) => <button key={account.role} className="demo-login" onClick={() => void onLogin(account.email, 'case-story-demo')} disabled={busy}><span className={`role-dot ${account.role}`} /><span>{account.label}</span><small>Open demo</small><b>↗</b></button>)}</div>
-        <p className="demo-hint">Local demo password: <code>case-story-demo</code></p>
+        <p className="mt-5 text-center text-sm text-case-muted">{mode === 'login' ? 'New to Case Story?' : 'Already have an account?'} <button className="font-semibold text-green-800" onClick={switchMode}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p>
+        <details className="mt-8 border-t border-case-line pt-4 text-sm text-case-muted">
+          <summary className="cursor-pointer">Explore the local demo</summary>
+          <div className="mt-3 space-y-2">{demoAccounts.map((account) => <button key={account.role} className="block w-full rounded-lg border border-case-line px-3 py-3 text-left hover:bg-case-canvas disabled:opacity-60" onClick={() => void onLogin(account.email, 'case-story-demo')} disabled={busy}>{account.label} <span className="float-right">→</span></button>)}<p className="text-xs">Demo password: case-story-demo</p></div>
+        </details>
       </div>
     </section>
   </main>;

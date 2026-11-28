@@ -14,7 +14,7 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - [x] Start a dedicated `feat/...` branch.
 - [x] Remove the unused, untracked `design/mobile-voice-flow.html` mock after confirming the Canva set is the approved visual source.
 - [x] Record the current repository baseline: the UI and API entrypoints are monolithic, and no automated test files are present.
-- [ ] When Docker is available, export the existing `case_story_data` database to a backup outside the repository before resetting only this project's demo data.
+- [x] Export the existing `case_story_data` database to a verified backup outside the repository before changing its demo data.
 
 ### 1. Canva alignment and design map
 
@@ -65,6 +65,7 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - Keep the Compose stack to the web app, API, and PostgreSQL; keep one straightforward Dockerfile per app and use the checked-in lockfile for reproducible installs.
 - Use the documented feature/module folders, but add no pass-through service/repository layer, generic component library, or dependency unless it has a clear use in the end-to-end flow.
 - Add only stable visual assets that the implemented UI actually uses. Do not keep temporary exports, obsolete mocks, generated build output, or duplicate planning files in the repository.
+- Use Tailwind utility classes for frontend styling. Keep the Tailwind entry file limited to framework directives; do not add authored CSS or UI component dependencies unless they clearly remove complexity.
 - Keep the plan and design map as the two working documents for this recovery; update them instead of creating additional status/checklist files.
 
 ## Review log
@@ -79,3 +80,4 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 | 2026-11-28 | Journey iteration | Added working team status filters, responder progress updates, resident replies to information requests, Canva palette alignment across authenticated pages, and backend validation/community-access/transition checks. Frontend build, eight backend unit tests, API import/OpenAPI generation, and Compose config pass. Local HTTP/TestClient and Docker runtime checks are unavailable because this environment denies socket access. |
 | 2026-11-28 | Mitra artwork | Exported and reviewed the separate female Mitra reference, cropped the character art to a 42 KB WebP, and replaced the CSS-drawn avatar in the sign-in and voice flow. The eight-slide deck remains unchanged. Local browser preview and Docker runtime checks are still blocked by socket access in this environment. |
 | 2026-11-28 | Community switcher | Added an accessible top-bar selector for accounts in more than one community. It loads the new community's issues and coordinator members before switching screens, avoiding stale issue history on a failed load. Frontend production build passes. |
+| 2026-11-28 | Minimal Tailwind UI | Replaced authored frontend CSS with Tailwind utilities across the shell and all pages. Reduced reporting to a short describe step and an editable detail review before explicit sharing; removed decorative report mockup and demo-fill link. Mobile view checked at 390px. `npm run build`, nine backend tests, Compose config, and a real frontend container rebuild pass. Durable Playwright coverage remains unavailable because npm registry access failed; no test dependency or scaffolding was kept. |
