@@ -1,6 +1,6 @@
 # API design — versioned community issue desk
 
-**Status: planning contract for review. Do not implement until Aarsh explicitly approves the implementation plan.**
+**Status: API source-of-truth for the approved local prototype.** Routes use `/api/v1`; breaking contract changes use a new major path such as `/api/v2`.
 
 ## API versioning
 

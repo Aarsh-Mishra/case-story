@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: case_story
+      POSTGRES_USER: case_story
+      POSTGRES_PASSWORD: case_story
+    ports:
+      - "5432:5432"
+    volumes:
+      - case_story_data:/var/lib/postgresql/data
+      - ./db/migrations/0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U case_story -d case_story"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://case_story:case_story@db:5432/case_story
+      JWT_SECRET: ${JWT_SECRET:-local-case-story-signing-secret-change-before-sharing}
+      WEB_ORIGIN: http://localhost:5173
+      API_PORT: 3000
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-case-story-demo}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      VITE_API_URL: http://localhost:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  case_story_data:
