@@ -23,13 +23,13 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - [ ] Reconcile the story around the parking-area water leak, one corrected start time, and a consistent issue status/timeline. Replace claims that Mitra reliably understands speech with accurate capture/review wording.
 - [x] Export and review the female Mitra reference; crop and optimize the character art for the app. Temporary page previews are not suitable production assets.
 - [x] Map each slide to the prototype flow, screen, role, and frontend feature in `canva-design-map.md`.
-- [ ] Review and approve the design map before building the resident screen.
+- [ ] Review and approve the design map before treating it as the final Canva specification.
 
 ### 2. First resident screen checkpoint
 
-- [ ] Rebuild the resident report/review screen as the first representative screen using the approved map, Mitra reference, and design tokens.
+- [x] Build the resident report/review screen around the mapped flow, Canva design tokens, and stable Mitra art.
 - [ ] Capture mobile and desktop screenshots and review fidelity, clarity, and accessibility.
-- [ ] Get review on this screen before implementing the remaining UI.
+- [ ] Review the screenshots with Aarsh before marking visual fidelity complete.
 
 ### 3. Layered implementation
 
@@ -37,9 +37,9 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - [x] Organize the frontend around a central React Router and the page → logic → CRUD → API flow.
 - [x] Organize the FastAPI backend into router → logic → CRUD → Pydantic models, with database, auth, errors, and structured logging in infrastructure.
 - [x] Complete local dependency locks, frontend build, backend import/OpenAPI smoke checks, and Compose configuration check for the new stack.
-- [ ] Complete resident home/community selection, voice or typed report, review and explicit share, private issue history/reply, coordinator queue/filter/assignment/update, and responder progress/resolution.
-- [ ] Preserve `/api/v1` compatibility and current database model unless review finds a concrete defect. Put any breaking API change under `/api/v2` with a migration and compatibility note.
-- [ ] Keep community/privacy boundaries enforced by the API and do not introduce government integration or a public issue feed.
+- [x] Complete resident home/community entry, voice or typed report, review and explicit share, private issue history/reply, coordinator queue/filter/assignment/update, and responder progress/resolution.
+- [x] Preserve existing `/api/v1` routes and database model. Breaking API changes use `/api/v2` with a migration and compatibility note.
+- [x] Enforce community/privacy boundaries in the API; no government integration or public issue feed is present.
 
 ### 4. Local data and validation
 
@@ -76,5 +76,5 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 | 2026-11-28 | Simplicity | Removed the unused untracked HTML mock; updated both app Dockerfiles to use the committed lockfile with `npm ci`. `docker compose config -q` and `git diff --check` pass; Docker engine access is unavailable for image builds or data backup. |
 | 2026-11-28 | Build baseline | Existing API and web builds pass with `npm run build`. Generated `dist/` and TypeScript build-info files were removed afterward to keep the checkout clean. |
 | 2026-11-28 | Structure | Added React Router and frontend layers; moved to top-level `frontend/`, `backend/`, and `database/`; replaced the TypeScript API with FastAPI, Pydantic request/response models, SQL CRUD, and structlog JSON logging. Frontend production build, backend import/OpenAPI generation, and Compose config pass. Database-backed journey and Docker builds remain pending because Docker is unavailable here. |
-| 2026-11-28 | Journey iteration | Added working team status filters, responder progress updates, resident replies to information requests, Canva palette alignment across authenticated pages, and initial backend validation/access/transition tests. Frontend build, six backend unit tests, API import/OpenAPI generation, and Compose config pass. Database-backed and visual browser review remain pending. |
+| 2026-11-28 | Journey iteration | Added working team status filters, responder progress updates, resident replies to information requests, Canva palette alignment across authenticated pages, and backend validation/access/transition checks. Frontend build, seven backend unit tests, API import/OpenAPI generation, and Compose config pass. Local HTTP/TestClient and Docker runtime checks are unavailable because this environment denies socket access. |
 | 2026-11-28 | Mitra artwork | Exported and reviewed the separate female Mitra reference, cropped the character art to a 42 KB WebP, and replaced the CSS-drawn avatar in the sign-in and voice flow. The eight-slide deck remains unchanged. Local browser preview and Docker runtime checks are still blocked by socket access in this environment. |

@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from pydantic import ValidationError
 
+from app.main import app
 from app.logic.issues import allowed_transitions
 from app.models.issues import IssueMessageRequest, IssueReportRequest, IssueStatus
 
@@ -74,6 +75,17 @@ class IssueModelTests(unittest.TestCase):
         self.assertIsNone(issue_access('other-responder', 'issue-id'))
         find_membership.return_value = {'id': 'assigned-responder-id', 'role': 'responder'}
         self.assertIsNotNone(issue_access('assigned-responder', 'issue-id'))
+
+    def test_issue_routes_document_request_and_response_shapes(self):
+        openapi = app.openapi()
+        report = openapi['paths']['/api/v1/communities/{community_id}/issues']['post']
+        schemas = openapi['components']['schemas']
+
+        request_schema = report['requestBody']['content']['application/json']['schema']['$ref']
+
+        self.assertEqual(request_schema, '#/components/schemas/IssueReportRequest')
+        self.assertIn('shareWithCommunityTeam', schemas['IssueReportRequest']['properties'])
+        self.assertIn('communityId', schemas['IssueRead']['properties'])
 
 
 if __name__ == '__main__':
