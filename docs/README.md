@@ -1,24 +1,24 @@
 # Case Story planning pack
 
-This folder is the planning source of truth for the Round 2 prototype. Read the product brief and decisions first, then the architecture, API, and screen-flow documents.
+This folder is the planning source of truth for Case Story's shared community issue desk. Read the finalized product scope and decisions first, then the versioned API, architecture, and screen-flow documents.
 
 ## Documents
 
-1. [Product brief](product-brief.md) — the problem, user, promise, prototype scope, and what the demo does.
-2. [Agreed decisions](decisions.md) — decisions the user confirmed, recommendations that still need approval, and questions left open.
-3. [Implementation plan](implementation-plan.md) — proposed TypeScript stack, folder structure, database models, security approach, and build phases.
-4. [API design](api-design.md) — routes, request/response shapes, authentication requirements, and when each call happens.
-5. [Frontend and page flows](frontend-pages.md) — minimal responsive pages, mobile and laptop behaviour, and the API calls made on each screen.
-6. [Canva design references](canva-designs.md) — links to the existing female Mitra designs and the responsive page-set design in progress.
-7. [Voice technology research](voice-research.md) — browser speech versus Pipecat, key requirements, privacy, and the recommendation for this prototype.
+1. [Product brief](product-brief.md) — community users, resident-to-team workflow, privacy, prototype scope, and demo.
+2. [Final product decisions](decisions.md) — the settled product scope and the implementation choices that still need approval.
+3. [Implementation plan](implementation-plan.md) — proposed TypeScript stack, feature structure, database entities, authorization, logging, and delivery phases.
+4. [Versioned API design](api-design.md) — `/api/v1` contracts, permissions, role-specific routes, and page-by-page calls.
+5. [Frontend and page flows](frontend-pages.md) — resident, coordinator, and responder screens with responsive behavior and API calls.
+6. [Canva design references](canva-designs.md) — existing female Mitra designs and the additional community-team designs required.
+7. [Voice technology research](voice-research.md) — browser speech versus Pipecat, language support, consent, privacy, and recommendation.
 
 ## Approval boundary
 
-These are planning documents. **No application implementation should start until Aarsh explicitly approves the plan.** Updating these documents after feedback is allowed; code, database migrations, deployments, GitHub pushes, and external service connections are separate actions.
+These are planning documents. **No application implementation should start until Aarsh explicitly approves the plan.** Updating and publishing planning documents does not approve writing app code, migrations, or deployments.
 
 ## Source design rule
 
-Use the Case Story Canva designs listed in [Canva design references](canva-designs.md) as the visual source of truth. Do not base the frontend on the separately supplied Eigi Landing HTML artifact. The older local HTML mock is not the source of truth either.
+Use the Case Story Canva designs listed in [Canva design references](canva-designs.md) as the visual source of truth. The current resident-side screens do not yet cover the coordinator/responder experience. Do not base the frontend on the separately supplied Eigi Landing HTML artifact or the older local HTML mock.
 
 ## Hackathon requirements supplied by the participant
 

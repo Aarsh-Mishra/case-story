@@ -1,54 +1,79 @@
-# Case Story — product brief
+# Case Story — finalized product scope
+
+**Scope status:** Product direction is finalized for planning. The working prototype remains unimplemented until Aarsh explicitly approves implementation.
 
 ## Product in one sentence
 
-Case Story helps residents explain neighbourhood civic issues by voice, answer a few clarifying questions, and save a clear complaint record they have checked.
+Case Story is a shared issue desk for apartment societies, housing groups, and village communities: residents explain community problems by voice, and the responsible team tracks and updates those reports in the same app.
 
 ## The problem
 
-Residents who want to raise a neighbourhood issue often have to navigate forms, type a clear description, and provide the right details. This can be hard on a phone or when formal written English is not the language they are most comfortable using. Speaking lets them explain the issue naturally; a guided voice flow can ask for missing details and read the summary back before it is saved.
+In a community, residents may report repairs or shared-service problems through separate calls, messages, or conversations. The report can be hard to clarify, easy to lose, and difficult for the resident to follow. The responsible committee or maintenance team may not have one clear queue showing what was reported, who owns the next step, and what has changed.
 
-## Who it is for
+This is the product's working problem statement and should be validated with community residents and managers when access is available. Case Story focuses on common shared-property and community-service issues, such as water supply, lighting, cleaning, lifts, and repairs.
 
-Residents in India who want to prepare a clear complaint about a neighbourhood civic issue, especially people who find long forms or typing on a phone inconvenient. The workflow can fit issues such as waste collection, damaged roads, water supply, drainage, or streetlights. These are examples of the same intake task, not separate products.
+## Who uses it
 
-## Product flow
+- **Resident:** reports an issue, reviews the record, and follows its progress.
+- **Coordinator:** a society manager, committee member, village community organiser, or other person responsible for triage. They review the shared queue, assign a responsible person or team, and post updates.
+- **Responder:** a maintenance worker or community team member who receives an assignment and posts progress or completion updates. A coordinator can also act as the responder in a small community.
 
-1. A resident creates an account or signs in.
-2. Mitra asks what is happening. The resident speaks in Hindi, Hinglish, or English; the interface keeps a simple typed fallback.
-3. Mitra asks only for useful missing details, such as the type of issue, nearby area or landmark, and how long it has been happening.
-4. Case Story shows the issue, category, and location in plain language. The resident can correct the details by speaking or typing, then hear the summary read back.
-5. After the resident confirms, Case Story stores the complaint under their account and shows a receipt.
+One person can belong to more than one community. Their role is set for each community, not globally for the account.
 
-The interaction is voice-first because speaking is the main way to describe the issue, answer follow-up questions, and correct the summary. Reviewing the result is a trust step, not a substitute for the spoken flow.
+## Core promise
 
-## Demo example
+The resident and the responsible community team work from the same issue record. A spoken report becomes a clear, correctable item with an owner and a visible update history. Residents do not have to repeat the story to different people just to find out whether anyone has taken it up.
 
-The demo video should use one fictional complaint from start to finish so reviewers can see the flow clearly. The example is only a demonstration of the broader civic-complaint workflow; it does not limit Case Story to that one issue. Use a brief example such as a resident describing a broken streetlight or uncollected waste, then show Mitra asking for a landmark, reading the summary back, accepting a spoken correction, and saving the checked record.
+## Main workflow
 
-## What the Round 2 prototype does
+1. A person signs up or signs in, then creates a community or joins one using an invitation code.
+2. A resident tells Mitra what needs attention in Hindi, Hinglish, or English. A typed option is available if speech recognition is unclear or unavailable.
+3. Mitra asks only for missing details, such as the issue type, building or area, landmark, and when it started.
+4. Case Story reads back a short summary. The resident can correct it by speaking or typing, then confirms that it can be shared with the community's responsible team.
+5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
+6. The resident opens the same issue record to see its status and updates. The app can read those updates aloud in the selected language.
+7. The responder or coordinator marks the issue resolved and adds a short note. The resident can see the resolution in the issue history.
 
-- Provides simple sign-up and login screens.
-- Issues a signed JWT that expires after 24 hours; the proposed delivery/storage method is in [Agreed decisions](decisions.md).
-- Uses PostgreSQL for account and confirmed complaint records.
-- Supports Hindi, Hinglish, and English as the intended prototype languages; the selected browser speech capability must be checked early, with typed correction available.
-- Captures a spoken issue and relevant location details when the browser supports the selected speech features.
-- Lets the resident review and correct the complaint before saving.
-- Shows the new record and reference after saving.
-- Demonstrates one end-to-end flow with fictional details.
+The main voice-first task is how residents report and correct an issue. Coordinators and responders can use compact forms and status controls to manage the queue.
 
-## What it does not do in this round
+## Scope for the working prototype
 
-- It does not send complaints to a government or municipal service.
-- It does not claim that a demo receipt is an official complaint or promise government status updates.
-- It does not use MCP as a way around government access or credentials.
-- It does not include a police-investigation workflow, legal case intake, caseworker dashboard, image upload, public feed, or large admin console.
-- It does not keep microphone audio in the Case Story database.
+- Simple sign-up and login with a 24-hour JWT, PostgreSQL, and role membership per community.
+- One or more communities in the data model; a simple create-community or invitation-code join flow.
+- Three community roles: resident, coordinator, and responder.
+- A resident voice report with a transcript, a few clarifying questions, read-back, spoken or typed correction, and explicit confirmation before sharing.
+- A coordinator issue queue with filtering by status, assignment to a community responder, and status updates.
+- A responder view of assigned issues with a short progress or completion update.
+- A resident issue detail page with the current status and chronological update history.
+- Hindi, Hinglish, and English as the intended prototype language options, with a typed correction path. Mixed-language recognition quality must be tested before being promised.
+- A responsive resident experience for mobile and a clean queue/detail experience for laptop and mobile.
+- A fictional apartment community and one end-to-end demo issue, from spoken report through a manager update to resolution.
 
-## Future product direction
+## Privacy and visibility
 
-After a city or municipal partner approves an integration, a server-side adapter could submit confirmed complaint data and retrieve official status. That requires an approved interface, credentials, category mapping, privacy review, and a service workflow. An MCP server could later expose approved complaint tools to AI assistants, but the resident app itself should call its backend and the backend should call the authorised city API.
+- A resident sees their own reports. Community coordinators can see reports in their community. Responders can see issues assigned to them.
+- Other residents do not see a community-wide complaint feed by default. A future public issue board would need separate visibility controls and privacy review.
+- A report is shared with the community team only after the resident reviews and confirms it.
+- Store the confirmed issue and its update history. Do not store microphone audio or raw recognition transcripts.
+- Keep authentication details, sensitive issue text, and precise personal details out of application logs.
+
+## What this product is not
+
+- It is not a government or municipal complaint portal, and it does not need a government account, API, or integration to work.
+- It does not claim that an issue has been filed with a city or public authority.
+- It is not a public social feed, building access-control tool, payment system, emergency-response service, legal case tracker, or analytics dashboard.
+- The prototype does not need push notifications, live audio streaming, external AI-provider keys, photos, or maps to demonstrate the core workflow.
+
+## Demo story
+
+Use one fictional apartment community, such as “Shanti Apartments.” A resident says, “Hamare Block B mein kal se paani ka pressure bahut kam hai.” Mitra asks which building area is affected and reads the summary back. The resident corrects “kal” to “parso,” then confirms sharing it with the community team. The coordinator sees the issue, assigns it to the maintenance responder, and posts an update. The resident opens the same record and sees the status move to “In progress,” followed by “Resolved” and the completion note.
+
+This scenario demonstrates the shared report-to-resolution workflow; it does not limit the product to water issues or apartment societies.
+
+## Product growth path
+
+The same workflow can support different community types by changing membership, categories, teams, and terminology. Later versions can add notification preferences, configurable workflows, a community-wide board for non-sensitive issues, and integrations chosen by each community. Those are extensions; the product can operate independently without public-sector integrations.
 
 ## Visual direction
 
-The interface should feel calm, minimal, mobile-first, and friendly without becoming childish. Mitra is a female, friend-like guide who listens. Use the existing Canva female Mitra design as the visual reference and create responsive mockups for laptop and mobile. Keep each page focused on one action and avoid a dashboard-heavy layout. See [Canva design references](canva-designs.md) and [Frontend pages](frontend-pages.md).
+Keep the resident flow calm, friendly, and minimal, with the female Mitra character from Canva. Use a clear community workspace and restrained status timeline for coordinators and responders. Mobile is the primary resident experience; managers need a responsive, efficient queue on laptop. The existing Canva set only covers resident-side examples, so add manager/responder screen designs before coding. See [Canva design references](canva-designs.md) and [Frontend pages](frontend-pages.md).

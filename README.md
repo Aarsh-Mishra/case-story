@@ -1,8 +1,8 @@
 # Case Story
 
-> **Current repository focus:** Round 2 planning for Case Story, a voice-first civic complaint assistant for neighbourhood issues. The legal-intake concept below is kept as Round 1 history; it is not the current prototype direction. A single complaint type is only a demo example. The Round 2 prototype is not connected to any government or municipal service. No app implementation has started.
+> **Current repository focus:** Round 2 planning for Case Story, a shared issue desk for apartment societies, housing groups, and village communities. Residents report community issues by voice; coordinators and responders manage the same issue record and keep residents updated. The legal-intake concept below is Round 1 history, not the current product direction. No government integration is needed, and no app implementation has started.
 
-Start with the [planning pack](docs/README.md) for the current product brief, confirmed decisions, proposed stack and folder layout, API designs, screen flows, Canva references, and voice research. The plan keeps the code simple to follow, with clear responsibilities per module and structured, privacy-conscious logs. Implementation requires Aarsh's explicit approval.
+Start with the [planning pack](docs/README.md) for the finalized product scope, decisions, proposed stack and folder layout, versioned API, resident/team screen flows, Canva references, and voice research. The plan keeps the code simple to follow, with clear responsibilities per module and structured, privacy-conscious logs. App implementation requires Aarsh's explicit approval.
 
 ---
 

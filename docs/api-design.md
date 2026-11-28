@@ -1,139 +1,183 @@
-# API design
+# API design — versioned community issue desk
 
-**Status: proposed contract for review. Do not implement until approved.**
+**Status: planning contract for review. Do not implement until Aarsh explicitly approves the implementation plan.**
 
-## Conventions
+## API versioning
 
-- Base path: `/api`.
-- Request and response bodies use JSON, UTF-8.
-- Authentication is a signed JWT with a 24-hour expiry, sent by the server in an `HttpOnly`, `Secure`, `SameSite` cookie (proposed). The browser sends the cookie automatically on same-origin requests; frontend JavaScript never reads the token.
-- Every complaint read is scoped to the authenticated user's `sub`; client-supplied user IDs are ignored.
-- All complaint records are demo records. Nothing is transmitted to a city or government service.
-- Standard error shape: `{"error":{"code":"...","message":"..."}}`. Validation errors may add `fields` with field-specific messages.
-- Use UTC timestamps in ISO 8601 format.
+- Every public application route starts with `/api/v1`, for example `POST /api/v1/auth/login`.
+- Keep v1 stable for the prototype. Adding an optional response field or a new route is compatible; renaming/removing fields, changing their meaning, or changing authorization behavior is breaking.
+- A breaking change gets a new prefix such as `/api/v2`. Do not silently change v1.
+- Keep the shared Zod request/response schemas in `packages/contracts` and update the API docs when a contract changes.
+- No version header is needed for the prototype; the path makes the contract visible in logs and easy for a new developer to follow.
+
+## Conventions and authorization
+
+- JSON request/response bodies use UTF-8. Use ISO 8601 UTC timestamps.
+- Authentication is a signed JWT with a 24-hour expiry in an `HttpOnly`, `Secure`, `SameSite` cookie (proposed). The frontend never reads the token.
+- All community and issue routes require membership in the community in the URL. Check membership and role on every request; never trust a client-supplied role or user ID.
+- Residents can read and update their own issues. Coordinators can manage issues in their community. Responders can read/update issues assigned to them. No resident-wide issue feed is exposed by default.
+- All updates on an issue are visible to its reporter and the responsible community team. The prototype has no private staff-only notes.
+- Saving an issue means sharing it inside the selected community workspace. It does not contact a government or municipal service.
+- Standard error: `{"error":{"code":"...","message":"..."}}`. Validation errors may include field messages.
 
 ## Authentication routes
 
-### `POST /api/auth/signup`
+### `POST /api/v1/auth/signup`
 
-Creates an account, sets a signed JWT cookie, and returns the safe public profile.
-
-Request:
+Create an account and set a JWT cookie. Request includes email and password. Return a safe user profile and expiry. Hash passwords with Argon2id; never return or log the password/hash.
 
 ```json
-{
-  "email": "resident@example.com",
-  "password": "a-long-passphrase"
-}
+{ "email": "resident@example.com", "password": "a-long-passphrase" }
 ```
 
-Response `201`:
+Response `201`: `{ "user": { "id": "uuid", "email": "resident@example.com" }, "expiresAt": "2026-11-29T10:00:00.000Z" }`.
+
+### `POST /api/v1/auth/login`
+
+Check the password, set a fresh 24-hour JWT cookie, and return the same safe profile. Use one generic `401 INVALID_CREDENTIALS` response for unknown email and wrong password.
+
+### `GET /api/v1/auth/me`
+
+Validate the cookie and return the user profile plus community memberships and each membership role. This restores the user's available workspaces after refresh.
 
 ```json
 {
   "user": { "id": "uuid", "email": "resident@example.com" },
-  "expiresAt": "2026-11-29T10:00:00.000Z"
-}
-```
-
-Expected failures: `400` invalid email/password; `409` email already registered. Never return or log the password hash.
-
-### `POST /api/auth/login`
-
-Checks the password hash, sets a fresh 24-hour JWT cookie, and returns the same safe profile. Use a generic `401 INVALID_CREDENTIALS` response for unknown email and wrong password.
-
-Request body has `email` and `password` only. No email address or password is put in the URL.
-
-### `GET /api/auth/me`
-
-Verifies the JWT cookie and returns `{ "user": { "id": "uuid", "email": "resident@example.com" } }`. Return `401 AUTH_REQUIRED` when absent, invalid, or expired. The frontend calls this at app startup to restore an authenticated screen.
-
-### `POST /api/auth/logout`
-
-Clears the auth cookie and returns `204`. If immediate invalidation of a copied JWT is approved, increment the account's `token_version` and compare it with the JWT claim on each protected request. Otherwise a copied token can remain valid until its 24-hour expiry; document that trade-off.
-
-## Complaint routes
-
-### `GET /api/complaints?limit=3`
-
-Returns the current user's recent saved civic issue records, newest first. Limit is capped (for example, at 20). Used by the compact home screen. Never return other users' records. Categories represent issue groups such as roads, waste, water/drainage, and streetlights; the specific complaint stays in the resident-reviewed description.
-
-Response `200`:
-
-```json
-{
-  "complaints": [
-    {
-      "id": "uuid",
-      "reference": "CS-7F3A21",
-      "category": "Streetlights",
-      "description": "The streetlight near the park entrance has not worked for a week.",
-      "location": "Near the park entrance",
-      "status": "saved",
-      "createdAt": "2026-11-28T10:00:00.000Z"
-    }
+  "memberships": [
+    { "communityId": "uuid", "communityName": "Shanti Apartments", "role": "resident" }
   ]
 }
 ```
 
-### `POST /api/complaints`
+### `POST /api/v1/auth/logout`
 
-Stores a complaint only after the resident has reviewed it and checked the explicit save-consent control. Speech recognition, TTS, transcript edits, and incomplete drafts stay in the browser; audio is never part of this request.
+Clear the auth cookie and return `204`. Immediate invalidation of copied tokens through `token_version` remains an implementation detail to decide.
 
-Request:
+## Community routes
+
+### `POST /api/v1/communities`
+
+Create a community workspace. The authenticated creator becomes its first coordinator. Response `201` includes the new community and creator membership.
 
 ```json
 {
-  "category": "Streetlights",
-  "description": "The streetlight near the park entrance has not worked for a week.",
-  "location": "Near the park entrance",
+  "name": "Shanti Apartments",
+  "type": "apartment_society",
+  "area": "Pune"
+}
+```
+
+`type` is an initial label for the workspace, not a separate product workflow. Initial values: `apartment_society`, `housing_group`, `village_community`.
+
+### `GET /api/v1/communities`
+
+Return only the signed-in user's community memberships, with community name, type, and role.
+
+```json
+{
+  "communities": [
+    { "id": "uuid", "name": "Shanti Apartments", "type": "apartment_society", "role": "coordinator" }
+  ]
+}
+```
+
+### `POST /api/v1/communities/:communityId/invitations`
+
+Coordinator-only. Create a one-time or expiring invitation code for a `resident` or `responder`. Request: `{ "role": "resident", "expiresInHours": 72 }`. Response `201`: `{ "invitationCode": "one-time-code", "role": "resident", "expiresAt": "..." }`. Return the code once; store only its hash. Coordinators cannot grant another coordinator role through this basic invite flow.
+
+### `POST /api/v1/invitations/accept`
+
+Accept an invitation code and create a membership for the signed-in user. Request: `{ "code": "one-time-code" }`. Response `201` returns the community name, ID, and granted membership role. Invalid, expired, or used codes return a generic `400 INVALID_INVITATION`.
+
+## Issue routes
+
+### `GET /api/v1/communities/:communityId/issues`
+
+Return issues visible to the current role. Residents receive their own reports; coordinators receive all issues in the community; responders receive issues assigned to them. Support simple optional `status`, `assignedToMe`, and `limit` filters. Do not expose other residents' personal details. The response is `{ "issues": [ ... ], "nextCursor": null }`, ordered by most recently updated; each list item includes `id`, `title`, `category`, `location`, `status`, an assigned responder label when present, and `createdAt`/`updatedAt`. Use the in-app update thread for contact so the prototype does not need to expose email addresses to other members.
+
+### `POST /api/v1/communities/:communityId/issues`
+
+Create a report after resident read-back and explicit confirmation. Only reviewed text is sent; microphone audio and raw interim transcripts stay out of the API.
+
+```json
+{
+  "category": "water_supply",
+  "title": "Low water pressure in Block B",
+  "description": "Water pressure has been low since the day before yesterday.",
+  "location": "Block B, third floor",
   "language": "Hinglish",
-  "consent": true
+  "shareWithCommunityTeam": true
 }
 ```
 
-Response `201`:
+The server sets `reporterMembershipId`, `communityId`, and initial status `submitted` from the authenticated session and route. It creates a matching `issue_events` row in the same database transaction. Initial category keys are `water_supply`, `cleaning_waste`, `electrical_lighting`, `lift_maintenance`, `general_repair`, and `other`; coordinators can configure categories in a later version.
+
+### `GET /api/v1/issues/:issueId`
+
+Return the issue and its chronological, reporter-visible update history only if the caller is the reporter, a coordinator in the community, or the assigned responder. Return `404` for an unknown or unauthorized issue. The response includes the issue fields, assigned responder when present, and `events: [{ id, type, actorRole, message, oldStatus, newStatus, createdAt }]`.
+
+### `PATCH /api/v1/issues/:issueId/assignment`
+
+Coordinator-only. Assign to a responder membership in the same community, or clear the assignment. Write an assignment event in the same transaction. Do not allow assignment across communities. Return the updated issue and assignment event.
+
+```json
+{ "responderMembershipId": "uuid" }
+```
+
+### `PATCH /api/v1/issues/:issueId/status`
+
+Coordinator or assigned responder. Accept only supported transitions: `submitted`, `acknowledged`, `in_progress`, `needs_info`, and `resolved`. Include an optional short update visible to the reporter. Store the new status and timeline event atomically.
 
 ```json
 {
-  "complaint": {
-    "id": "uuid",
-    "reference": "CS-7F3A21",
-    "category": "Streetlights",
-    "description": "The streetlight near the park entrance has not worked for a week.",
-    "location": "Near the park entrance",
-    "status": "saved",
-    "createdAt": "2026-11-28T10:00:00.000Z"
-  },
-  "notice": "Saved in the Case Story prototype. Nothing was sent to a city service."
+  "status": "in_progress",
+  "message": "The maintenance team is checking the water line today."
 }
 ```
 
-Expected failures: `400` invalid fields or missing consent; `401` expired/missing login; `413` overlong input; `503` database unavailable. The UI keeps the editable fields on failure and offers retry.
+Allowed transitions are `submitted -> acknowledged | in_progress | needs_info`, `acknowledged -> in_progress | needs_info | resolved`, `in_progress -> needs_info | resolved`, and `needs_info -> acknowledged | in_progress`. `resolved` is terminal in v1; reopening is out of scope. Invalid transitions return `409 INVALID_STATUS_TRANSITION`. The API must not claim that a service is resolved without an explicit authorized update. Return the updated issue and created event.
 
-### `GET /api/complaints/:id`
+### `POST /api/v1/issues/:issueId/updates`
 
-Returns a complaint only when it belongs to the current user. Used if a receipt URL is opened or reloaded. Respond `404` for both unknown and another user's ID to avoid disclosing that a record exists.
+The reporter, community coordinator, or assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. Return the saved event with its author and timestamp.
 
-## Page-by-page call map
+```json
+{ "message": "It is still low on the third floor." }
+```
 
-| Page / moment | API request | Auth? | Notes |
+## Database entities
+
+- `users`: account identity and password hash.
+- `communities`: one workspace per society, housing group, or village community.
+- `memberships`: unique `(community_id, user_id)`, role (`resident`, `coordinator`, `responder`), join date, and membership state.
+- `invitations`: hashed code, community, invited role, expiry, creator, and accepted time.
+- `issues`: community, reporter, assigned responder (nullable), category, title, confirmed description, location, language, status, timestamps.
+- `issue_events`: issue, actor, event type (`created`, `assignment_changed`, `status_changed`, `message_added`), safe visible message, previous/new values when relevant, timestamp.
+
+Every issue query must include community membership and role checks. Every assignment must reference a responder membership for that same community. Use a transaction for issue creation plus its first event, and for status/assignment changes plus their event.
+
+## Page-to-API map
+
+| Screen / moment | API call | Who can call | Result |
 | --- | --- | --- | --- |
-| App starts | `GET /api/auth/me` | Cookie sent if present | On `401`, show sign-in/create-account. |
-| Sign up submit | `POST /api/auth/signup` | No | Sets JWT cookie; success moves to home. |
-| Login submit | `POST /api/auth/login` | No | Sets fresh JWT cookie; success moves to home. |
-| Home opens | `GET /api/complaints?limit=3` | Yes | Loads compact recent records. |
-| Voice capture / follow-up | None | No | Browser speech APIs only; no transcript sent. |
-| Review / edit / read aloud | None | No | All edits stay local until confirmation. |
-| Save confirmed complaint | `POST /api/complaints` | Yes | Sends only reviewed text fields plus consent. |
-| Receipt opens after refresh | `GET /api/complaints/:id` | Yes | Check ownership. |
-| Sign out | `POST /api/auth/logout` | Yes | Clears cookie; optional token-version invalidation pending decision. |
+| App starts | `GET /api/v1/auth/me` | Signed-in user | Restore profile and memberships. |
+| Sign up / login / logout | `/api/v1/auth/signup`, `/login`, `/logout` | Public / signed-in | Establish or clear session. |
+| Create a community | `POST /api/v1/communities` | Signed-in user | Create workspace and coordinator membership. |
+| Join a community | `POST /api/v1/invitations/accept` | Signed-in user | Add invited role membership. |
+| Community home opens | `GET /api/v1/communities` | Signed-in user | Select workspace and role. |
+| Resident issue list | `GET /api/v1/communities/:id/issues` | Resident | Own reports and statuses only. |
+| Coordinator/responder queue | `GET /api/v1/communities/:id/issues` | Coordinator/responder | Community queue or assigned work. |
+| Resident confirms report | `POST /api/v1/communities/:id/issues` | Resident | Save confirmed report and create timeline. |
+| Open issue detail | `GET /api/v1/issues/:id` | Reporter/team | Current record and visible timeline. |
+| Assign issue | `PATCH /api/v1/issues/:id/assignment` | Coordinator | Set responder and record event. |
+| Update status | `PATCH /api/v1/issues/:id/status` | Coordinator/assigned responder | Change status and add visible update. |
+| Add a reply/update | `POST /api/v1/issues/:id/updates` | Reporter/team | Append visible timeline entry. |
+| Voice capture/read-back | No API while the resident is speaking | Resident browser | Keep audio and unconfirmed speech local. |
 
-## Abuse and safety controls to include in implementation
+## Safe defaults
 
-- Validate all body fields on the server; validate email and password bounds.
-- Add modest rate limits to sign-up and login routes.
-- Compare request `Origin` for cookie-authenticated state-changing routes and use `SameSite` cookie protection.
-- Use generic login errors and never log credential or token values.
-- Do not trust a reference ID as authorization; still check the user ID from the JWT.
-- Do not return a government case number or status. This prototype has no government integration.
+- Validate all fields and lengths on the server; rate-limit sign-up/login.
+- Check cookie origin protections on state-changing routes.
+- Redact credentials and never log passwords, cookies, tokens, raw speech, transcripts, complaint content, or personal location details.
+- Keep issue access within community boundaries. Return no information about cross-community records.
+- Do not add a public community feed or staff-only notes in v1 without an explicit privacy and product decision.

@@ -11,20 +11,34 @@ Case Story's Canva screens are the design source of truth. The supplied Eigi Lan
 
 The connected Canva reader reports each source as a single 794 × 1123 page. Neither one by itself defines the login, sign-up, review, receipt, or desktop layout.
 
-## Responsive screen set
+## Existing responsive screen set (old product flow)
 
-The six-slide responsive set is available in Canva as a **draft**: [Open Case Story UI System](https://www.canva.com/d/eZbJBqI_UFKUMXz) (design ID `DAHcLfcgrP8`; edit link: https://www.canva.com/d/zC5x72X5_iYXMNf). It is a 16:9 presentation intended to show phone and laptop treatments for:
+The six-slide responsive set is available in Canva as a **draft**: [Open Case Story UI System](https://www.canva.com/d/eZbJBqI_UFKUMXz) (design ID `DAHcLfcgrP8`; edit link: https://www.canva.com/d/zC5x72X5_iYXMNf). It was made for the earlier resident-only complaint flow and is not a complete design for the finalized shared issue desk. It currently shows:
 
 1. Sign in.
 2. Sign up.
-3. Minimal authenticated home with the main “Report a problem” action and a compact recent list.
+3. Minimal authenticated resident home with a main report action and a compact recent list.
 4. Voice capture and area follow-up.
 5. Review/read-back/correction and save consent.
-6. Demo receipt with an explicit no-government-submission notice.
+6. Demo receipt.
 
-The presentation uses the female Mitra reference. Treat it as a starting point rather than an approved implementation spec: its generated content has inconsistencies that need review before implementation. The sample complaint shown on any screen should be treated as a demo scenario, not the product definition. The review page says “submit” even though this prototype has no government or municipal connection, and the receipt includes a stale-looking 2024 date. The consent copy should distinguish permission to use the microphone from permission to save the resident-reviewed record. These are design corrections, not confirmed product decisions.
+The presentation uses the female Mitra reference. Treat it as a visual starting point, not an approved implementation spec. It has no community create/join flow, resident issue timeline, coordinator queue, assignment controls, responder view, or shared status history. The review page's “submit” wording should become “Share with my community team,” and its consent should make that sharing clear. The receipt includes a stale-looking 2024 date. The product should not be presented as a government portal.
 
 Use Hindi, Hinglish, and English as the intended prototype language options. Keep the language control simple and avoid promising reliable mixed-language recognition until it has been tested.
+
+## Additional screens needed for the shared issue desk
+
+Before frontend implementation, extend the Canva reference with a small consistent set of resident and team screens:
+
+1. Create a community or join with an invitation code.
+2. Resident home with their own issue list and status labels.
+3. Resident voice report, read-back, correction, and explicit sharing confirmation.
+4. Resident issue detail with the same team updates and resolution history.
+5. Coordinator queue with status filters and a focused issue list, shown on laptop and mobile.
+6. Coordinator issue detail with assignment, status change, and visible update composer.
+7. Responder assigned-work list and issue update view; this may reuse the coordinator detail layout with fewer actions.
+
+Keep the resident interface friendly and voice-led; keep the team interface visually consistent but efficient. Do not add analytics cards or a public complaint feed. The proposed screen set is not yet created or approved.
 
 ## Getting images into the project
 
@@ -32,4 +46,4 @@ The available Canva connector exposes design view links and expiring preview-thu
 
 ## Approval checkpoint
 
-The responsive Canva screen set is an unapproved design proposal for Aarsh to review and correct. UI code should not be written from it until Aarsh approves the screens and this plan.
+The existing Canva deck is an unapproved design proposal for the previous product flow. The additional shared-workspace screens are still required. UI code should not be written until Aarsh approves the updated screens and plan.

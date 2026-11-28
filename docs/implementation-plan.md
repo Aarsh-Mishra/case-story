@@ -1,121 +1,120 @@
 # Implementation plan — approval required
 
-**Status: planning only. Do not implement until Aarsh approves this document set.**
+**Planning only. This plan does not authorize app implementation.** The product scope is finalized in [Product brief](product-brief.md); the technical stack below is proposed for Aarsh's approval.
 
 ## Proposed stack
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, and a small number of shadcn/ui primitives. The Canva layouts determine the visual style; shadcn is only a source for accessible controls.
-- **Backend:** Fastify with TypeScript. Keep routes, validation, authentication, and database access in separate modules.
-- **Database:** PostgreSQL. Use Drizzle ORM for typed schema and version-controlled SQL migrations.
-- **Shared contracts:** `packages/contracts` for Zod request/response schemas and types used by both web and API packages.
-- **Authentication:** email/password sign-up and login; Argon2id password hashes; signed JWT with a 24-hour `exp`; recommended delivery through an `HttpOnly`, `Secure`, `SameSite` cookie.
-- **Voice:** browser speech recognition and speech synthesis for the first key-free prototype, behind a small replaceable voice adapter. Hindi, Hinglish, and English are the intended prototype modes. Check recognition quality early; code-switching behavior depends on the browser and must not be promised unless tested. No microphone audio is uploaded to Case Story or saved in PostgreSQL. Whether browser speech processing uses an online service depends on the browser and must be disclosed.
-- **Local launch:** Docker Compose starts the web/API container and PostgreSQL. No OpenAI, Google, or government-service secret is needed to start the app. If an optional provider feature is later added, it remains disabled with a clear “key not set” message when no key is configured.
-
-React components support a small, focused page flow; Vite provides the development server and production build; Tailwind integrates directly with Vite; Fastify supports typed routes and plugins; Drizzle supports PostgreSQL and versioned migrations. See the official links under [References](#references).
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, and a few shadcn/ui accessible primitives. Follow the approved Canva style; do not use a stock dashboard template.
+- **Backend:** Fastify with TypeScript, REST routes under `/api/v1`.
+- **Database:** PostgreSQL with Drizzle ORM and reviewed SQL migrations.
+- **Shared contracts:** Zod request/response schemas and types in `packages/contracts`.
+- **Authentication:** Email/password, Argon2id hashes, signed JWT with `exp` at 24 hours, delivered as an `HttpOnly`, `Secure`, `SameSite` cookie.
+- **Logging:** Fastify's Pino-based structured logger configured once in the server core. Redact credentials and never log issue text, transcripts, audio, or precise locations.
+- **Voice:** A small browser speech adapter for the prototype, plus speech synthesis for read-back. Hindi, Hinglish, and English are intended. Check browser language support early and keep typed correction available. Browser speech may use the browser's own recognition service; disclose that before microphone use. No Case Story server stores audio.
+- **Local startup:** Docker Compose starts the web/API app and PostgreSQL. The main screen and local authentication must work without a paid AI key. A temporary random signing secret may be generated for local development if none is provided; deployed environments require a stable secret set outside the code.
 
 ## Proposed folder structure
 
 ```text
 case-story/
 ├── apps/
-│   ├── web/                     # React pages, components, styles, API client
+│   ├── web/
 │   │   └── src/
-│   │       ├── app/             # Router, shared layout, authenticated routes
+│   │       ├── app/                 # Router, layouts, auth/community guards
 │   │       ├── features/
-│   │       │   ├── auth/        # Login/sign-up screens, form rules, auth calls
-│   │       │   ├── complaints/  # Home, review, receipt, complaint calls and types
-│   │       │   └── voice-intake/# Capture flow, voice adapter, capture UI state
-│   │       ├── shared/          # Small reusable UI controls and API client
-│   │       └── styles/          # Tailwind entry and design tokens
-│   └── api/                     # Fastify server and REST API
+│   │       │   ├── auth/            # Login, sign-up, session state, auth calls
+│   │       │   ├── communities/     # Create/join community, workspace selector
+│   │       │   ├── issues/          # Resident issue list, timeline, manager queue
+│   │       │   └── voice-intake/    # Voice capture, read-back, correction UI
+│   │       ├── shared/              # Small genuinely reusable UI and API client
+│   │       └── styles/              # Tailwind entry and design tokens
+│   └── api/
 │       └── src/
-│           ├── app.ts           # Fastify setup and plugin registration
+│           ├── app.ts               # Fastify setup and plugin registration
 │           ├── modules/
-│           │   ├── auth/        # Routes, validation, service, data access
-│           │   ├── complaints/  # Routes, validation, service, data access
-│           │   └── voice-intake/# Only if server-side voice sessions are approved
-│           └── core/            # Config, database, auth, logger, shared errors
+│           │   ├── auth/            # Versioned auth routes, rules, service, storage
+│           │   ├── communities/     # Workspaces, memberships, invitation codes
+│           │   └── issues/          # Issue queue, assignment, status, event history
+│           └── core/                # Config, database, auth, logger, shared errors
 ├── packages/
-│   └── contracts/               # Shared Zod schemas and API types
+│   └── contracts/                   # Shared Zod schemas and API types
 ├── db/
-│   ├── schema.ts                # PostgreSQL table definitions
-│   └── migrations/              # Reviewed SQL migrations
-├── docs/                        # Product, design, API, and implementation plan
-├── design/                      # Links/approved exported Canva reference images
+│   ├── schema.ts                    # PostgreSQL tables and relations
+│   └── migrations/                  # Versioned SQL migrations
+├── docs/                            # Product, API, design, and implementation plan
+├── design/                          # Approved Canva exports/references only
 ├── docker-compose.yml
 ├── Dockerfile
-├── package.json                 # npm workspaces and root scripts
-├── README.md                    # Project entry point; keep Round 1 record intact
-└── .env.example                 # Names of optional local variables, never real values
+├── package.json                     # npm workspaces and root scripts
+├── README.md
+└── .env.example                     # Variable names only; no real secrets
 ```
 
-The exact structure can be simplified during implementation approval. Do not create a separate microservice for voice, authentication, or government integration in the first build.
+## Module and layer rules
 
-### Readability and module boundaries
+- Keep files grouped around `auth`, `communities`, `issues`, and `voice-intake`; one feature owns its screens/routes, validation, and state.
+- In the API, keep a consistent short path: route handler → service/business rule → repository/data access. Each layer must have an actual separate responsibility; avoid pass-through abstractions.
+- Put route schemas next to their feature. Keep shared contracts in one package and keep persistence details out of frontend code.
+- `issues` owns issue creation, visibility checks, assignment, status transitions, and timeline events. `communities` owns membership and invitation rules. `auth` owns password/session behavior.
+- Keep components in `shared/` only when multiple features reuse them. Keep UI copy and layout aligned with the approved Canva references.
+- Prefer clear names, short functions, explicit types, and simple control flow. A new developer should be able to follow one resident report and one manager update without understanding a framework of abstractions.
+- Configure Pino once. Add request ID, method, versioned route, status code, duration, and safe error code. Redact authorization headers, cookies, passwords, JWTs, and invite codes; never log issue descriptions, free-text updates, audio, transcripts, or location details.
 
-- Keep each feature's related files together so a new developer can trace a screen or API action without searching across unrelated folders.
-- In the API, use a small, consistent path for each feature: route handler → service for business rules → repository/data access. Keep validation schemas beside the feature that owns them. Do not add a layer when it has no separate responsibility.
-- In the web app, keep each feature's pages, local state, validation, and API calls together. Put a component in `shared/` only when more than one feature needs it and it remains genuinely generic.
-- Prefer clear names, short functions, explicit types, and a few meaningful abstractions over clever or highly generic frameworks.
-- Configure the Fastify/Pino logger once in `core/`. Include a request ID, route, status, duration, and safe error context; redact authorization headers, cookies, and token-like fields. Do not log passwords, tokens, audio, transcripts, complaint text, or precise locations.
-
-## PostgreSQL data model
+## PostgreSQL model
 
 ### `users`
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| `id` | UUID primary key | Generated by the application or database. |
-| `email` | CITEXT or normalized TEXT, unique | Store lowercase/normalized email and enforce uniqueness. |
-| `password_hash` | TEXT | Argon2id hash only; never store the original password. |
-| `created_at`, `updated_at` | TIMESTAMPTZ | Set in UTC. |
-| `token_version` | INTEGER, default 0 | Optional simple way to invalidate all of a user's active JWTs on logout/password change. Confirm during implementation approval. |
+`id` UUID primary key; normalized unique email; `password_hash`; timestamps; optional `token_version` for immediate session invalidation.
 
-### `complaints`
+### `communities`
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| `id` | UUID primary key | Internal identifier. |
-| `user_id` | UUID foreign key to `users.id` | Every read is scoped to the authenticated user. |
-| `reference` | TEXT, unique | Friendly demo receipt reference. Clearly marked as a prototype reference, not a government ticket. |
-| `category` | TEXT or constrained enum | One of a small set of civic issue groups, not a single hardcoded issue. |
-| `description` | TEXT | User-reviewed description of the specific issue. |
-| `location_text` | TEXT | Area/landmark supplied and reviewed by the resident. No precise GPS required in this prototype. |
-| `language` | TEXT | Voice language chosen for the session. |
-| `status` | TEXT | Prototype-only state such as `saved`; must not imply municipal progress. |
-| `consent_at` | TIMESTAMPTZ | Time the resident confirmed the record for storage. |
-| `created_at`, `updated_at` | TIMESTAMPTZ | Set in UTC. |
+`id`; `name`; `type` (`apartment_society`, `housing_group`, `village_community`); optional broad area label; creator; timestamps. Do not store precise GPS in the prototype.
 
-Use a foreign-key cascade policy only if account deletion is approved. Never add transcript/audio retention beyond the confirmed complaint fields without revisiting the privacy plan.
+### `memberships`
 
-## Security and secrets
+`id`; `community_id`; `user_id`; role (`resident`, `coordinator`, `responder`); state (`active`, `disabled`); joined timestamp; unique `(community_id, user_id)`. Roles are scoped to one community.
 
-- The supplied Round 2 rule says the application must start and show its main screen without supplied AI-provider keys. Authentication must still work for the local demo. The plan is for local startup to generate a random temporary JWT signing secret if none is configured; restarting the local app can invalidate active sessions. A deployed instance should use a stable secret from its host's secret store.
-- JWTs must have a fixed algorithm allow-list, a subject identifying the user, an issuer/audience appropriate to this app, and a 24-hour expiration. Verify the signature and required claims on every protected request.
-- Put the JWT in an `HttpOnly`, `Secure`, `SameSite` cookie rather than `localStorage`. Clear it on logout; decide whether to use `token_version` to immediately invalidate outstanding JWTs.
-- Hash passwords with Argon2id and unique salts. Never log passwords, cookies, JWTs, voice transcripts, or database passwords.
-- Check ownership in every complaint read. Never trust a `user_id` sent by the client; derive it from the verified token.
-- For microphone access, explain browser processing before the first capture and offer typed entry if unavailable or declined.
+### `invitations`
 
-## Phased delivery after approval
+`id`; `community_id`; hash of the invitation code; role granted (`resident` or `responder` in the first version); creator; expiry; accepted timestamp; created timestamp. Return the raw code only once and never log it.
 
-1. **Approve the documents and Canva screens.** Freeze route names, copy, categories, auth transport, and mobile/desktop behavior.
-2. **Build the foundation.** Create workspace structure, shared contracts, Tailwind design tokens, Docker Compose, PostgreSQL, and migrations.
-3. **Build authentication.** Sign-up, login, logout, JWT verification, and an authenticated route check; no social login or password reset in the prototype.
-4. **Build the complaint flow.** Voice capture, typed fallback, follow-up location, editable read-back, consent, and save/receipt.
-5. **Handle UI states.** Loading, missing microphone, denied permission, unsupported language/browser, API errors, duplicate account, invalid login, expired token, and database unavailable.
-6. **Prepare the hackathon submission.** Run the local build and Compose launch check, make the repository public under the personal account, record a <=3-minute demo, and prepare the PDF pitch deck. Do not run GitHub Actions.
+### `issues`
 
-## References
+`id`; `community_id`; `reporter_membership_id`; nullable `assigned_responder_membership_id`; category; title; confirmed description; area/building/landmark text; language; status (`submitted`, `acknowledged`, `in_progress`, `needs_info`, `resolved`); timestamps and nullable `resolved_at`.
 
-- [React Quick Start](https://react.dev/learn) — component-driven UI.
-- [Vite Getting Started](https://vite.dev/guide/) and [TypeScript support](https://vite.dev/guide/features.html#typescript) — React/TypeScript project setup and separate type checking.
-- [Tailwind CSS with Vite](https://tailwindcss.com/docs/installation/using-vite) — Vite plugin setup.
-- [shadcn/ui manual installation](https://ui.shadcn.com/docs/installation/manual) and [theming](https://ui.shadcn.com/docs/theming) — accessible source components and custom theme tokens.
-- [Fastify TypeScript](https://fastify.dev/docs/latest/Reference/TypeScript/) — type support and plugin organization.
-- [PostgreSQL documentation](https://www.postgresql.org/docs/current/) — database and SQL reference.
-- [Drizzle with PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql) and [migrations](https://orm.drizzle.team/docs/migrations) — typed PostgreSQL schema and migration workflow.
-- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — Argon2id password hashing.
-- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) — HttpOnly/Secure/SameSite cookies and avoiding browser storage for tokens.
-- [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html) and [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) — JWT expiry and implementation guidance.
+### `issue_events`
+
+`id`; `issue_id`; `actor_membership_id`; event type (`created`, `assignment_changed`, `status_changed`, `message_added`); optional visible message; optional old/new status or assignee; timestamp. The reporter and responsible team see the same history. No private staff note in v1.
+
+Use foreign keys and indexes for community membership and issue queue queries. Check that assignments belong to the issue's community. Issue creation and its first event, and each status/assignment change and matching event, must be committed in one transaction.
+
+## Authorization rules
+
+- Every workspace request checks the active user's membership in that community.
+- Residents read their own reports and may add a reply to their issue.
+- Coordinators see and manage all issues in their community, invite residents/responders, assign responders, and update status.
+- Responders see issues assigned to their membership and may add progress/status updates.
+- Never authorize using a client-supplied role, user ID, membership ID, or community ID alone. Resolve each against the signed-in user and database.
+- Do not show other residents' reports in a general member feed by default.
+
+## Delivery sequence after approval
+
+1. **Approve product and designs.** Confirm the resident-to-team workflow, role permissions, status labels, mobile resident screens, and laptop manager queue.
+2. **Create the foundation.** Set up workspaces, versioned `/api/v1` contracts, Docker Compose, PostgreSQL, migrations, and safe logging.
+3. **Implement accounts and community membership.** Sign-up/login/logout, create community, issue invitation, accept invite, and role-aware workspace selection.
+4. **Implement the resident flow.** Voice issue report, follow-up, read-back, correction, explicit share confirmation, create issue and event.
+5. **Implement team handling.** Coordinator queue, assignment to responder, status transitions, visible messages, and issue timeline.
+6. **Implement resident tracking.** Resident issue list/detail and spoken read-back of status/update text.
+7. **Prepare submission.** Verify Compose starts without provider secrets, code is public, demo is no more than three minutes, and pitch deck covers problem, users/reach, dependencies/fallback, and launch plan. Never run GitHub Actions.
+
+## Explicit prototype exclusions
+
+No government API/MCP integration, public complaint feed, payments, photo uploads, maps/GPS, push notifications, analytics, complex permission engine, social login, password reset, WebSockets, external AI key requirement, or separate microservices.
+
+## Technical references
+
+- [React](https://react.dev/learn), [Vite](https://vite.dev/guide/), and [TypeScript support](https://vite.dev/guide/features.html#typescript).
+- [Tailwind CSS with Vite](https://tailwindcss.com/docs/installation/using-vite) and [shadcn/ui theming](https://ui.shadcn.com/docs/theming).
+- [Fastify TypeScript](https://fastify.dev/docs/latest/Reference/TypeScript/) and [PostgreSQL](https://www.postgresql.org/docs/current/).
+- [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql) and [migrations](https://orm.drizzle.team/docs/migrations).
+- [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).

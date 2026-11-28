@@ -1,99 +1,127 @@
-# Frontend pages and responsive behavior
+# Frontend pages and API calls
 
-**Status: proposed page spec. The Canva mockups are the visual source; implementation waits for explicit approval.**
+**Status: proposed page specification for the shared community issue desk. The existing Canva set is resident-side only; add the team screens before coding. Implementation still waits for explicit approval.**
 
 ## Shared visual rules
 
-- Keep the Canva female Mitra character, warm cream background, brown text, coral primary action, soft green confirmation, rounded but restrained shapes, and generous whitespace.
-- Use the same design language on mobile and laptop. Mobile is the main layout; laptop can use a calm two-column composition without adding a new dashboard.
-- Each screen has one primary action and only the fields needed at that moment.
-- Make focus, disabled, listening, loading, error, and success states visible without adding dense status panels.
-- Keep text readable at phone width. Buttons should be comfortable to tap. Keep voice controls small and visually secondary to Mitra and the user's words.
-- Do not use the Eigi Landing HTML artifact or the previous local HTML mock as a source of frontend structure. Follow the approved Canva references and page set.
+- Keep resident screens warm, minimal, and friendly with the female Mitra design. Keep team screens calm and practical using the same typography, colors, and components.
+- Mobile is the resident's primary layout. The coordinator queue should be comfortable on a laptop and still usable on a phone.
+- Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
+- Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
+- Keep clear listening, stopped, correction, loading, empty, error, and saved states. Provide typed entry if speech is unavailable or unclear.
 
-## Page 1 — Sign in
+## Page 1 — Sign up / sign in
 
-**Purpose:** let a returning resident open their saved complaints.
+**Who:** anyone using Case Story.
 
-**Content:** Case Story wordmark; a small Mitra greeting; email; password with show/hide; “Sign in”; link “Create an account”; short “Your reports stay with your account” privacy note.
+**Content:** email, password, simple sign-up/login switch, small Mitra illustration, short privacy note. Do not ask for unnecessary profile fields.
 
-**Mobile:** single narrow column, form near center, primary button full width, no decorative side panel.
+**API:** `POST /api/v1/auth/signup`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`.
 
-**Laptop:** keep the form in a narrow centered card or a two-column layout with a calm Mitra illustration. Do not stretch the inputs across the full monitor.
+**After login:** if the user has no memberships, go to Create/Join Community. Otherwise open the workspace selector/home.
 
-**API:** `POST /api/auth/login`; after success, `GET /api/complaints?limit=3` and show home. If a saved cookie exists at app startup, `GET /api/auth/me` determines whether this page is needed.
+## Page 2 — Create or join a community
 
-**States:** empty, invalid input, incorrect credentials (generic), submitting, server unavailable, success.
+**Who:** signed-in user without a selected workspace, or a user adding another community.
 
-## Page 2 — Sign up
+**Content:** two simple choices: create a community or enter an invitation code. Create asks for community name, type, and optional broad area. The creator becomes its coordinator. Joining an invitation shows the community name and the role they will receive before they accept.
 
-**Purpose:** create the account that owns future complaint records.
+**API:** `POST /api/v1/communities`; `GET /api/v1/communities`; `POST /api/v1/invitations/accept`.
 
-**Content:** email, password, show/hide, one short password requirement, “Create account”, link “Already have an account? Sign in”, short privacy note. Do not ask for full name or phone number in this prototype.
+**States:** invalid/expired invitation, already a member, community created, server unavailable.
 
-**Mobile/laptop:** reuse the same auth shell as Sign in to keep the screens quiet and recognizable.
+## Page 3 — Workspace home
 
-**API:** `POST /api/auth/signup`; backend hashes the password and sets the 24-hour JWT cookie. On success, load `GET /api/complaints?limit=3` and continue.
+### Resident view
 
-**States:** invalid email, password too short, account exists, submitting, server unavailable, success.
+One Mitra greeting, one action (“Tell Mitra what needs attention”), Hindi/Hinglish/English choice, and a short list of the resident's own recent issues with current status. No public issue feed.
 
-## Page 3 — Home / start
+**API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?limit=5`.
 
-**Purpose:** start a report quickly and make saved work findable after login.
+### Coordinator view
 
-**Content:** a short Mitra welcome; one main “Tell Mitra what needs attention” action; language choice for Hindi, Hinglish, or English; if prior records exist, show up to three compact rows with issue group, area, date, and prototype status; quiet sign-out control. Empty state has no list box.
+One compact count/label for issues needing attention, a direct link to the issue queue, and an invite-code action. Avoid a metrics dashboard.
 
-**Mobile:** main action near the top; recent rows form a short list below. Keep the page scroll short.
+**API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?status=submitted&limit=5`; `POST /api/v1/communities/:communityId/invitations` when inviting.
 
-**Laptop:** place Mitra and the primary action beside the small recent list, within a readable max-width. Do not turn it into analytics/dashboard cards.
+### Responder view
 
-**API:** on entry, call `GET /api/auth/me` then `GET /api/complaints?limit=3`. `POST /api/auth/logout` on sign out.
+Show assigned issues and their current status, with a direct open action.
+
+**API:** `GET /api/v1/communities/:communityId/issues?assignedToMe=true`.
 
 ## Page 4 — Tell Mitra
 
-**Purpose:** let the resident speak the problem and location in their normal language.
+**Who:** resident.
 
-**Content:** a short spoken/text prompt, Hindi/Hinglish/English choice, explicit microphone disclosure/consent before the browser listens, small listening animation around Mitra, live transcript, and only the follow-up details that are missing (for example, the issue group, landmark, or how long it has been happening). Include a clear stop/continue action and a quiet typed fallback.
+**Content:** short prompt; language choice; microphone explanation and consent before capture; small listening animation around Mitra; the resident's words as they are recognized; one follow-up at a time for missing issue type, building/area, landmark, or start time; stop and continue controls; quiet typed fallback.
 
-**Mobile:** one stacked conversation view; one active listening state at a time; keep the keyboard and next action visible when a person types.
+**Mobile:** one stacked conversation; keep the latest question and next action visible above the keyboard.
 
-**Laptop:** keep conversation content at a comfortable width; Mitra can sit to one side while transcript and follow-up remain in one reading column.
+**Laptop:** comfortable centered conversation column with Mitra beside the prompt, no large dashboard panel.
 
-**API:** no API calls while speaking. Browser speech features work locally in the page or through the browser's own recognition provider; Case Story sends no microphone audio. Do not save incomplete draft text to the server.
+**API:** none while the resident speaks. The browser holds unconfirmed text. If recognition is uncertain, ask the resident to correct it or type the detail.
 
-**States:** permission not yet given, listening, stopped, no speech detected, recognition unsupported, permission denied, network/service error, typed fallback.
+## Page 5 — Review and share
 
-## Page 5 — Check and correct
+**Who:** resident.
 
-**Purpose:** give the resident control over the record before it is saved.
+**Content:** issue category, short title, description, building/area/landmark, and when it started. Mitra reads back a concise summary. The resident can speak or type corrections. A clear confirmation says the details will be shared with the named community team; the main action is “Share with my community team.”
 
-**Content:** editable issue description, category selector, area/landmark, “Hear it” control, a simple read-back sentence, save consent checkbox, “Save complaint” and “Speak again” actions.
+**API:** `POST /api/v1/communities/:communityId/issues` only after the resident confirms. The request includes reviewed fields and `shareWithCommunityTeam: true`; never include audio or unconfirmed interim transcript.
 
-**Mobile:** one column; fields and read-back above a full-width save action. Keep the save-consent text beside its checkbox.
+**Failure:** retain the reviewed text in the browser and let the resident retry. Do not create duplicate issues on a repeated request; use an idempotency key if the implementation needs reliable retry.
 
-**Laptop:** form and read-back can sit side by side while preserving clear reading order and a visible primary save action.
+## Page 6 — Resident issue detail
 
-**API:** no call while editing, correcting, or reading aloud. `POST /api/complaints` only after the user checks save consent and taps Save.
+**Who:** reporting resident.
 
-**States:** incomplete data, corrected values, consent missing, saving, save failed with values preserved.
+**Content:** issue title, current status, assigned team/person when appropriate, location, and a chronological timeline. Each team update is readable and can be played aloud. Resident can add a reply or answer a request for more information. Do not show other residents' reports.
 
-## Page 6 — Receipt
+**API:** `GET /api/v1/issues/:issueId`; `POST /api/v1/issues/:issueId/updates` for a confirmed reply.
 
-**Purpose:** confirm the text was saved to the Case Story account and explain the boundary honestly.
+## Page 7 — Coordinator issue queue
 
-**Content:** success mark; demo reference; saved category, issue and location; “Saved in Case Story” status; clear notice “This is a prototype receipt. Nothing was sent to a city or government service”; “Report another problem” action.
+**Who:** community coordinator.
 
-**Mobile:** receipt is a single focused card with a clear next action.
+**Content:** a focused queue with status filters (Submitted, Acknowledged, In progress, Needs info, Resolved), issue title/category, area, time open, and latest update. Selecting a row opens the issue. Keep search/filter controls small; no charts.
 
-**Laptop:** center the receipt in a modest column; no extra charts or admin sections.
+**Laptop:** table/list layout with a readable detail pane or route. The first visible action is to open and triage an issue.
 
-**API:** use the `POST /api/complaints` response immediately. If the page is refreshed/reopened, call `GET /api/complaints/:id` and verify the logged-in user owns it.
+**Mobile:** stacked issue rows, a simple status filter, and one issue detail at a time.
 
-## Responsive and visual review checklist
+**API:** `GET /api/v1/communities/:communityId/issues?status=...`.
 
-- Check phone widths around 320–430 px and laptop widths around 1280–1440 px.
-- No horizontal scroll, clipped form labels, or off-screen primary buttons.
-- Ensure the mobile design is not simply a squeezed desktop layout.
-- Confirm the same Mitra illustration and colors follow the Canva page set.
-- Test Hindi, Hinglish, and English transcripts, including a code-switched phrase; keep the typed correction fallback available if recognition is unclear. Also check long email addresses, validation errors, and empty recent reports.
-- Screen readers announce labels, validation, listening state, and save result.
+## Page 8 — Coordinator/responder issue detail
+
+**Who:** coordinator or assigned responder.
+
+**Content:** same issue summary and resident-visible timeline. Coordinator can assign a responder and change status. Coordinator or assigned responder can post an update. Responder sees only assigned issues and can update progress/status. Every status change creates a timeline event.
+
+**API:** `GET /api/v1/issues/:issueId`; coordinator uses `PATCH /api/v1/issues/:issueId/assignment`; coordinator/assigned responder uses `PATCH /api/v1/issues/:issueId/status`; either authorized team role may use `POST /api/v1/issues/:issueId/updates`.
+
+## API call map by user journey
+
+| Journey step | Request |
+| --- | --- |
+| Restore signed-in user | `GET /api/v1/auth/me` |
+| Create account / sign in / sign out | `POST /api/v1/auth/signup`, `/login`, `/logout` |
+| Create or join workspace | `POST /api/v1/communities`, `GET /api/v1/communities`, `POST /api/v1/invitations/accept` |
+| Create invitation | `POST /api/v1/communities/:communityId/invitations` |
+| Resident opens own issues | `GET /api/v1/communities/:communityId/issues` |
+| Resident speaks and corrects | No request until confirmed |
+| Resident shares issue | `POST /api/v1/communities/:communityId/issues` |
+| Coordinator/responder loads queue | `GET /api/v1/communities/:communityId/issues` with role-safe filters |
+| Team or resident opens issue history | `GET /api/v1/issues/:issueId` |
+| Coordinator assigns | `PATCH /api/v1/issues/:issueId/assignment` |
+| Team changes status | `PATCH /api/v1/issues/:issueId/status` |
+| Resident/team posts visible update | `POST /api/v1/issues/:issueId/updates` |
+
+## Responsive review checklist
+
+- Check resident layouts at 320–430 px and team screens at 1280–1440 px; ensure the team queue also works on a phone.
+- Keep a visible next step without horizontal scrolling or dense tables on mobile.
+- Confirm that the same issue status and timeline appear to the reporter and authorized team.
+- Check each role cannot see screens, actions, or records it is not authorized to access.
+- Test Hindi, Hinglish, English, long issue summaries, microphone denied/unsupported, empty queues, retry after failure, and status updates.
+- Screen readers announce labels, listening state, issue status changes, validation errors, and successful updates.

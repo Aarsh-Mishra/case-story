@@ -1,8 +1,10 @@
-# Voice technology research
+# Voice technology research for the shared issue desk
 
 ## What “smooth” voice interaction needs
 
-A natural exchange needs quick speech recognition, turn-end detection, short spoken prompts, interruption handling, and reliable Hindi/Hinglish performance in everyday noise. A voice framework coordinates the pipeline, but the speech and conversation services connected to it determine much of the quality, cost, and privacy.
+The voice-led part of Case Story is the resident reporting an issue, filling in missing details, correcting the read-back, and hearing team updates. The coordinator and responder primarily need a clear queue and simple status controls; making every staff action voice-only would add complexity without improving the resident's main task.
+
+A natural resident exchange needs quick speech recognition, turn-end detection, short spoken prompts, interruption handling, and reliable Hindi/Hinglish performance in everyday noise. A voice framework coordinates the pipeline, but the speech and conversation services connected to it determine much of the quality, cost, and privacy.
 
 ## Options
 
@@ -14,7 +16,7 @@ A natural exchange needs quick speech recognition, turn-end detection, short spo
 
 ## Recommendation for this prototype
 
-For a small, reliable Round 2 flow, start with guided turns: Mitra speaks a short question, listens once, asks for the location if it is missing, and reads the final details back. The resident can correct the draft before a database write. Keep the voice interface behind a replaceable service boundary so a later approved Pipecat pipeline can replace it without redesigning the screen flow.
+For the Round 2 prototype, start with guided resident turns: Mitra asks one short question, listens, asks for a missing building/area detail, and reads the issue back. The resident corrects it before it is shared with the community team. The coordinator then adds a simple written status/update, which the resident can read or hear in the app. Keep the voice interface behind a small replaceable adapter; do not add a realtime server pipeline unless browser speech fails the required language and reliability checks.
 
 This recommendation is **not approval to implement**. Pipecat has not been selected. Before choosing a realtime provider, compare Hindi/Hinglish accuracy, interruption handling, latency on mobile networks, noise handling, data retention, cost, and operation when the provider is unavailable.
 
