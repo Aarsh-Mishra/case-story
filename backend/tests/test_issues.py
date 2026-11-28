@@ -4,11 +4,19 @@ from unittest.mock import patch
 from pydantic import ValidationError
 
 from app.main import app
+from app.router.auth import sign_out
 from app.logic.issues import allowed_transitions
 from app.models.issues import IssueMessageRequest, IssueReportRequest, IssueStatus
+from fastapi import Response
 
 
 class IssueModelTests(unittest.TestCase):
+    def test_sign_out_returns_no_content_and_expires_the_session_cookie(self):
+        response = sign_out(Response())
+
+        self.assertEqual(response.status_code, 204)
+        self.assertIn('Max-Age=0', response.headers['set-cookie'])
+
     def test_issue_report_accepts_api_camel_case_and_requires_share_confirmation(self):
         report = IssueReportRequest.model_validate({
             'category': 'water_supply',

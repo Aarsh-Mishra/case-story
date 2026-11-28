@@ -31,4 +31,5 @@ def current_session(user_id: str = Depends(signed_in_user_id)):
 @router.post('/logout', status_code=204, response_class=Response)
 def sign_out(response: Response) -> Response:
     clear_session_cookie(response)
+    response.status_code = 204
     return response
