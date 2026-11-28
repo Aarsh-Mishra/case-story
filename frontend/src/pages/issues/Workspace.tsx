@@ -5,7 +5,6 @@ type IssueFilter = 'all' | 'open' | 'resolved' | 'needs_info';
 
 type WorkspaceProps = {
   community: Community;
-  communities: Community[];
   issues: Issue[];
   busy: boolean;
   onReport: () => void;
@@ -13,7 +12,7 @@ type WorkspaceProps = {
   onCreateInvite: (role: 'resident' | 'responder') => void;
 };
 
-export function Workspace({ community, communities, issues, busy, onReport, onOpen, onCreateInvite }: WorkspaceProps) {
+export function Workspace({ community, issues, busy, onReport, onOpen, onCreateInvite }: WorkspaceProps) {
   const [filter, setFilter] = useState<IssueFilter>('all');
   const role = community.role;
   const visibleIssues = filter === 'all'
@@ -71,7 +70,7 @@ export function Workspace({ community, communities, issues, busy, onReport, onOp
         {role === 'resident' && <button className="text-action" onClick={onReport}>Tell Mitra about an issue <span>→</span></button>}
       </div>}
 
-    <footer className="workspace-footer"><span>Private to {community.name}</span><span>{communities.length > 1 ? 'Switch community' : 'Same issue. One shared history.'}</span></footer>
+    <footer className="workspace-footer"><span>Private to {community.name}</span><span>Same issue. One shared history.</span></footer>
   </main>;
 }
 

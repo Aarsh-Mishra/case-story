@@ -34,6 +34,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .topbar-right { gap: 22px; }
 .community-pill { display: inline-flex; align-items: center; gap: 8px; color: #321509; background: #f3e5d9; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 650; }
 .community-dot, .role-dot { width: 7px; height: 7px; border-radius: 50%; background: #7b9f70; }
+.community-pill .community-switcher { width: auto; max-width: 200px; margin: 0; padding: 0 16px 0 0; border: 0; color: inherit; background: transparent; font-size: inherit; font-weight: inherit; }
 .account-menu { gap: 9px; font-size: 12px; color: var(--muted); }
 .avatar { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: #e9e3d7; color: #625446; font-size: 11px; font-weight: 750; }
 .quiet-button, .back-button { border: 0; background: none; color: #75685e; font-size: 12px; font-weight: 650; padding: 8px 4px; }

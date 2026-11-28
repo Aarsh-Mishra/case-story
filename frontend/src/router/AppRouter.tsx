@@ -48,7 +48,6 @@ function AppRoutes({ story }: { story: Story }) {
       <Route path="/community" element={<Navigate to="/issues" replace />} />
       <Route path="/issues" element={<Workspace
         community={story.community}
-        communities={story.communities}
         issues={story.issues}
         busy={story.busy}
         onReport={story.startReport}
@@ -118,7 +117,15 @@ function TopBar({ story }: { story: Story }) {
         <span>case story</span>
       </Link>
       <div className="topbar-right">
-        {story.community && <span className="community-pill"><span className="community-dot" />{story.community.name}</span>}
+        {story.community && (story.communities.length > 1
+          ? <label className="community-pill"><span className="community-dot" /><select
+            className="community-switcher"
+            aria-label="Switch community"
+            value={story.community.id}
+            onChange={(event) => void story.switchCommunity(event.target.value)}
+            disabled={story.busy}
+          >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
+          : <span className="community-pill"><span className="community-dot" />{story.community.name}</span>)}
         <div className="account-menu">
           <span className="avatar">{email[0].toUpperCase()}</span>
           <span className="account-email">{email}</span>

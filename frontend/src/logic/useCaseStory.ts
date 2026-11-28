@@ -101,6 +101,25 @@ export function useCaseStory() {
     if (community) setIssues(await issueCrud.listIssues(community.id));
   }
 
+  async function switchCommunity(communityId: string) {
+    const nextCommunity = communities.find((item) => item.id === communityId);
+    if (!nextCommunity || nextCommunity.id === community?.id) return;
+
+    await act(async () => {
+      const nextIssues = await issueCrud.listIssues(nextCommunity.id);
+      const nextMembers = nextCommunity.role === 'coordinator'
+        ? await communityCrud.listTeamMembers(nextCommunity.id)
+        : [];
+
+      setCommunity(nextCommunity);
+      setSelectedIssue(null);
+      setIssues(nextIssues);
+      setMembers(nextMembers);
+      navigate('/issues', { replace: true });
+      setNotice(`Switched to ${nextCommunity.name}.`);
+    });
+  }
+
   function openIssue(id: string) {
     navigate(`/issues/${id}`);
   }
@@ -200,7 +219,7 @@ export function useCaseStory() {
 
   return {
     user, communities, community, issues, selectedIssue, draft, setDraft, members, sessionReady,
-    busy, error, notice, signIn, signUp, signOut, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
+    busy, error, notice, signIn, signUp, signOut, switchCommunity, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
     assignResponder, createCommunity, acceptInvite, createInvite, startReport, goHome,
     dismissMessage, setReportStep,
     reportStep: location.pathname === '/issues/new/review' ? 'review' as const : 'report' as const,
