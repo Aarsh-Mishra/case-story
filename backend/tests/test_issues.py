@@ -76,6 +76,19 @@ class IssueModelTests(unittest.TestCase):
         find_membership.return_value = {'id': 'assigned-responder-id', 'role': 'responder'}
         self.assertIsNotNone(issue_access('assigned-responder', 'issue-id'))
 
+    @patch('app.logic.issues.community_crud.find_membership', return_value=None)
+    @patch('app.logic.issues.issue_crud.find_issue')
+    def test_user_outside_the_issue_community_cannot_read_it(self, find_issue, _find_membership):
+        find_issue.return_value = {
+            'community_id': 'private-community-id',
+            'reporter_membership_id': 'reporter-id',
+            'assigned_responder_membership_id': 'responder-id',
+        }
+
+        from app.logic.issues import issue_access
+
+        self.assertIsNone(issue_access('outside-user', 'issue-id'))
+
     def test_issue_routes_document_request_and_response_shapes(self):
         openapi = app.openapi()
         report = openapi['paths']['/api/v1/communities/{community_id}/issues']['post']
