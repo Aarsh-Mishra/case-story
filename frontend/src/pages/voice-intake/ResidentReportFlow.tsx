@@ -209,7 +209,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
         <div className="visual-halo" />
         <div className="visual-phone">
           <div className="phone-speaker" />
-          <div className="phone-header"><span className="mitra-mark">m</span><div><strong>Mitra</strong><small>Your community helper</small></div></div>
+          <div className="phone-header"><img className="mitra-mark" src="/mitra.webp" alt="" /><div><strong>Mitra</strong><small>Your community helper</small></div></div>
           <p className="phone-greeting">Hi, I’m Mitra.<br />What needs attention?</p>
           <div className="phone-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
           <p className="phone-label">{listening ? 'Listening…' : draft.description ? 'Here’s what I heard' : 'Ready when you are'}</p>

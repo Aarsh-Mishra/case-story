@@ -115,16 +115,8 @@ h1, h2 { letter-spacing: -.05em; }
 .story-copy > p:last-child { color: #75685e; max-width: 370px; font-size: 13px; line-height: 1.75; margin: 16px 0 0; }
 .auth-footnote { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; color: #75685e; font-size: 10px; }
 .tiny-lock { color: #7b9f70; font-size: 15px; }
-.mitra-orbit { position: relative; width: 155px; height: 155px; display: grid; place-items: center; border-radius: 50%; background: #f3e5d9; margin-bottom: 26px; }
-.mitra-orbit::before, .mitra-orbit::after { content: ''; position: absolute; inset: -13px; border: 1px solid rgba(248, 123, 88, .16); border-radius: 50%; }
-.mitra-orbit::after { inset: -25px; }
-.mitra-face { position: relative; width: 82px; height: 101px; border: 2px solid #38443b; border-radius: 44% 44% 47% 47%; background: #cf9877; box-shadow: 0 -9px 0 2px #493d35; }
-.mitra-face::before { content: ''; position: absolute; width: 75px; height: 31px; left: 0; top: -10px; border-radius: 70% 50% 30% 20%; background: #493d35; transform: rotate(-6deg); }
-.hair { position: absolute; right: -10px; top: 9px; width: 17px; height: 44px; border-radius: 0 14px 15px 0; background: #493d35; transform: rotate(-7deg); }
-.eye { position: absolute; top: 42px; width: 5px; height: 5px; border-radius: 50%; background: #332e29; }
-.eye.left { left: 21px; } .eye.right { right: 21px; }
-.smile { position: absolute; bottom: 20px; left: 33px; width: 16px; height: 7px; border-bottom: 2px solid #513e34; border-radius: 50%; }
-.sparkle { position: absolute; top: 20px; right: 14px; color: #bb8056; font-size: 22px; }
+.mitra-orbit { width: 190px; height: 275px; overflow: hidden; border-radius: 96px 96px 12px 12px; background: #f7f0e3; margin-bottom: 26px; }
+.mitra-orbit img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .auth-panel { display: grid; place-items: center; padding: 42px 28px; background: #fffefa; }
 .auth-card { width: min(390px, 100%); }
 .auth-card h2 { margin: 0 0 4px; font-size: 32px; font-weight: 560; }

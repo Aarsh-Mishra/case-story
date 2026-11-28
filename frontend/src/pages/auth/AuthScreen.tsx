@@ -48,7 +48,7 @@ export function AuthScreen({ onLogin, onSignup, busy, error }: AuthScreenProps) 
     <section className="auth-story">
       <div className="brand auth-brand"><span className="brand-mark">cs</span><span>case story</span></div>
       <div className="story-copy">
-        <div className="mitra-orbit"><div className="mitra-face"><span className="hair"/><span className="eye left"/><span className="eye right"/><span className="smile"/></div><span className="sparkle">✦</span></div>
+        <div className="mitra-orbit"><img src="/mitra.webp" alt="Mitra, your community helper" /></div>
         <p className="eyebrow">A shared issue desk</p><h1>Tell your community.<br /><em>Stay in the loop.</em></h1>
         <p>Speak in Hindi, Hinglish, or English. Your team follows the same issue through to resolution.</p>
       </div>

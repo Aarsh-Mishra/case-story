@@ -22,7 +22,7 @@ All eight slide previews were visually inspected. The common composition is warm
 
 Use a compact token set and accessible contrast rather than copying every near-duplicate color. Keep the resident screen mobile-first and the coordinator workspace dense enough for laptop, while retaining the same cream/coral/espresso visual language. Build the controls as real web UI; the Canva device mockups and scene are references, not raster screenshots to stretch across the app.
 
-The connector returns temporary thumbnail URLs, not stable page exports. Do not save those URLs as project assets. Use Canva export or stable, user-approved reference assets before claiming the repository contains approved Canva exports.
+The connector returns temporary thumbnail URLs, not stable page exports. Do not save those URLs as project assets. A full-resolution PNG export of the separate female Mitra reference was reviewed; its character art is cropped and optimized as [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). The exported page copy and background are not reused in the interface. The eight-slide Shared Issue Desk deck remains a draft and has no exported slide assets in the repository.
 
 The Shared Issue Desk deck contains this content mismatch: the voice screen describes a leak in the parking area, while the review screen changes it to low water pressure in Block B. Its timeline also mixes status snippets and times. The separate source copy says “Mitra understands,” which overstates browser speech reliability.
 
@@ -57,7 +57,7 @@ Exact timestamps should be generated once in demo seed data and displayed consis
 - Resident mobile layout versus team laptop/mobile queue layout.
 - Which Canva slides serve as exact references and which only establish shared visual language.
 - Whether the black top/bottom bands are part of the intended slides or a preview artifact.
-- Whether high-resolution Canva exports can be provided/exported so the correct Mitra artwork and exact illustrations can be used; the connector only exposes expiring low-resolution previews.
+- Whether the eight-slide draft should be corrected and approved as the screen-by-screen reference; the connector exposes only expiring previews for that deck.
 
 ## Missing prototype screens
 

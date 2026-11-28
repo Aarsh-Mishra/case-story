@@ -226,7 +226,7 @@
 }
 .phone-speaker { position: absolute; top: 9px; left: 50%; width: 51px; height: 6px; transform: translateX(-50%); border-radius: 99px; background: #271d18; }
 .phone-header { display: flex; align-items: center; gap: 9px; }
-.mitra-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 50%; color: #fff; background: var(--voice-coral); font-family: Georgia, serif; font-size: 18px; }
+.mitra-mark { display: block; width: 31px; height: 31px; flex: 0 0 auto; overflow: hidden; border-radius: 50%; object-fit: cover; object-position: top; }
 .phone-header strong,
 .phone-header small { display: block; }
 .phone-header strong { font-size: 11px; }

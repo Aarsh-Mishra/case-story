@@ -21,7 +21,7 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - [x] Inspect the eight-slide Shared Issue Desk deck text and confirm page order/dimensions.
 - [x] Create separate Canva working copy `DAHcNhO7Www`; the source deck remains unchanged.
 - [ ] Reconcile the story around the parking-area water leak, one corrected start time, and a consistent issue status/timeline. Replace claims that Mitra reliably understands speech with accurate capture/review wording.
-- [ ] Obtain stable page exports/assets for the exact Mitra art and review them. Temporary page previews are not suitable production assets. Do not save Canva edits until their preview is reviewed and approved.
+- [x] Export and review the female Mitra reference; crop and optimize the character art for the app. Temporary page previews are not suitable production assets.
 - [x] Map each slide to the prototype flow, screen, role, and frontend feature in `canva-design-map.md`.
 - [ ] Review and approve the design map before building the resident screen.
 
@@ -77,3 +77,4 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 | 2026-11-28 | Build baseline | Existing API and web builds pass with `npm run build`. Generated `dist/` and TypeScript build-info files were removed afterward to keep the checkout clean. |
 | 2026-11-28 | Structure | Added React Router and frontend layers; moved to top-level `frontend/`, `backend/`, and `database/`; replaced the TypeScript API with FastAPI, Pydantic request/response models, SQL CRUD, and structlog JSON logging. Frontend production build, backend import/OpenAPI generation, and Compose config pass. Database-backed journey and Docker builds remain pending because Docker is unavailable here. |
 | 2026-11-28 | Journey iteration | Added working team status filters, responder progress updates, resident replies to information requests, Canva palette alignment across authenticated pages, and initial backend validation/access/transition tests. Frontend build, six backend unit tests, API import/OpenAPI generation, and Compose config pass. Database-backed and visual browser review remain pending. |
+| 2026-11-28 | Mitra artwork | Exported and reviewed the separate female Mitra reference, cropped the character art to a 42 KB WebP, and replaced the CSS-drawn avatar in the sign-in and voice flow. The eight-slide deck remains unchanged. Local browser preview and Docker runtime checks are still blocked by socket access in this environment. |

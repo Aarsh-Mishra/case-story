@@ -57,7 +57,7 @@ Keep the resident interface friendly and voice-led; keep the team interface visu
 
 ## Getting images into the project
 
-The available Canva connector exposes design view links and expiring preview-thumbnail URLs, but no durable page-export/download operation. For now, this document links to the Canva source designs rather than storing short-lived image URLs. Before implementation is approved, attach stable PNG exports of the approved Canva pages under `docs/design-assets/` if Canva exposes a supported export path or Aarsh supplies the exports. Do not copy a temporary signed preview URL into a long-lived document.
+The Canva connector exposes expiring preview-thumbnail URLs, not stable exports. A high-resolution PNG of the separate female Mitra reference was exported and reviewed; the cropped, optimized character art used by the app is [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). No full Canva page is used as a screen background. The eight-slide Shared Issue Desk deck remains a draft with inconsistent demo copy, so its page exports are not included as app assets. Do not copy a temporary signed preview URL into a long-lived document.
 
 ## Approval checkpoint
 
