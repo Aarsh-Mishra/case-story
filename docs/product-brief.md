@@ -28,7 +28,7 @@ The resident and the responsible community team work from the same issue record.
 
 1. A person signs up or signs in, then creates a community or joins one using an invitation code.
 2. A resident tells Mitra what needs attention in Hindi, Hinglish, or English. The browser creates a transcript that the resident can correct during review before sharing.
-3. The resident may add an issue type, building or area, landmark, or start date during review; these details are optional.
+3. The resident may add an issue type, building or area, landmark, or the date the problem began during review; these details are optional. The app separately records when the report was submitted.
 4. Apni Baat reads back a short summary. The resident reviews and corrects the transcript and details, then confirms sharing with the community's responsible team.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
 6. The resident opens the same issue record to see its status and updates. The app can read those updates aloud in the selected language.

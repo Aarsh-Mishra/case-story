@@ -5,8 +5,10 @@ import { CommunitySetup } from '../pages/communities/CommunitySetup';
 import { IssueDetail } from '../pages/issues/IssueDetail';
 import { Workspace } from '../pages/issues/Workspace';
 import { LandingPage } from '../pages/public/LandingPage';
+import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ResidentReportFlow } from '../pages/voice-intake/ResidentReportFlow';
 import { HomeLink } from '../components/navigation/HomeLink';
+import { ProfileLink } from '../components/navigation/ProfileLink';
 import { useCaseStory } from '../logic/useCaseStory';
 import type { Role } from '../models';
 
@@ -38,7 +40,10 @@ export default function AppRouter() {
 
 function AppRoutes({ story }: { story: Story }) {
   if (!story.community) {
-    return <CommunitySetup onCreate={story.createCommunity} onPreview={story.previewInvite} onAccept={story.acceptInvite} invitationPreview={story.invitationPreview} busy={story.busy} />;
+    return <Routes>
+      <Route path="/profile" element={<ProfilePage user={story.user!} community={null} />} />
+      <Route path="*" element={<CommunitySetup onCreate={story.createCommunity} onPreview={story.previewInvite} onAccept={story.acceptInvite} invitationPreview={story.invitationPreview} busy={story.busy} />} />
+    </Routes>;
   }
 
   return (
@@ -47,6 +52,7 @@ function AppRoutes({ story }: { story: Story }) {
       <Route path="/login" element={<Navigate to="/issues" replace />} />
       <Route path="/signup" element={<Navigate to="/issues" replace />} />
       <Route path="/community" element={<Navigate to="/issues" replace />} />
+      <Route path="/profile" element={<ProfilePage user={story.user!} community={story.community} />} />
       <Route path="/issues" element={<Workspace
         community={story.community}
         issues={story.issues}
@@ -118,17 +124,18 @@ function TopBar({ story }: { story: Story }) {
           <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
           <span>apni baat</span>
         </div>
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex items-center gap-1.5 sm:gap-5">
           <HomeLink to="/issues" />
+          <ProfileLink email={email} />
           {story.community && (story.communities.length > 1
             ? <label className="flex items-center rounded-full bg-orange-50 px-2 py-2 text-xs text-case-ink"><span className="mr-2 h-2 w-2 rounded-full bg-case-sage" /><select
-              className="max-w-32 rounded bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-case-coral sm:max-w-48"
+              className="max-w-16 rounded bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-case-coral sm:max-w-48"
               aria-label="Switch community"
               value={story.community.id}
               onChange={(event) => void story.switchCommunity(event.target.value)}
               disabled={story.busy}
             >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
-            : <span className="max-w-32 truncate rounded-full bg-orange-50 px-3 py-2 text-xs sm:max-w-none">{story.community.name}</span>)}
+            : <span className="max-w-20 truncate rounded-full bg-orange-50 px-2 py-2 text-[11px] sm:max-w-none sm:px-3 sm:text-xs">{story.community.name}</span>)}
           <button className="px-1 py-2 text-xs font-semibold text-case-muted transition-colors hover:text-case-ink active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => void story.signOut()}>Sign out</button>
         </div>
       </div>

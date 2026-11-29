@@ -9,6 +9,7 @@
 - Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
 - Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
 - Keep one visible Home link in the navigation. Signed-in users go to their workspace; signed-out users go to the public landing page.
+- Keep a compact profile button beside Home. The profile shows account email, current community, and the active community role with its responsibilities.
 - Keep clear listening, stopped, correction, loading, empty, error, and saved states. Explain clearly if speech is unavailable.
 
 ## Page 1 — Sign up / sign in
@@ -67,7 +68,7 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** resident.
 
-**Content:** description is required; issue type defaults to Other, while title, area/landmark, and start date are optional. Mitra reads back a concise summary. The resident can correct the description and optional details. A clear confirmation says the details will be shared with the named community team; the main action is “Share with my community team.”
+**Content:** description is required; issue type defaults to Other, while title, area/landmark, and the date the problem began are optional. Keep the problem-start date clearly separate from the automatic report submission time. Mitra reads back a concise summary. The resident can correct the description and optional details. A clear confirmation says the details will be shared with the named community team; the main action is “Share with my community team.”
 
 **API:** `POST /api/v1/communities/:communityId/issues` only after the resident confirms. The request includes reviewed fields and `shareWithCommunityTeam: true`; never include audio or unconfirmed interim transcript.
 
@@ -85,7 +86,7 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** community coordinator.
 
-**Content:** a focused queue with status filters (Submitted, Acknowledged, In progress, Needs info, Resolved), issue title/category, area, time open, and latest update. Selecting a row opens the issue. Keep search/filter controls small; no charts.
+**Content:** a focused queue with search across issue text and area, plus status filters (Submitted, Acknowledged, In progress, Needs info, Resolved), issue title/category, area, time since the latest update, and status. Selecting a row opens the issue. Residents can filter their own reports by active or resolved. Keep search/filter controls small; no charts or public feed.
 
 **Laptop:** table/list layout with a readable detail pane or route. The first visible action is to open and triage an issue.
 

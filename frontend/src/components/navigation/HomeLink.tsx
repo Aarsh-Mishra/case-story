@@ -6,7 +6,7 @@ interface HomeLinkProps {
 
 export function HomeLink({ to }: HomeLinkProps) {
   return <Link
-    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-case-line px-3 text-sm font-semibold text-case-ink transition-colors hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral"
+    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-case-line px-2 text-xs font-semibold text-case-ink transition-colors hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral sm:gap-2 sm:px-3 sm:text-sm"
     to={to}
     aria-label="Home"
   >

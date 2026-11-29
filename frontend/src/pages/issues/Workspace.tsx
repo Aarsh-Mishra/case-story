@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { statusLabel, type Community, type Issue } from '../../models';
+import { statusLabel, type Community, type Issue, type IssueStatus } from '../../models';
 
-type IssueFilter = 'all' | 'open' | 'resolved';
+type IssueFilter = 'all' | 'active' | IssueStatus;
 
 type WorkspaceProps = {
   community: Community;
@@ -15,12 +15,22 @@ type WorkspaceProps = {
 
 export function Workspace({ community, issues, busy, reportInProgress, onReport, onOpen, onCreateInvite }: WorkspaceProps) {
   const [filter, setFilter] = useState<IssueFilter>('all');
+  const [search, setSearch] = useState('');
   const role = community.role;
-  const visibleIssues = filter === 'all'
-    ? issues
-    : filter === 'open'
-      ? issues.filter((issue) => issue.status !== 'resolved')
-      : issues.filter((issue) => issue.status === 'resolved');
+  const filters: Array<[IssueFilter, string]> = role === 'resident'
+    ? [['all', 'All'], ['active', 'Active'], ['resolved', 'Resolved']]
+    : [['all', 'All statuses'], ...Object.entries(statusLabel) as Array<[IssueStatus, string]>];
+  const query = search.trim().toLocaleLowerCase();
+  const visibleIssues = issues.filter((issue) => {
+    const matchesStatus = filter === 'all'
+      ? true
+      : filter === 'active'
+        ? issue.status !== 'resolved'
+        : issue.status === filter;
+    const matchesSearch = !query || [issue.title, issue.description, issue.location]
+      .some((value) => value.toLocaleLowerCase().includes(query));
+    return matchesStatus && matchesSearch;
+  });
   return <main className="mx-auto w-full max-w-5xl px-4 py-8 font-sans sm:px-6 sm:py-12">
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
       {role === 'resident'
@@ -30,27 +40,26 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
       {role === 'coordinator' && <details className="relative text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-3 py-2.5 transition-colors hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-44 rounded-lg border border-case-line bg-white p-1 shadow-lg"><button className="block w-full rounded px-3 py-2 text-left transition-colors hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button><button className="block w-full rounded px-3 py-2 text-left transition-colors hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => onCreateInvite('responder')} disabled={busy}>Invite responder</button></div></details>}
     </div>
 
-    {role !== 'resident' && issues.length > 0 && <div role="group" className="mb-3 flex gap-1 border-b border-case-line" aria-label="Filter issues">
-      {([
-        ['all', 'All'],
-        ['open', 'Open'],
-        ['resolved', 'Resolved'],
-      ] as const).map(([value, label]) => <button
-        key={value}
-        type="button"
-        className={`border-b-2 px-3 py-2 text-xs font-medium transition-colors duration-150 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none ${filter === value ? 'border-case-coral text-case-ink' : 'border-transparent text-case-muted'}`}
-        aria-pressed={filter === value}
-        onClick={() => setFilter(value)}
-      >{label}</button>)}
+    {issues.length > 0 && <div role="group" className="mb-4 flex flex-col gap-2 sm:flex-row" aria-label="Filter issues">
+      <label className="min-w-0 flex-1">
+        <span className="sr-only">Search issues</span>
+        <input className="min-h-11 w-full rounded-lg border border-case-line bg-case-paper px-3 text-sm placeholder:text-case-muted focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search issue or area" />
+      </label>
+      <label>
+        <span className="sr-only">Filter by status</span>
+        <select className="min-h-11 w-full rounded-lg border border-case-line bg-case-paper px-3 text-sm focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:w-52" value={filter} onChange={(event) => setFilter(event.target.value as IssueFilter)}>
+          {filters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
     </div>}
 
     {visibleIssues.length
       ? <ul className="divide-y divide-case-line overflow-hidden rounded-xl border border-case-line bg-case-paper">{visibleIssues.map((issue) => <li key={issue.id}><button className="flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left transition-colors duration-150 hover:bg-case-canvas active:bg-orange-50 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-case-coral motion-reduce:transition-none sm:px-5" onClick={() => onOpen(issue.id)}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issue.category === 'water_supply' ? '≈' : '⌁'}</span>
-        <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issue.title || 'Community issue'}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'} · {formatRelative(issue.updatedAt)}</small></span>
+        <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issue.title || 'Community issue'}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'} · Updated {formatRelative(issue.updatedAt)}</small></span>
         <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
       </button></li>)}</ul>
-      : <p className="py-10 text-center text-sm text-case-muted">{role === 'resident' ? 'Your reports will appear here.' : filter === 'all' ? 'No issues yet.' : `No ${filter} issues.`}</p>}
+      : <p className="py-10 text-center text-sm text-case-muted">{issues.length === 0 ? role === 'resident' ? 'Your reports will appear here.' : 'No issues yet.' : search ? 'No issues match your search.' : filter === 'active' ? 'No active issues.' : filter === 'all' ? 'No issues yet.' : `No ${statusLabel[filter]} issues.`}</p>}
   </main>;
 }
 

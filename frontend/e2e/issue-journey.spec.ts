@@ -31,6 +31,10 @@ test('resident shares one issue and follows it through team resolution', async (
     await installSpeechRecognitionStub(residentPage);
     await createAccount(residentPage, residentEmail);
     await joinCommunity(residentPage, residentInvite, 'resident');
+    await residentPage.getByRole('link', { name: 'Profile' }).click();
+    await expect(residentPage.getByRole('heading', { name: 'Profile' })).toBeVisible();
+    await expect(residentPage.getByText('Resident', { exact: true })).toBeVisible();
+    await residentPage.getByRole('link', { name: 'Home' }).click();
 
     await residentPage.getByRole('button', { name: 'Tell Mitra' }).click();
     await expect(residentPage.getByRole('heading', { name: 'What needs attention?' })).toBeVisible();
@@ -38,6 +42,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(residentPage.getByRole('group', { name: 'Choose your language' })).toBeVisible();
     await expect(residentPage.getByRole('button', { name: /Back to home/ })).toHaveCount(0);
     await residentPage.getByRole('link', { name: 'Home' }).focus();
+    await residentPage.keyboard.press('Tab');
     await residentPage.keyboard.press('Tab');
     await residentPage.keyboard.press('Tab');
     await expect(residentPage.getByRole('button', { name: 'Hindi' })).toBeFocused();
@@ -81,10 +86,15 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(residentPage.getByRole('button', { name: '← Back' })).toHaveCount(0);
     await expectNoHorizontalOverflow(residentPage);
 
+    const startedOn = new Date();
+    startedOn.setDate(startedOn.getDate() - 2);
+    const startedOnValue = [startedOn.getFullYear(), String(startedOn.getMonth() + 1).padStart(2, '0'), String(startedOn.getDate()).padStart(2, '0')].join('-');
+    await residentPage.locator('input[type="date"]').fill(startedOnValue);
     await residentPage.getByRole('button', { name: /Share with my community team/ }).click();
     await expect(residentPage.getByRole('heading', { name: 'Community issue' })).toBeVisible();
     await expect(residentPage.getByText('Location not provided')).toBeVisible();
-    await expect(residentPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toHaveCount(0);
+    await expect(residentPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
+    await expect(residentPage.getByText(/^Reported /)).toBeVisible();
     await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(residentPage.getByText('You shared this issue')).toBeVisible();
@@ -99,8 +109,18 @@ test('resident shares one issue and follows it through team resolution', async (
     await coordinatorPage.reload();
     await expect(coordinatorPage.getByRole('group', { name: 'Filter issues' })).toBeVisible();
     await expect(coordinatorPage.getByRole('list')).toBeVisible();
+    const search = coordinatorPage.getByRole('searchbox', { name: 'Search issues' });
+    await search.fill('parking');
+    await expect(coordinatorPage.getByRole('button', { name: /Community issue/ })).toHaveCount(1);
+    await search.fill('no matching report');
+    await expect(coordinatorPage.getByText('No issues match your search.')).toBeVisible();
+    await search.fill('');
+    await coordinatorPage.getByRole('combobox', { name: 'Filter by status' }).selectOption('submitted');
+    await expect(coordinatorPage.getByRole('button', { name: /Community issue/ })).toHaveCount(1);
     await coordinatorPage.getByRole('button', { name: /Community issue/ }).press('Enter');
     await expect(coordinatorPage.getByText('Location not provided')).toBeVisible();
+    await expect(coordinatorPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
+    await expect(coordinatorPage.getByText(/^Reported /)).toBeVisible();
     await expect(coordinatorPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
     await expect(coordinatorPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     const responderSelect = coordinatorPage.getByLabel('Assign to');
@@ -123,6 +143,9 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(coordinatorPage.getByText('In progress', { exact: true }).first()).toBeVisible();
 
     await responderPage.goto('/issues');
+    await responderPage.getByRole('link', { name: 'Profile' }).click();
+    await expect(responderPage.getByText('Responder', { exact: true })).toBeVisible();
+    await responderPage.getByRole('link', { name: 'Home' }).click();
     await responderPage.getByRole('button', { name: /Community issue/ }).press('Enter');
     await expect(responderPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(responderPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
