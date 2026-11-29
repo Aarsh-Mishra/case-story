@@ -26,7 +26,7 @@ The implementation uses Tailwind's `font-sans` stack (`Segoe UI`, `Roboto`, `Not
 
 The connector returns temporary thumbnail URLs, not stable page exports. Do not save those URLs as project assets. A full-resolution PNG export of the separate female Mitra reference was reviewed; its character art is cropped and optimized as [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). The exported page copy and background are not reused in the interface. The eight-slide Shared Issue Desk deck remains a draft and has no exported slide assets in the repository.
 
-The Shared Issue Desk deck contains this content mismatch: the voice screen describes a leak in the parking area, while the review screen changes it to low water pressure in Block B. Its timeline also mixes status snippets and times. The separate source copy says “Mitra understands,” which overstates browser speech reliability.
+The working copy still contains three content problems: the review slide changes the parking leak into low water pressure in Block B; the timeline mixes statuses and shows a resolved time earlier than its progress update; and the report copy suggests Mitra interprets speech and asks follow-up questions automatically. The prototype only captures browser speech into a transcript for the resident to review; it does not infer details or ask generated follow-up questions. Keep the original Canva source unchanged and reconcile only the working copy after reviewing the proposed story below.
 
 ## Screen mapping
 
@@ -34,22 +34,22 @@ The Shared Issue Desk deck contains this content mismatch: the voice screen desc
 | --- | --- | --- | --- | --- |
 | 1 | Join community; sign in or create account | Auth and community entry | Any user / `auth`, `communities` | Keep account entry short; joining must show the community and granted role before acceptance. |
 | 2 | Resident home with private issue list | Workspace home | Resident / `issues` | Show only the current resident's issues and one prominent report action. |
-| 3 | Tell Mitra what needs attention | Voice-led report | Resident / `voice-intake` | Support Hindi, Hinglish, English, listening/stopped states, and a transcript preview. The browser handles its own microphone permission. |
-| 4 | Review issue and share with community team | Review and confirm | Resident / `voice-intake`, `issues` | Canonical issue is a parking-area water leak; correct transcript/details before sending; share only after explicit confirmation. |
-| 5 | Follow the issue through team updates | Issue detail and timeline | Resident / `issues` | Reuse the same issue identifier, location, status history, and update times as the team views. |
+| 3 | Tell Mitra what needs attention | Voice-led report | Resident / `voice-intake` | Support Hindi, Hinglish, English, listening/stopped states, and a transcript preview. State that the resident should review the transcript; do not imply speech understanding or generated follow-up questions. The browser handles its own microphone permission. |
+| 4 | Review issue and share with community team | Review and confirm | Resident / `voice-intake`, `issues` | Use “Water leak in parking area,” preserve “started the day before yesterday,” and let the resident correct details before explicit sharing. |
+| 5 | Follow the issue through team updates | Issue detail and timeline | Resident / `issues` | Reuse the same issue, parking location, status history, and chronological timestamps as the team views. |
 | 6 | Coordinator issue queue | Team queue | Coordinator / `issues` | Functional status filters; concise list; no dashboard metrics or resident-wide feed. |
 | 7 | Assign, set status, and update residents | Issue management detail | Coordinator / `issues` | Assign Maintenance and post a reporter-visible progress update. |
 | 8 | Responder assigned work and resolution | Assigned issue detail | Responder / `issues` | Show only assigned work; add a progress update and resolution note to the same timeline. |
 
 ## Coherent story to use after copy review
 
-1. Resident reports: “Hamare parking area mein paani leak ho raha hai.”
-2. Mitra asks for a nearby landmark and when it started. The resident says “kal,” then corrects it to “parso” in review.
-3. The confirmed issue is titled “Water leak in parking area,” with the same location and start time on the resident detail, coordinator queue, and responder view.
-4. Coordinator assigns it to Maintenance and posts that the team is on site inspecting the leak.
-5. Responder posts that the leak is stopped and the area is dry; the status moves to resolved. The resident sees the same chronological record.
+1. Resident speaks: “Hamare parking area mein paani leak ho raha hai.” Browser speech recognition produces a transcript; Mitra does not interpret it or ask generated questions.
+2. On review, the resident confirms “Water leak in parking area,” the parking-area landmark, and “Started the day before yesterday,” then explicitly shares it.
+3. The resident, coordinator, and responder all see the same issue and location. Example timeline labels are chronological: Submitted, Today 9:15 AM; In progress, Today 10:40 AM; Resolved, Today 11:30 AM.
+4. Coordinator assigns the issue to the Maintenance responder and posts: “Our maintenance team is on-site and inspecting.”
+5. Responder posts progress (“Pump replaced. Monitoring for 30 minutes.”), then resolves it with “Leak stopped. Area dry and clear.” The resident sees both updates and the same resolved status.
 
-Exact timestamps should be generated once in demo seed data and displayed consistently; avoid hard-coded contradictory “Today/Yesterday” labels.
+The Canva slides are a static storyboard, so their illustrative times must use one consistent sequence. In the app, generate timestamps from the issue events and display those same records to each authorized role. Normal startup stays free of demo records.
 
 ## Design decisions to extract during visual review
 
