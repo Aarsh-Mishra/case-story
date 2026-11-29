@@ -28,7 +28,7 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 ### 2. First resident screen checkpoint
 
 - [x] Build the resident report/review screen around the mapped flow, Canva design tokens, and stable Mitra art.
-- [ ] Capture mobile and desktop screenshots and review fidelity, clarity, and accessibility.
+- [x] Capture mobile and desktop screenshots and review visual spacing, clarity, and responsive behavior. The resident report and review screens fit at a 390px viewport without horizontal overflow.
 - [ ] Review the screenshots with Aarsh before marking visual fidelity complete.
 
 ### 3. Layered implementation
@@ -46,8 +46,11 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - [x] Back up existing local database data before resetting this project's demo database; retain the verified dump outside the repository at `%TEMP%\case-story-before-reset-20261128.dump`.
 - [x] Keep normal startup schema-only; make fictional community and role data an explicit local test fixture.
 - [x] Add API access/status-transition tests and run the resident → coordinator → responder → resident journey against the local API.
-- [ ] Add durable Playwright coverage for the resident → coordinator → responder → resident browser journey.
-- [ ] Validate browser speech support and microphone flow, transcript review, responsive layouts, keyboard/screen-reader states, safe logs, Docker Compose startup, and builds.
+- [x] Add durable Playwright coverage for the resident → coordinator → responder → resident browser journey. The test stubs the browser speech result, tests the 390px report/review layouts, and cleans temporary data.
+- [ ] Validate actual browser speech and microphone permission with a spoken sample; the automated test uses a stub and does not request microphone access.
+- [x] Validate the responsive report/review layouts at 390px, Compose configuration, frontend build, and all 12 backend unit tests.
+- [x] Review structured logging fields; request logs contain route, method, status, duration, and request ID, not request bodies or credentials.
+- [ ] Review keyboard and screen-reader behavior across the resident and team flows.
 - [ ] Review final screenshots against approved Canva references and update this checklist with evidence and any remaining limitations.
 
 ## Design and demo defaults
@@ -86,4 +89,5 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 | 2026-11-28 | Voice-only report and clean startup | Removed text entry from the report step and retained transcript/detail correction in review. Removed the microphone checkbox; the browser handles its own permission prompt and the page explains browser speech processing. Normal backend startup now applies migrations without creating demo accounts or communities; the optional fixture remains manual. Backed up the local database, cleared its known demo/test rows, and verified zero users, communities, memberships, issues, and events. Tailwind-only spacing and transitions were reviewed on sign-in, resident home/report/review, issue detail, coordinator queue, and fresh-community onboarding. |
 | 2026-11-28 | Invitation preview and generic issue updates | Added a read-only invitation preview so a signed-in user sees the community and granted role before accepting. Removed issue-specific canned progress/resolution notes; team members must post updates that match the actual issue. Added focused API contract and logic tests. |
 | 2026-11-29 | Journey and interaction checkpoint | Added restrained pressed states and keyboard focus to issue rows, filters, onboarding tabs, and secondary actions. Frontend production build and all 12 backend tests pass. Rebuilt both app containers and ran the complete dummy-data API journey through invitation, report, assignment, progress, resolution, and resident timeline; confirmed the same issue persisted across roles and cleared the test rows afterward. The project database is empty. Browser automation, microphone permission, and screenshot review remain pending. |
-| 2026-11-29 | Browser review | Verified account creation, community creation, resident invitation preview/acceptance, resident home, and voice screen in the local browser. Desktop voice screen shows Mitra art, language choices, a single microphone action, and the browser-processing disclosure. This browser lacks Web Speech support; microphone permission was not requested. Cleared both fictional UI accounts and confirmed all project tables are empty. |
+| 2026-11-29 | Browser review | Verified account creation, community creation, resident invitation preview/acceptance, resident home, and the desktop voice screen. Mitra art, language choices, one microphone action, and the browser-processing disclosure are present. The microphone action entered its active state, but no speech was supplied and no transcript was produced; live transcription remains unverified. The temporary review account and community were removed. |
+| 2026-11-29 | Follow-up checkpoint | Frontend build and all 12 backend unit tests pass. Added `@playwright/test` and a local browser journey test; it passes from signup and community setup through invitations, voice transcript review, coordinator assignment/progress, responder update/resolution, and the resident timeline. The browser test checks 390px layouts with no horizontal overflow and cleans all temporary test rows. A direct API run also verified the five-event timeline and denied an unrelated user's issue request. Canva text corrections remain unsaved; slide 4's preview is updated, but Canva still returns stale rendered images for slides 3 and 5. Remaining: resolve Canva preview rendering, obtain the user's screenshot review, validate actual microphone/transcript behavior, and review keyboard/screen-reader behavior. |

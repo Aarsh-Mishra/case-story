@@ -27,6 +27,8 @@ Local implementation is underway following Aarsh's approval on 28 November 2026.
 
 For a local test journey, you can explicitly load the fictional fixture after starting the app with `docker compose exec backend python -m backend.app.seed`. This creates the Shanti Apartments community and resident, coordinator, and responder test accounts. Its test password is `case-story-demo`; pass a different value with `docker compose exec -e DEMO_PASSWORD=your-test-password backend python -m backend.app.seed`. These records are optional test data; normal startup never creates them. Local startup does not deploy the application or start any hosted service. Set a private `JWT_SECRET` before sharing a deployment; production startup rejects a missing or short secret.
 
+To run the browser journey locally, start the Compose app, then run `npm ci` and `npm run test:e2e` from `frontend/`. The test uses Microsoft Edge if it is installed, simulates the browser speech-recognition result, and removes its temporary accounts and issue data when it finishes.
+
 The obsolete local HTML mock has been removed. Use the Canva design map and draft source deck as the visual reference during the recovery; do not treat the current prototype screens as the final design.
 
 ## Hackathon submission
