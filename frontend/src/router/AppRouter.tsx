@@ -81,7 +81,7 @@ function IssueRoute({ story, role }: { story: Story; role: Role }) {
     return <main className="mx-auto max-w-lg px-5 py-20">
       {story.busy
         ? <p className="text-sm text-case-muted">Loading issue…</p>
-        : <><h1 className="text-2xl font-semibold">Issue not available</h1><button className="mt-4 text-sm font-semibold text-green-800" onClick={story.goHome}>Back to your issues →</button></>}
+        : <h1 className="text-2xl font-semibold">Issue not available</h1>}
     </main>;
   }
 
@@ -90,7 +90,6 @@ function IssueRoute({ story, role }: { story: Story; role: Role }) {
     role={role}
     members={story.members}
     busy={story.busy}
-    onBack={story.goHome}
     onAssign={story.assignResponder}
     onStatus={story.updateStatus}
     onMessage={story.postIssueUpdate}

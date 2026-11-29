@@ -6,19 +6,17 @@ type IssueDetailProps = {
   role: Role;
   members: TeamMember[];
   busy: boolean;
-  onBack: () => void;
   onAssign: (id: string) => void;
   onStatus: (status: Issue['status'], message: string) => void;
   onMessage: (message: string) => void;
 };
 
-export function IssueDetail({ issue, role, members, busy, onBack, onAssign, onStatus, onMessage }: IssueDetailProps) {
+export function IssueDetail({ issue, role, members, busy, onAssign, onStatus, onMessage }: IssueDetailProps) {
   const [message, setMessage] = useState('');
   const [replyMessage, setReplyMessage] = useState('');
   const assignedMember = members.find((member) => member.id === issue.assignedResponderMembershipId);
   const nextStatus = role === 'responder' ? 'resolved' : issue.status === 'submitted' ? 'acknowledged' : 'in_progress';
   return <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-    <button className="mb-6 text-sm font-medium text-case-muted transition-colors hover:text-case-ink active:translate-x-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={onBack}>← {role === 'resident' ? 'Your issues' : 'Issue queue'}</button>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <article>
         <div className="flex flex-wrap items-start gap-3 border-b border-case-line pb-5">
