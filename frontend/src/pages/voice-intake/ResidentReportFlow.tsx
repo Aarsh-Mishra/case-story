@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { issueCategoryLabel, type IssueCategory, type ReportDraft, type ReportStep } from '../../models';
+import { Button } from '../../components/ui/Button';
+import { PageContainer } from '../../components/ui/PageContainer';
+import { inputClassName, Surface } from '../../components/ui/Surface';
 
 const issueCategories: Array<[IssueCategory, string]> = Object.entries(issueCategoryLabel) as Array<[IssueCategory, string]>;
 
@@ -145,67 +148,69 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
     setStep('review');
   };
 
-  return <main className="mx-auto w-full max-w-2xl px-4 py-4 sm:px-6 sm:py-8">
+  return <PageContainer width="narrow" className="py-4 sm:py-8">
     <div className={`mb-5 flex items-center ${step === 'review' ? 'justify-between' : 'justify-end'}`}>
-      {step === 'review' && <button className="py-2 text-sm font-medium text-case-muted transition-colors hover:text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => setStep('report')}>
+      {step === 'review' && <Button variant="quiet" size="compact" onClick={() => setStep('report')}>
         <span aria-hidden="true">←</span> Back to report
-      </button>}
+      </Button>}
       <div className="text-xs font-medium text-case-muted" aria-label={`Step ${step === 'report' ? '1' : '2'} of 2`}>
         Step {step === 'report' ? '1' : '2'} of 2
       </div>
     </div>
 
-    {step === 'report' ? <section className="rounded-2xl border border-case-line bg-case-paper p-5 shadow-sm sm:p-6">
+    {step === 'report' ? <Surface as="section" className="p-5 sm:p-7">
         <div className="mb-3 flex items-center gap-3">
           <img className="h-10 w-10 rounded-full object-cover object-top" src="/mitra.webp" alt="" />
           <div><strong className="block text-sm">Mitra</strong><span className="text-xs text-case-muted">Your community helper</span></div>
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">What needs attention?</h1>
-        <p className="mb-3 mt-1 text-sm text-case-muted">Speak in Hindi or English. Your browser may process speech to create a transcript.</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What needs attention?</h1>
+        <p className="mb-4 mt-2 text-sm leading-6 text-case-muted">Speak in Hindi or English. Your browser may process speech to create a transcript.</p>
 
         <div role="group" className="mb-3 inline-flex gap-1 rounded-full border border-case-line bg-case-canvas p-1" aria-label="Choose your language">
-          {(['Hindi', 'English'] as const).map((language) => <button
+          {(['Hindi', 'English'] as const).map((language) => <Button
             key={language}
-            type="button"
-            className={`rounded-full px-3 py-2 text-xs transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none ${draft.language === language ? 'bg-case-coral font-semibold text-white' : 'text-case-muted'}`}
+            variant={draft.language === language ? 'primary' : 'quiet'}
+            size="compact"
+            shape="pill"
+            className="text-xs"
             aria-pressed={draft.language === language}
             onClick={() => update('language', language)}
-          >{language}</button>)}
+          >{language}</Button>)}
         </div>
 
         <form className="space-y-4" onSubmit={review}>
           {SpeechRecognitionCtor ? <div className="flex flex-col items-center gap-3">
             {listening
-              ? <button type="button" className="flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full border-8 border-orange-100 bg-red-700 p-2 text-center text-sm font-semibold leading-tight text-white shadow-sm transition hover:scale-[1.02] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transition-none" aria-pressed="true" onClick={stopListening}><MicrophoneIcon /><span className="whitespace-nowrap">Stop speaking</span></button>
-              : <button type="button" className="flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full border-8 border-orange-100 bg-case-coral p-2 text-center text-sm font-semibold leading-tight text-white shadow-sm transition hover:scale-[1.02] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transition-none" aria-pressed="false" onClick={startListening}><MicrophoneIcon /><span className="whitespace-nowrap">Start speaking</span></button>}
-            {draft.description && <button type="button" className="rounded px-3 py-2 text-sm font-semibold text-case-muted transition-colors hover:text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={clearTranscript}>Clear transcript</button>}
+              ? <button type="button" className="flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full border-8 border-orange-100 bg-red-700 p-2 text-center text-sm font-semibold leading-tight text-white shadow-sm transition duration-150 hover:scale-[1.02] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transform-none motion-reduce:transition-none" aria-pressed="true" onClick={stopListening}><MicrophoneIcon /><span className="whitespace-nowrap">Stop speaking</span></button>
+              : <button type="button" className="flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full border-8 border-orange-100 bg-case-coral p-2 text-center text-sm font-semibold leading-tight text-white shadow-sm transition duration-150 hover:scale-[1.02] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transform-none motion-reduce:transition-none" aria-pressed="false" onClick={startListening}><MicrophoneIcon /><span className="whitespace-nowrap">Start speaking</span></button>}
+            {draft.description && <Button variant="quiet" size="compact" onClick={clearTranscript}>Clear transcript</Button>}
           </div> : <p className="text-center text-sm text-case-muted">Voice reporting is unavailable in this browser. Open Apni Baat in a browser with speech recognition.</p>}
 
           {voiceError && <p className="text-sm text-red-700" role="alert">{voiceError}</p>}
           {transcriptNotice && <p className="text-center text-sm text-case-muted" role="status">{transcriptNotice}</p>}
           {draft.description && <p className="rounded-lg bg-case-canvas p-4 text-sm leading-6" aria-live="polite"><span className="mb-1 block text-xs font-semibold text-case-muted">Transcript</span>{draft.description}</p>}
-          <button className="mx-auto flex min-h-12 w-full max-w-sm items-center justify-center gap-3 rounded-lg bg-case-coral px-4 text-center text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy || !draft.description.trim()}><span>{busy ? 'Please wait…' : 'Continue to review'}</span><span aria-hidden="true">→</span></button>
+          <Button size="large" className="mx-auto w-full max-w-sm" type="submit" disabled={busy || !draft.description.trim()}><span>{busy ? 'Please wait…' : 'Continue to review'}</span><span aria-hidden="true">→</span></Button>
         </form>
-    </section> : <div>
+    </Surface> : <div>
       <form className="space-y-3 sm:space-y-4" onSubmit={(event) => { event.preventDefault(); onShare(); }}>
         <div className="mb-3 sm:mb-5">
           <h1 className="text-3xl font-semibold tracking-tight">Review and share</h1>
         </div>
-        <section className="space-y-3 rounded-2xl border border-case-line bg-case-paper p-4 shadow-sm sm:space-y-4 sm:p-7" aria-label="Review your issue">
-          <label className="block text-sm font-semibold">What happened?<textarea className="mt-1.5 min-h-20 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal leading-6 focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:min-h-24 sm:p-3" rows={2} maxLength={1200} value={draft.description} onChange={(event) => update('description', event.target.value)} required /></label>
-          <label className="block text-sm font-semibold">Short title <span className="font-normal text-case-muted">Optional</span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.title} onChange={(event) => update('title', event.target.value)} minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
-          <label className="block text-sm font-semibold">Where is it? <span className="font-normal text-case-muted">Optional</span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.location} onChange={(event) => update('location', event.target.value)} minLength={2} maxLength={180} placeholder="Area or nearby landmark" /></label>
-          <label className="block text-sm font-semibold"><span className="flex items-center justify-between">When did the problem begin?<span className="text-xs font-normal text-case-muted">Optional if unsure</span></span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" type="date" max={dateInputValue(new Date())} value={draft.startedOn} onChange={(event) => update('startedOn', event.target.value)} /></label>
-          <label className="block text-sm font-semibold">Issue type<select className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.category} onChange={(event) => update('category', event.target.value as IssueCategory)}>{issueCategories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <button type="button" className="text-sm font-semibold text-green-800 transition-colors hover:text-green-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={readBack}>Hear report</button>
+        <Surface as="section" className="space-y-3 p-4 sm:space-y-4 sm:p-7" aria-label="Review your issue">
+          <label className="block text-sm font-semibold">What happened?<textarea className={`${inputClassName} mt-1.5 min-h-24 py-2.5 font-normal leading-6 sm:mt-2`} rows={2} maxLength={1200} value={draft.description} onChange={(event) => update('description', event.target.value)} required /></label>
+          <label className="block text-sm font-semibold">Short title <span className="font-normal text-case-muted">Optional</span><input className={`${inputClassName} mt-1.5 font-normal sm:mt-2`} value={draft.title} onChange={(event) => update('title', event.target.value)} minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
+          <label className="block text-sm font-semibold">Where is it? <span className="font-normal text-case-muted">Optional</span><input className={`${inputClassName} mt-1.5 font-normal sm:mt-2`} value={draft.location} onChange={(event) => update('location', event.target.value)} minLength={2} maxLength={180} placeholder="Area or nearby landmark" /></label>
+          <label className="block text-sm font-semibold"><span className="flex items-center justify-between">When did the problem begin?<span className="text-xs font-normal text-case-muted">Optional if unsure</span></span><input className={`${inputClassName} mt-1.5 font-normal sm:mt-2`} type="date" max={dateInputValue(new Date())} value={draft.startedOn} onChange={(event) => update('startedOn', event.target.value)} /></label>
+          <label className="block text-sm font-semibold">Issue type<select className={`${inputClassName} mt-1.5 font-normal sm:mt-2`} value={draft.category} onChange={(event) => update('category', event.target.value as IssueCategory)}>{issueCategories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          <Button variant="quiet" size="compact" type="button" onClick={readBack}>Hear report</Button>
           <p className="border-t border-case-line pt-3 text-xs text-case-muted">Only your community team will see this report.</p>
-        </section>
+        </Surface>
         <div className="flex items-center justify-between gap-3">
-          <button type="submit" className="min-h-12 w-full rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral disabled:opacity-60 motion-reduce:transition-none" disabled={busy}>{busy ? 'Sharing…' : 'Share with my community team'} →</button>
+          <Button size="large" className="w-full" type="submit" disabled={busy}>{busy ? 'Sharing…' : 'Share with my community team'} →</Button>
         </div>
       </form>
     </div>}
-  </main>;
+  </PageContainer>;
 }
 
 function MicrophoneIcon() {

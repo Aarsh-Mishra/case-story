@@ -9,6 +9,7 @@ import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ResidentReportFlow } from '../pages/voice-intake/ResidentReportFlow';
 import { HomeLink } from '../components/navigation/HomeLink';
 import { ProfileLink } from '../components/navigation/ProfileLink';
+import { PageContainer } from '../components/ui/PageContainer';
 import { useCaseStory } from '../logic/useCaseStory';
 import type { Role } from '../models';
 
@@ -17,7 +18,7 @@ type Story = ReturnType<typeof useCaseStory>;
 export default function AppRouter() {
   const story = useCaseStory();
   if (!story.sessionReady) {
-    return <main className="mx-auto max-w-lg px-5 py-20 text-sm text-case-muted">Opening your community workspace…</main>;
+    return <PageContainer width="form" className="py-20 text-sm text-case-muted">Opening your community workspace…</PageContainer>;
   }
 
   if (!story.user) {
@@ -30,7 +31,7 @@ export default function AppRouter() {
   }
 
   return (
-    <div className="min-h-screen bg-case-canvas font-sans text-case-ink">
+    <div className="min-h-screen bg-case-canvas font-sans text-case-ink antialiased">
       <TopBar story={story} />
       <GlobalMessage story={story} />
       <AppRoutes story={story} />
@@ -95,11 +96,11 @@ function IssueRoute({ story, role }: { story: Story; role: Role }) {
   }, [issueId]);
 
   if (!issue) {
-    return <main className="mx-auto max-w-lg px-5 py-20">
+    return <PageContainer width="form" className="py-20">
       {story.busy
         ? <p className="text-sm text-case-muted">Loading issue…</p>
         : <h1 className="text-2xl font-semibold">Issue not available</h1>}
-    </main>;
+    </PageContainer>;
   }
 
   return <IssueDetail
@@ -119,7 +120,7 @@ function TopBar({ story }: { story: Story }) {
 
   return (
     <header className="border-b border-case-line bg-case-paper">
-      <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-2.5 font-bold tracking-tight text-case-ink">
           <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
           <span>apni baat</span>
@@ -136,7 +137,7 @@ function TopBar({ story }: { story: Story }) {
               disabled={story.busy}
             >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
             : <span className="max-w-20 truncate rounded-full bg-orange-50 px-2 py-2 text-[11px] sm:max-w-none sm:px-3 sm:text-xs">{story.community.name}</span>)}
-          <button className="px-1 py-2 text-xs font-semibold text-case-muted transition-colors hover:text-case-ink active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => void story.signOut()}>Sign out</button>
+          <button className="rounded-lg px-2 py-2 text-xs font-semibold text-case-muted transition duration-150 hover:bg-case-canvas hover:text-case-ink active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transform-none motion-reduce:transition-none sm:px-3 sm:text-sm" onClick={() => void story.signOut()}>Sign out</button>
         </div>
       </div>
     </header>
@@ -148,7 +149,7 @@ function GlobalMessage({ story }: { story: Story }) {
   if (!message) return null;
 
   const isError = Boolean(story.error);
-  return <div className={`mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-4xl items-center justify-between rounded-lg border px-4 py-3 text-sm ${isError ? 'border-red-200 bg-red-50 text-red-900' : 'border-green-200 bg-green-50 text-green-900'}`} role={isError ? 'alert' : 'status'}>
-    {message}<button className="ml-3 rounded text-lg transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={story.dismissMessage} aria-label="Dismiss">×</button>
+  return <div className={`mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-6xl items-center justify-between rounded-xl border px-4 py-3 text-sm ${isError ? 'border-red-200 bg-red-50 text-red-900' : 'border-green-200 bg-green-50 text-green-900'}`} role={isError ? 'alert' : 'status'}>
+    {message}<button className="ml-3 rounded-lg px-2 py-1 text-lg transition duration-150 hover:bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={story.dismissMessage} aria-label="Dismiss">×</button>
   </div>;
 }

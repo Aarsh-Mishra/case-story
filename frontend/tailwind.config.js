@@ -4,10 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        case: { ink: '#321509', muted: '#75685e', paper: '#fffdfa', canvas: '#f8f0e8', line: '#e6d9cc', coral: '#f87b58', sage: '#7b9f70' },
+        case: {
+          ink: '#2f241e',
+          muted: '#6e625a',
+          paper: '#fffdfa',
+          canvas: '#f7f3ed',
+          line: '#e7ddd2',
+          coral: '#b4442e',
+          'coral-hover': '#983a28',
+          sage: '#64865a',
+        },
       },
       fontFamily: {
-        sans: ['Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Nirmala UI', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'Noto Sans Devanagari', 'Segoe UI', 'Roboto', 'Nirmala UI', 'system-ui', 'sans-serif'],
       },
     },
   },

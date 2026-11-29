@@ -1,4 +1,6 @@
 import type { Community, Role, User } from '../../models';
+import { PageContainer } from '../../components/ui/PageContainer';
+import { Surface } from '../../components/ui/Surface';
 
 interface ProfilePageProps {
   user: User;
@@ -29,9 +31,9 @@ const communityTypes: Record<string, string> = {
 export function ProfilePage({ user, community }: ProfilePageProps) {
   const role = community ? roleDetails[community.role] : null;
 
-  return <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-    <h1 className="mb-6 text-2xl font-semibold tracking-tight">Profile</h1>
-    <section className="rounded-2xl border border-case-line bg-case-paper p-5 shadow-sm sm:p-7" aria-label="Your account">
+  return <PageContainer width="narrow" className="py-8 sm:py-12">
+    <h1 className="mb-6 text-3xl font-semibold tracking-tight">Profile</h1>
+    <Surface as="section" className="p-5 sm:p-7" aria-label="Your account">
       <div className="flex items-center gap-4 border-b border-case-line pb-5">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-orange-100 text-xl font-semibold text-case-ink" aria-hidden="true">
           {user.email.charAt(0).toUpperCase()}
@@ -63,6 +65,6 @@ export function ProfilePage({ user, community }: ProfilePageProps) {
           {role?.description ?? 'Create a community or join one with an invitation to get started.'}
         </p>
       </div>
-    </section>
-  </main>;
+    </Surface>
+  </PageContainer>;
 }
