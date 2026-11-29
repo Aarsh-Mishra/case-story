@@ -1,6 +1,6 @@
 # Case Story — finalized product scope
 
-**Scope status:** Product direction is finalized for planning. The working prototype remains unimplemented until Aarsh explicitly approves implementation.
+**Scope status:** Product direction is finalized for planning. Local prototype implementation is underway; deployment and hosted services require separate approval.
 
 ## Product in one sentence
 
@@ -27,9 +27,9 @@ The resident and the responsible community team work from the same issue record.
 ## Main workflow
 
 1. A person signs up or signs in, then creates a community or joins one using an invitation code.
-2. A resident tells Mitra what needs attention in Hindi, Hinglish, or English. A typed option is available if speech recognition is unclear or unavailable.
+2. A resident tells Mitra what needs attention in Hindi, Hinglish, or English. The browser creates a transcript that the resident can correct during review before sharing.
 3. Mitra asks only for missing details, such as the issue type, building or area, landmark, and when it started.
-4. Case Story reads back a short summary. The resident can correct it by speaking or typing, then confirms that it can be shared with the community's responsible team.
+4. Case Story reads back a short summary. The resident reviews and corrects the transcript and details, then confirms sharing with the community's responsible team.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
 6. The resident opens the same issue record to see its status and updates. The app can read those updates aloud in the selected language.
 7. The responder or coordinator marks the issue resolved and adds a short note. The resident can see the resolution in the issue history.
@@ -41,11 +41,11 @@ The main voice-first task is how residents report and correct an issue. Coordina
 - Simple sign-up and login with a 24-hour JWT, PostgreSQL, and role membership per community.
 - One or more communities in the data model; a simple create-community or invitation-code join flow.
 - Three community roles: resident, coordinator, and responder.
-- A resident voice report with a transcript, a few clarifying questions, read-back, spoken or typed correction, and explicit confirmation before sharing.
+- A resident voice report with a transcript, a few clarifying questions, read-back, correction during review, and explicit confirmation before sharing.
 - A coordinator issue queue with filtering by status, assignment to a community responder, and status updates.
 - A responder view of assigned issues with a short progress or completion update.
 - A resident issue detail page with the current status and chronological update history.
-- Hindi, Hinglish, and English as the intended prototype language options, with a typed correction path. Mixed-language recognition quality must be tested before being promised.
+- Hindi, Hinglish, and English as the intended prototype language options. The report step is voice-only; unsupported browsers must explain the limitation. Mixed-language recognition quality must be tested before being promised.
 - A responsive resident experience for mobile and a clean queue/detail experience for laptop and mobile.
 - A fictional apartment community and one end-to-end demo issue, from spoken report through a manager update to resolution.
 
@@ -54,7 +54,7 @@ The main voice-first task is how residents report and correct an issue. Coordina
 - A resident sees their own reports. Community coordinators can see reports in their community. Responders can see issues assigned to them.
 - Other residents do not see a community-wide complaint feed by default. A future public issue board would need separate visibility controls and privacy review.
 - A report is shared with the community team only after the resident reviews and confirms it.
-- Store the confirmed issue and its update history. Do not store microphone audio or raw recognition transcripts.
+- Store the confirmed issue and its update history. Do not store microphone audio or unconfirmed recognition text.
 - Keep authentication details, sensitive issue text, and precise personal details out of application logs.
 
 ## What this product is not

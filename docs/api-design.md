@@ -7,18 +7,18 @@
 - Every public application route starts with `/api/v1`, for example `POST /api/v1/auth/login`.
 - Keep v1 stable for the prototype. Adding an optional response field or a new route is compatible; renaming/removing fields, changing their meaning, or changing authorization behavior is breaking.
 - A breaking change gets a new prefix such as `/api/v2`. Do not silently change v1.
-- Keep the shared Zod request/response schemas in `packages/contracts` and update the API docs when a contract changes.
+- Define request and response shapes with Pydantic models under `backend/app/models/`; FastAPI validates request bodies and response models at the API boundary.
 - No version header is needed for the prototype; the path makes the contract visible in logs and easy for a new developer to follow.
 
 ## Conventions and authorization
 
 - JSON request/response bodies use UTF-8. Use ISO 8601 UTC timestamps.
-- Authentication is a signed JWT with a 24-hour expiry in an `HttpOnly`, `Secure`, `SameSite` cookie (proposed). The frontend never reads the token.
+- Authentication is a signed JWT with a 24-hour expiry in an `HttpOnly`, `SameSite` cookie. The cookie is `Secure` in production; the frontend never reads the token.
 - All community and issue routes require membership in the community in the URL. Check membership and role on every request; never trust a client-supplied role or user ID.
 - Residents can read and update their own issues. Coordinators can manage issues in their community. Responders can read/update issues assigned to them. No resident-wide issue feed is exposed by default.
 - All updates on an issue are visible to its reporter and the responsible community team. The prototype has no private staff-only notes.
 - Saving an issue means sharing it inside the selected community workspace. It does not contact a government or municipal service.
-- Standard error: `{"error":{"code":"...","message":"..."}}`. Validation errors may include field messages.
+- Standard error: `{"error":{"code":"...","message":"..."}}`. Validation responses use a generic message and do not echo submitted values.
 
 ## Authentication routes
 
@@ -30,7 +30,7 @@ Create an account and set a JWT cookie. Request includes email and password. Ret
 { "email": "resident@example.com", "password": "a-long-passphrase" }
 ```
 
-Response `201`: `{ "user": { "id": "uuid", "email": "resident@example.com" }, "expiresAt": "2026-11-29T10:00:00.000Z" }`.
+Response `201`: `{ "user": { "id": "uuid", "email": "resident@example.com" }, "expiresInSeconds": 86400 }`.
 
 ### `POST /api/v1/auth/login`
 
@@ -44,14 +44,14 @@ Validate the cookie and return the user profile plus community memberships and e
 {
   "user": { "id": "uuid", "email": "resident@example.com" },
   "memberships": [
-    { "communityId": "uuid", "communityName": "Shanti Apartments", "role": "resident" }
+    { "communityId": "uuid", "communityName": "Shanti Apartments", "communityType": "apartment_society", "role": "resident" }
   ]
 }
 ```
 
 ### `POST /api/v1/auth/logout`
 
-Clear the auth cookie and return `204`. Immediate invalidation of copied tokens through `token_version` remains an implementation detail to decide.
+Clear the auth cookie and return `204`. Sessions expire after 24 hours; logout clears the browser cookie.
 
 ## Community routes
 
@@ -81,9 +81,17 @@ Return only the signed-in user's community memberships, with community name, typ
 }
 ```
 
+### `GET /api/v1/communities/:communityId/members`
+
+Coordinator-only. Return active responder memberships in the community with the member email as the assignment label. The response is `{ "members": [{ "id": "uuid", "role": "responder", "label": "responder@example.com" }] }`.
+
 ### `POST /api/v1/communities/:communityId/invitations`
 
 Coordinator-only. Create a one-time or expiring invitation code for a `resident` or `responder`. Request: `{ "role": "resident", "expiresInHours": 72 }`. Response `201`: `{ "invitationCode": "one-time-code", "role": "resident", "expiresAt": "..." }`. Return the code once; store only its hash. Coordinators cannot grant another coordinator role through this basic invite flow.
+
+### `POST /api/v1/invitations/preview`
+
+Check an invitation before the signed-in user accepts it. Request: `{ "code": "one-time-code" }`. Response `200` includes the community name and role the code grants. This read-only action does not consume the invitation. Invalid, expired, or used codes return the same generic `400 INVALID_INVITATION` as acceptance.
 
 ### `POST /api/v1/invitations/accept`
 
@@ -93,7 +101,7 @@ Accept an invitation code and create a membership for the signed-in user. Reques
 
 ### `GET /api/v1/communities/:communityId/issues`
 
-Return issues visible to the current role. Residents receive their own reports; coordinators receive all issues in the community; responders receive issues assigned to them. Support simple optional `status`, `assignedToMe`, and `limit` filters. Do not expose other residents' personal details. The response is `{ "issues": [ ... ], "nextCursor": null }`, ordered by most recently updated; each list item includes `id`, `title`, `category`, `location`, `status`, an assigned responder label when present, and `createdAt`/`updatedAt`. Use the in-app update thread for contact so the prototype does not need to expose email addresses to other members.
+Return issues visible to the current role. Residents receive their own reports; coordinators receive all issues in the community; responders receive issues assigned to them. Optional query parameters are `status` and `limit` (1–100). Results are ordered by most recently updated and shaped as the issue response, including confirmed report details needed by the responsible team. No unrelated resident email or public feed is exposed. The response is `{ "issues": [ ... ], "nextCursor": null }`.
 
 ### `POST /api/v1/communities/:communityId/issues`
 
@@ -139,7 +147,7 @@ Allowed transitions are `submitted -> acknowledged | in_progress | needs_info`, 
 
 ### `POST /api/v1/issues/:issueId/updates`
 
-The reporter, community coordinator, or assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. Return the saved event with its author and timestamp.
+The reporter, community coordinator, or assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. Return the updated issue, including its event history.
 
 ```json
 { "message": "It is still low on the third floor." }
@@ -176,8 +184,8 @@ Every issue query must include community membership and role checks. Every assig
 
 ## Safe defaults
 
-- Validate all fields and lengths on the server; rate-limit sign-up/login.
-- Check cookie origin protections on state-changing routes.
+- Validate all fields and lengths on the server. Add rate limiting before any hosted release.
+- Check request origin on state-changing routes.
 - Redact credentials and never log passwords, cookies, tokens, raw speech, transcripts, complaint content, or personal location details.
 - Keep issue access within community boundaries. Return no information about cross-community records.
 - Do not add a public community feed or staff-only notes in v1 without an explicit privacy and product decision.

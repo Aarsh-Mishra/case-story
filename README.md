@@ -19,15 +19,17 @@ The demo uses an illustrative apartment maintenance issue. It does not define th
 
 Start with [the product and implementation planning pack](docs/README.md). It contains the finalized product scope, decisions, proposed architecture, API contracts, page-by-page API calls, voice notes, and Canva design references. All application routes are planned under `/api/v1`; breaking API changes would use a new major path such as `/api/v2`.
 
-The selected stack is React and TypeScript with Vite and Tailwind for the web app, Fastify and TypeScript for the API, PostgreSQL, Docker Compose, structured logs, and a 24-hour JWT session. Drizzle, Argon2id, Pino, and an HttpOnly cookie transport are part of the approved local implementation baseline. The Canva designs remain drafts and are not reproduced screen-for-screen.
+The selected stack is React, TypeScript, Vite, Tailwind, and React Router in `frontend/`; Python, FastAPI, Pydantic, and SQL migrations in `backend/`; PostgreSQL; and Docker Compose. The backend uses Argon2id passwords, a 24-hour JWT cookie, and structured JSON logs. The Canva deck remains a draft; its content and the design map need review before the screens are treated as final. The staged recovery is tracked in [the recovery plan](docs/prototype-recovery-plan.md) and [the design map](docs/canva-design-map.md).
 
 ## Local prototype
 
-Local implementation is underway following Aarsh's approval on 28 November 2026. Start the prototype with `docker compose up --build`. It seeds Shanti Apartments and three demo roles; use the resident, coordinator, and responder buttons on the sign-in screen. The default local demo password is `case-story-demo`; set `DEMO_PASSWORD` to change it. No AI-provider key is required. The database is created from the checked-in SQL migration when its Docker volume is first initialized.
+Local implementation is underway following Aarsh's approval on 28 November 2026. Start the prototype with `docker compose up --build`. The database starts with its schema and no accounts, communities, or issues. Create an account from the sign-in page, then create your community or join one with an invitation. No AI-provider key is required. The backend applies the checked-in SQL migrations at startup.
 
-The demo journey starts with the resident reporting and reviewing an issue, then switches to the coordinator to assign and post progress, the responder to resolve it, and the resident to see the shared history. Local startup does not deploy the application or start any hosted service. Set a private `JWT_SECRET` before sharing a deployment; production startup rejects a missing or short secret.
+For a local test journey, you can explicitly load the fictional fixture after starting the app with `docker compose exec backend python -m backend.app.seed`. This creates the Shanti Apartments community and resident, coordinator, and responder test accounts. Its test password is `case-story-demo`; pass a different value with `docker compose exec -e DEMO_PASSWORD=your-test-password backend python -m backend.app.seed`. These records are optional test data; normal startup never creates them. Local startup does not deploy the application or start any hosted service. Set a private `JWT_SECRET` before sharing a deployment; production startup rejects a missing or short secret.
 
-The existing untracked `design/mobile-voice-flow.html` is an earlier visual mock, not the implementation reference. The current screens use the finalized product flow and a temporary in-app Mitra illustration while the Canva draft inconsistencies remain unresolved.
+To run the browser journey locally, start the Compose app, then run `npm ci` and `npm run test:e2e` from `frontend/`. The test uses Microsoft Edge if it is installed, simulates the browser speech-recognition result, and removes its temporary accounts and issue data when it finishes.
+
+The obsolete local HTML mock has been removed. Use the Canva design map and draft source deck as the visual reference during the recovery; do not treat the current prototype screens as the final design.
 
 ## Hackathon submission
 

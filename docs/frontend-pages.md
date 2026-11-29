@@ -8,7 +8,7 @@
 - Mobile is the resident's primary layout. The coordinator queue should be comfortable on a laptop and still usable on a phone.
 - Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
 - Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
-- Keep clear listening, stopped, correction, loading, empty, error, and saved states. Provide typed entry if speech is unavailable or unclear.
+- Keep clear listening, stopped, correction, loading, empty, error, and saved states. Explain clearly if speech is unavailable.
 
 ## Page 1 — Sign up / sign in
 
@@ -26,7 +26,7 @@
 
 **Content:** two simple choices: create a community or enter an invitation code. Create asks for community name, type, and optional broad area. The creator becomes its coordinator. Joining an invitation shows the community name and the role they will receive before they accept.
 
-**API:** `POST /api/v1/communities`; `GET /api/v1/communities`; `POST /api/v1/invitations/accept`.
+**API:** `POST /api/v1/communities`; `GET /api/v1/communities`; `POST /api/v1/invitations/preview`; `POST /api/v1/invitations/accept`.
 
 **States:** invalid/expired invitation, already a member, community created, server unavailable.
 
@@ -54,13 +54,13 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** resident.
 
-**Content:** short prompt; language choice; microphone explanation and consent before capture; small listening animation around Mitra; the resident's words as they are recognized; one follow-up at a time for missing issue type, building/area, landmark, or start time; stop and continue controls; quiet typed fallback.
+**Content:** short prompt; language choice; one-sentence browser speech-processing disclosure; a large speak/stop control; transcript preview; one follow-up at a time for missing issue type, building/area, landmark, or start time. No text-entry field on this step.
 
 **Mobile:** one stacked conversation; keep the latest question and next action visible above the keyboard.
 
 **Laptop:** comfortable centered conversation column with Mitra beside the prompt, no large dashboard panel.
 
-**API:** none while the resident speaks. The browser holds unconfirmed text. If recognition is uncertain, ask the resident to correct it or type the detail.
+**API:** none while the resident speaks. The browser holds unconfirmed text. If recognition is uncertain, ask the resident to repeat or correct it in review.
 
 ## Page 5 — Review and share
 
@@ -106,7 +106,7 @@ Show assigned issues and their current status, with a direct open action.
 | --- | --- |
 | Restore signed-in user | `GET /api/v1/auth/me` |
 | Create account / sign in / sign out | `POST /api/v1/auth/signup`, `/login`, `/logout` |
-| Create or join workspace | `POST /api/v1/communities`, `GET /api/v1/communities`, `POST /api/v1/invitations/accept` |
+| Create or join workspace | `POST /api/v1/communities`, `GET /api/v1/communities`, `POST /api/v1/invitations/preview`, `POST /api/v1/invitations/accept` |
 | Create invitation | `POST /api/v1/communities/:communityId/invitations` |
 | Resident opens own issues | `GET /api/v1/communities/:communityId/issues` |
 | Resident speaks and corrects | No request until confirmed |
@@ -125,3 +125,15 @@ Show assigned issues and their current status, with a direct open action.
 - Check each role cannot see screens, actions, or records it is not authorized to access.
 - Test Hindi, Hinglish, English, long issue summaries, microphone denied/unsupported, empty queues, retry after failure, and status updates.
 - Screen readers announce labels, listening state, issue status changes, validation errors, and successful updates.
+
+## Page 0 — Public landing
+
+**Who:** anyone who has not signed in.
+
+**Content:** one short explanation of the shared issue desk, Mitra artwork, a “Get started” action, and a sign-in link. Keep it to a single screen on common laptop and phone sizes. Do not add testimonials, metrics, a public issue feed, or extra setup steps.
+
+The page title is “A simpler way to resolve community issues.” Its supporting copy explains that the resident tells Mitra what needs attention and the community team follows through. The page has one primary “Get started” link and a secondary “Sign in” link.
+
+**Visual source:** reuse the existing Canva cream/coral palette and Mitra artwork. This small public entry page extends the eight-slide deck; it does not need a new Canva design.
+
+**Routes:** `/` for the landing page, `/signup` for account creation, `/login` for sign-in. No API call is needed until the user submits account details.

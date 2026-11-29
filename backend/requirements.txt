@@ -1,0 +1,7 @@
+fastapi==0.111.1
+pydantic==2.8.2
+uvicorn==0.30.6
+psycopg[binary,pool]==3.2.9
+PyJWT==2.9.0
+argon2-cffi==23.1.0
+structlog==26.1.0

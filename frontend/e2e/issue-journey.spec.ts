@@ -1,0 +1,232 @@
+import { execFileSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const testPrefix = `case-story-e2e-${Date.now()}-`;
+const testPassword = 'TemporaryJourneyPassword2026!';
+
+test('resident shares one issue and follows it through team resolution', async ({ browser }) => {
+  const contexts: BrowserContext[] = [];
+  const coordinatorEmail = `${testPrefix}coordinator@example.test`;
+  const residentEmail = `${testPrefix}resident@example.test`;
+  const responderEmail = `${testPrefix}responder@example.test`;
+
+  try {
+    const coordinatorContext = await browser.newContext();
+    contexts.push(coordinatorContext);
+    const coordinatorPage = await coordinatorContext.newPage();
+    await createAccount(coordinatorPage, coordinatorEmail);
+    await coordinatorPage.getByLabel('Community name').fill(`Temporary ${testPrefix}`);
+    await coordinatorPage.getByRole('button', { name: /Create workspace/ }).click();
+    await expect(coordinatorPage.getByRole('heading', { name: 'Community issues' })).toBeVisible();
+
+    const residentInvite = await createInvitation(coordinatorPage, 'resident');
+    const responderInvite = await createInvitation(coordinatorPage, 'responder');
+
+    const residentContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    contexts.push(residentContext);
+    const residentPage = await residentContext.newPage();
+    await installSpeechRecognitionStub(residentPage);
+    await createAccount(residentPage, residentEmail);
+    await joinCommunity(residentPage, residentInvite, 'resident');
+
+    await residentPage.getByRole('button', { name: 'Tell Mitra' }).click();
+    await expect(residentPage.getByRole('heading', { name: 'What needs attention?' })).toBeVisible();
+    await expect(residentPage.getByRole('group', { name: 'Choose your language' })).toBeVisible();
+    await expect(residentPage.getByRole('button', { name: /Back to home/ })).toHaveCount(0);
+    await residentPage.keyboard.press('Tab');
+    await expect(residentPage.getByRole('button', { name: 'Hindi' })).toBeFocused();
+    await expect(residentPage.getByRole('button', { name: 'Hindi' })).toHaveCSS('outline-style', 'solid');
+    await residentPage.keyboard.press('Tab');
+    await expect(residentPage.getByRole('button', { name: 'Hinglish' })).toBeFocused();
+    await residentPage.keyboard.press('Tab');
+    await expect(residentPage.getByRole('button', { name: 'English' })).toBeFocused();
+    await expectNoHorizontalOverflow(residentPage);
+    await residentPage.getByRole('button', { name: 'Speak' }).click();
+    await expect(residentPage.getByText('Water is leaking near the parking area.')).toBeVisible();
+    await residentPage.getByRole('button', { name: /Continue to review/ }).click();
+    await expect(residentPage.getByRole('heading', { name: 'Review and share' })).toBeVisible();
+    await expect(residentPage.getByRole('button', { name: 'Back to report' })).toHaveCount(1);
+    await expect(residentPage.getByRole('button', { name: '← Back' })).toHaveCount(0);
+    await expectNoHorizontalOverflow(residentPage);
+
+    await residentPage.getByLabel('Short title').fill('Water leak in parking area');
+    await residentPage.getByLabel('Where is it?').fill('Parking area, near gate');
+    const startedOn = new Date();
+    startedOn.setDate(startedOn.getDate() - 2);
+    const startedOnValue = [startedOn.getFullYear(), String(startedOn.getMonth() + 1).padStart(2, '0'), String(startedOn.getDate()).padStart(2, '0')].join('-');
+    await residentPage.getByLabel('When did it start?').fill(startedOnValue);
+    await residentPage.getByRole('button', { name: /Share with my community team/ }).click();
+    await expect(residentPage.getByRole('heading', { name: 'Water leak in parking area' })).toBeVisible();
+    await expect(residentPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
+    await expect(residentPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
+    await expect(residentPage.getByText('You shared this issue')).toBeVisible();
+    expect(new URL(residentPage.url()).pathname).toMatch(/^\/issues\/[^/]+$/);
+
+    const responderContext = await browser.newContext();
+    contexts.push(responderContext);
+    const responderPage = await responderContext.newPage();
+    await createAccount(responderPage, responderEmail);
+    await joinCommunity(responderPage, responderInvite, 'responder');
+
+    await coordinatorPage.reload();
+    await expect(coordinatorPage.getByRole('group', { name: 'Filter issues' })).toBeVisible();
+    await expect(coordinatorPage.getByRole('list')).toBeVisible();
+    await coordinatorPage.getByRole('button', { name: /Water leak in parking area/ }).press('Enter');
+    await expect(coordinatorPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
+    await expect(coordinatorPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
+    const responderSelect = coordinatorPage.getByLabel('Assign to');
+    await responderSelect.focus();
+    await responderSelect.press('ArrowDown');
+    await responderSelect.press('Enter');
+    await expect(coordinatorPage.getByText(`Assigned to ${responderEmail}`)).toBeVisible();
+
+    const coordinatorUpdate = coordinatorPage.getByLabel('Update for resident');
+    await coordinatorUpdate.focus();
+    await coordinatorUpdate.fill('We will inspect the parking area shortly.');
+    await coordinatorUpdate.press('Tab');
+    await expect(coordinatorPage.getByRole('button', { name: 'Acknowledge issue' })).toBeFocused();
+    await coordinatorPage.keyboard.press('Enter');
+    await expect(coordinatorPage.getByText('Acknowledged', { exact: true }).first()).toBeVisible();
+    await coordinatorUpdate.fill('Our maintenance team is on-site and inspecting.');
+    await coordinatorUpdate.press('Tab');
+    await expect(coordinatorPage.getByRole('button', { name: 'Post progress update' })).toBeFocused();
+    await coordinatorPage.keyboard.press('Enter');
+    await expect(coordinatorPage.getByText('In progress', { exact: true }).first()).toBeVisible();
+
+    await responderPage.goto('/issues');
+    await responderPage.getByRole('button', { name: /Water leak in parking area/ }).press('Enter');
+    await expect(responderPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(responderPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
+    await expect(responderPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
+    const responderUpdate = responderPage.getByLabel('Update note');
+    await responderUpdate.focus();
+    await responderUpdate.fill('Pump replaced. Monitoring for 30 minutes.');
+    await responderUpdate.press('Tab');
+    await expect(responderPage.getByRole('button', { name: 'Post update' })).toBeFocused();
+    await responderPage.keyboard.press('Enter');
+    await expect(responderPage.getByText('Pump replaced. Monitoring for 30 minutes.')).toBeVisible();
+    await responderUpdate.fill('Leak stopped. Area dry and clear.');
+    await responderUpdate.press('Tab');
+    await responderPage.keyboard.press('Tab');
+    await expect(responderPage.getByRole('button', { name: 'Mark resolved' })).toBeFocused();
+    await responderPage.keyboard.press('Enter');
+    await expect(responderPage.getByText('Resolved', { exact: true }).first()).toBeVisible();
+
+    await residentPage.goto('/issues');
+    await residentPage.getByRole('button', { name: /Water leak in parking area/ }).click();
+    await expect(residentPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
+    await expect(residentPage.getByText('Our maintenance team is on-site and inspecting.')).toBeVisible();
+    await expect(residentPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
+    await expect(residentPage.getByText('Private to your team and you')).toHaveCount(1);
+    await expect(residentPage.getByText('Only your coordinator and assigned team can see this report.')).toHaveCount(0);
+    await expect(residentPage.getByText('Pump replaced. Monitoring for 30 minutes.')).toBeVisible();
+    await expect(residentPage.getByText('Leak stopped. Area dry and clear.')).toBeVisible();
+    await expect(residentPage.getByText('Responder marked this resolved')).toBeVisible();
+    await expect(residentPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
+
+    await residentPage.goto('/issues/unavailable');
+    await expect(residentPage.getByRole('heading', { name: 'Issue not available' })).toBeVisible();
+    await expect(residentPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('button', { name: 'Back to your issues' })).toHaveCount(0);
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    cleanTestData();
+  }
+});
+
+async function createAccount(page: Page, email: string) {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'A simpler way to resolve community issues.' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Mitra, your community helper' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('link', { name: 'Get started' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(testPassword);
+  await page.getByRole('button', { name: /Create account/ }).last().click();
+  await expect(page.getByRole('heading', { name: 'Choose your community' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Choose a community action' })).toBeVisible();
+}
+
+async function createInvitation(page: Page, role: 'resident' | 'responder') {
+  const menu = page.locator('details');
+  if (await menu.getAttribute('open') === null) {
+    await page.getByText('Invite members', { exact: true }).click();
+  }
+  await page.getByRole('button', { name: `Invite ${role}` }).click();
+  const notice = page.getByRole('status');
+  await expect(notice).toContainText('Invite code:');
+  const text = await notice.innerText();
+  const code = text.match(/Invite code:\s*([A-Za-z0-9_-]+)/)?.[1];
+  expect(code).toBeTruthy();
+  return code!;
+}
+
+async function joinCommunity(page: Page, code: string, role: 'resident' | 'responder') {
+  await page.getByRole('button', { name: 'Join' }).click();
+  await page.getByLabel('Invitation code').fill(code);
+  await page.getByRole('button', { name: 'Preview invitation' }).click();
+  await expect(page.getByText(new RegExp(`join as a ${role}`))).toBeVisible();
+  await page.getByRole('button', { name: /Accept invitation/ }).click();
+  await expect(page.getByRole('heading', { name: role === 'resident' ? 'What needs attention?' : 'Assigned issues' })).toBeVisible();
+}
+
+async function installSpeechRecognitionStub(page: Page) {
+  await page.addInitScript((transcript: string) => {
+    class TestSpeechRecognition {
+      lang = '';
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      onend: (() => void) | null = null;
+
+      start() {
+        queueMicrotask(() => {
+          this.onresult?.({ results: [[{ transcript }]] });
+          this.onend?.();
+        });
+      }
+
+      stop() {
+        this.onend?.();
+      }
+    }
+
+    Object.defineProperty(window, 'SpeechRecognition', { value: TestSpeechRecognition });
+  }, 'Water is leaking near the parking area.');
+}
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(hasOverflow).toBe(false);
+}
+
+function cleanTestData() {
+  const emailPattern = `${testPrefix}%`;
+  const sql = `
+    BEGIN;
+    DELETE FROM issue_events e USING issues i, communities c, users u
+      WHERE e.issue_id=i.id AND i.community_id=c.id AND c.creator_user_id=u.id AND u.email LIKE '${emailPattern}';
+    DELETE FROM issues i USING communities c, users u
+      WHERE i.community_id=c.id AND c.creator_user_id=u.id AND u.email LIKE '${emailPattern}';
+    DELETE FROM invitations i USING communities c, users u
+      WHERE i.community_id=c.id AND c.creator_user_id=u.id AND u.email LIKE '${emailPattern}';
+    DELETE FROM memberships m USING communities c, users u
+      WHERE m.community_id=c.id AND c.creator_user_id=u.id AND u.email LIKE '${emailPattern}';
+    DELETE FROM communities c USING users u
+      WHERE c.creator_user_id=u.id AND u.email LIKE '${emailPattern}';
+    DELETE FROM users WHERE email LIKE '${emailPattern}';
+    COMMIT;
+  `;
+
+  execFileSync('docker', [
+    'compose', '-f', 'docker-compose.yml', 'exec', '-T', 'db', 'psql',
+    '-U', 'case_story', '-d', 'case_story', '-v', 'ON_ERROR_STOP=1', '-c', sql,
+  ], { cwd: repositoryRoot, stdio: 'pipe' });
+}
