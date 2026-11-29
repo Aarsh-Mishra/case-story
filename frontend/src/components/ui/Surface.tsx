@@ -1,3 +1,4 @@
+// Provides the shared bordered surface treatment.
 import type { HTMLAttributes } from 'react';
 
 interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {

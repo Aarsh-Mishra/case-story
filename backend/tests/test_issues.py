@@ -1,3 +1,4 @@
+"""Tests issue access, updates, and status transition rules."""
 import unittest
 from unittest.mock import patch
 

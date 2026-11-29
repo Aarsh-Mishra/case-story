@@ -1,3 +1,4 @@
+"""Defines common validated values shared by API schemas."""
 from enum import Enum
 from .base import ApiModel
 

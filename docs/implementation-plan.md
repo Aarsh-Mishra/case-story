@@ -1,6 +1,6 @@
 # Implementation plan — local prototype
 
-**Local implementation approved 28 November 2026.** The product scope is in [Product brief](product-brief.md). Deployment and hosted services require separate approval.
+**Status: Round 2 local implementation complete.** The broader product scope is in [Product brief](product-brief.md). Deployment and hosted services are outside this prototype.
 
 ## Stack
 
@@ -18,8 +18,9 @@
 case-story/
 ├── frontend/
 │   └── src/
+│       ├── components/             # Shared navigation and small UI building blocks
 │       ├── router/                 # Central React Router and app shell
-│       ├── pages/                  # Auth, communities, issues, voice intake
+│       ├── pages/                  # Public, account, community, issue, profile, voice screens
 │       ├── logic/                  # Frontend workflow state and actions
 │       ├── crud/                   # HTTP calls grouped by resource
 │       ├── models/                 # Frontend types and labels
@@ -57,15 +58,9 @@ The SQL schema contains users, communities, memberships, invitations, issues, an
 
 Residents see only their own reports. Coordinators see their community queue. Responders see issues assigned to them. A resident confirms sharing before issue creation; no general member feed or government integration is included.
 
-## Delivery sequence
+## Implemented delivery
 
-1. Correct and approve the Canva story, then review the design map.
-2. Finish the layered app foundation, local Compose startup, and safe logs.
-3. Complete account and community join/create flows.
-4. Complete resident voice report, transcript correction, review, and explicit share.
-5. Complete coordinator triage, assignment, and progress updates.
-6. Complete responder resolution and resident tracking of the same issue.
-7. Validate the complete journey, responsive/accessibility behavior, privacy boundaries, and screenshots against the reviewed design.
+The layered frontend and backend, Compose startup, account/community flows, resident voice report and review, coordinator queue/assignment, responder updates/resolution, and resident issue history are implemented. Build, backend unit tests, and the Playwright journey have passed; evidence and remaining manual checks are tracked in [the recovery plan](prototype-recovery-plan.md). Canva files are still drafts and were not approved as exact UI specifications.
 
 ## Out of scope
 

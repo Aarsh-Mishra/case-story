@@ -1,3 +1,4 @@
+// Provides the shared styled button.
 import type { ButtonHTMLAttributes } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'selected';

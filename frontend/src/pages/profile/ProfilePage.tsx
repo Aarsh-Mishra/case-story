@@ -1,3 +1,4 @@
+// Shows the signed-in account and active community role.
 import type { Community, Role, User } from '../../models';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { Surface } from '../../components/ui/Surface';

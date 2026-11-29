@@ -1,3 +1,4 @@
+// Handles account sign-up and sign-in.
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { HomeLink } from '../../components/navigation/HomeLink';

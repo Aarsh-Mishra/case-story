@@ -1,3 +1,4 @@
+// Defines application routes and the shared navigation shell.
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router';
 import { AuthScreen } from '../pages/auth/AuthScreen';

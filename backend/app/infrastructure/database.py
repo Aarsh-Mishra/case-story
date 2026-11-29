@@ -1,3 +1,4 @@
+"""Provides the configured PostgreSQL connection settings."""
 import os
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool

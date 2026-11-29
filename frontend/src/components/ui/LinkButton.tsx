@@ -1,3 +1,4 @@
+// Styles navigation links to match the shared button variants.
 import { Link } from 'react-router';
 import type { LinkProps } from 'react-router';
 

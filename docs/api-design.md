@@ -1,6 +1,6 @@
 # API design — versioned community issue desk
 
-**Status: API source-of-truth for the approved local prototype.** Routes use `/api/v1`; breaking contract changes use a new major path such as `/api/v2`.
+**Status: API source of truth for the implemented Round 2 prototype.** Routes use `/api/v1`; breaking contract changes use a new major path such as `/api/v2`. Future product capabilities are not implied by this contract.
 
 ## API versioning
 

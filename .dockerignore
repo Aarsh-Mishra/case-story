@@ -1,3 +1,4 @@
+# Excludes local-only files from Docker build contexts.
 node_modules
 **/node_modules
 **/dist

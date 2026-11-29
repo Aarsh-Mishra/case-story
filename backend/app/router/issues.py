@@ -1,3 +1,4 @@
+"""Binds issue list, detail, assignment, and update HTTP routes."""
 from fastapi import APIRouter, Depends, Query
 from uuid import UUID
 from ..infrastructure.auth import signed_in_user_id

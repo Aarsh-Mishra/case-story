@@ -1,3 +1,4 @@
+"""Configures the FastAPI application and startup."""
 import os
 import time
 from contextlib import asynccontextmanager

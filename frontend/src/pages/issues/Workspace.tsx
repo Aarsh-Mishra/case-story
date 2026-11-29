@@ -1,3 +1,4 @@
+// Renders role-specific issue workspaces and filters.
 import { useState } from 'react';
 import { statusLabel, type Community, type Issue, type IssueStatus } from '../../models';
 import { Button } from '../../components/ui/Button';

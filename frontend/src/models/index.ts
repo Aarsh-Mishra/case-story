@@ -1,3 +1,4 @@
+// Defines frontend data types and display labels.
 export type Role = 'resident' | 'coordinator' | 'responder';
 export type ReportLanguage = 'Hindi' | 'English';
 export type ReportStep = 'report' | 'review';

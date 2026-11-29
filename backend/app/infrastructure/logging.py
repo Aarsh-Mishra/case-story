@@ -1,3 +1,4 @@
+"""Configures structured JSON application and request logging."""
 import logging
 import os
 import sys

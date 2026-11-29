@@ -1,3 +1,4 @@
+// Renders the public Apni Baat introduction.
 import { Link } from 'react-router';
 import { HomeLink } from '../../components/navigation/HomeLink';
 import { LinkButton } from '../../components/ui/LinkButton';

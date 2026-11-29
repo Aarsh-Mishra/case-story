@@ -1,3 +1,4 @@
+"""Tests community membership and invitation behavior."""
 import unittest
 from datetime import datetime, timezone
 from hashlib import sha256

@@ -1,3 +1,4 @@
+// Provides the shared responsive page width and spacing.
 import type { HTMLAttributes } from 'react';
 
 type PageWidth = 'wide' | 'narrow' | 'form';

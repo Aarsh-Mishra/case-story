@@ -10,7 +10,7 @@ This file records the settled product scope and current local implementation cho
 | Value | A voice report becomes a clear, correctable issue with a responsible owner and visible progress, helping residents and the community team stay on the same page. |
 | Roles | Resident, coordinator, and responder. Roles belong to a community membership, so a user can have different roles in different communities. |
 | Community joining | A coordinator creates a community and invites residents/responders with an invitation code. A user may belong to multiple communities. |
-| Issue flow | Resident speaks, answers only necessary follow-ups, reviews/corrects, and confirms sharing. A coordinator triages and assigns; a responder or coordinator posts progress; the resident sees the status and update history. |
+| Product direction | The envisioned issue flow may include guided follow-ups. The current prototype captures a browser transcript, lets the resident review/correct, and requires confirmation; it does not generate questions. A coordinator assigns, the team posts progress, and the resident sees the update history. |
 | Issue types | Shared community services and maintenance, including water supply, cleaning/waste, lighting, lifts, and repairs. No single issue defines the product. |
 | Issue visibility | Reporter sees their own issues; coordinators see the community queue; responders see issues assigned to them. No resident-wide public feed by default. All issue updates shown in the prototype are visible to the reporter and responsible team. |
 | Languages | The report step offers Hindi (`hi-IN`) and English (`en-IN`) recognition settings. Residents may speak naturally with Hindi-English code-switching, but the browser has no dedicated Hinglish setting and recognition quality varies. The report step is voice-only; transcript correction happens during review. |
@@ -44,11 +44,11 @@ This file records the settled product scope and current local implementation cho
 | Structure | Top-level `frontend/` and `backend/`; SQL migrations in `backend/migrations/` | Keep backend startup code and the schema changes it applies together, with no npm workspaces. |
 | Local launch | Docker Compose starts app and PostgreSQL without AI-provider secrets | Satisfies the supplied hackathon launch rule. |
 
-## Remaining design and release work
+## Prototype limits and remaining user work
 
-1. Correct the shared Canva draft's inconsistent issue description, date correction, and timeline details; do not copy its current inconsistencies into the demo.
-2. Review the implementation against the updated screen set and decide whether to approve Canva exports as a closer visual reference.
-3. Browser speech recognition is the prototype approach. The report step is voice-only, with transcript and detail correction in review; unsupported browsers explain the limitation. Pipecat is not selected.
+Canva files remain draft visual references; their copy and layouts are not approved screen specifications. English browser voice has been confirmed by the user. Recognition quality and availability differ by browser and language; Hindi and code-switched voice reliability have not been verified across environments. The user still needs a local real-microphone check and the demo video and PDF pitch deck.
+
+Browser speech recognition is the prototype approach. The report step is voice-only, with transcript and detail correction in review; unsupported browsers explain the limitation. Browser speech synthesis reads back the report on review. Pipecat and generated follow-up questions are not implemented.
 
 ## Explicitly out of scope for this prototype
 

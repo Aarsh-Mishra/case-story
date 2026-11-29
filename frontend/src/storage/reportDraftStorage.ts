@@ -1,3 +1,4 @@
+// Stores and restores the unfinished report draft for this tab.
 import type { IssueCategory, ReportDraft, ReportLanguage, ReportStep } from '../models';
 
 interface SavedReportDraft {
@@ -13,6 +14,7 @@ const categories: IssueCategory[] = [
 const languages: ReportLanguage[] = ['Hindi', 'English'];
 
 export function readReportDraft(userId: string, communityId: string): SavedReportDraft | null {
+  // Scope the tab-local draft to its owner; never restore it in another community.
   const key = storagePrefix + userId;
   try {
     const value = sessionStorage.getItem(key);

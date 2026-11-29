@@ -1,3 +1,4 @@
+"""Configures shared Pydantic model serialization and validation."""
 from pydantic import BaseModel, ConfigDict
 
 

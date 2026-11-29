@@ -1,3 +1,4 @@
+// Contains HTTP requests for account sessions.
 import { api } from './api';
 import type { CommunityMembership, User } from '../models';
 

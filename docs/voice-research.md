@@ -2,7 +2,7 @@
 
 ## What “smooth” voice interaction needs
 
-The voice-led part of Apni Baat is the resident reporting an issue, filling in missing details, correcting the read-back, and hearing team updates. The coordinator and responder primarily need a clear queue and simple status controls; making every staff action voice-only would add complexity without improving the resident's main task.
+The voice-led part of the product vision is the resident reporting an issue and correcting it before sharing. In the prototype, the resident uses browser recognition to create a transcript and browser speech synthesis reads back the report during review. Issue timeline updates are text. Coordinators and responders use a clear queue and simple status controls.
 
 A natural resident exchange needs quick speech recognition, turn-end detection, short spoken prompts, interruption handling, and reliable Hindi, English, and mixed Hindi-English performance in everyday noise. The current browser control offers Hindi and English locales; it has no dedicated Hinglish setting. A voice framework coordinates the pipeline, but the speech and conversation services connected to it determine much of the quality, cost, and privacy.
 
@@ -16,9 +16,9 @@ A natural resident exchange needs quick speech recognition, turn-end detection, 
 
 ## Recommendation for this prototype
 
-For the Round 2 prototype, start with guided resident turns: Mitra asks one short question, listens, asks for a missing building/area detail, and reads the issue back. The resident corrects it before it is shared with the community team. The coordinator then adds a simple written status/update, which the resident can read or hear in the app. Keep the voice interface behind a small replaceable adapter; do not add a realtime server pipeline unless browser speech fails the required language and reliability checks.
+The Round 2 prototype uses browser speech recognition for resident capture and browser speech synthesis for report read-back on review. It does not generate follow-up questions or speak issue timeline updates. The browser microphone permission prompt is controlled by the browser; raw audio is not sent to the Apni Baat API.
 
-The guided browser speech recommendation is approved for the local prototype. Pipecat has not been selected. Check Hindi, English, and mixed-language accuracy in the demo browsers; before choosing a realtime provider, compare interruption handling, latency on mobile networks, noise handling, data retention, cost, and operation when the provider is unavailable.
+The user confirmed that an English real voice flow works in their local browser. This does not establish support or accuracy across browsers, Hindi recognition, or mixed-language speech. Pipecat has not been selected. Further language/browser validation and provider evaluation are future work, only if the product needs it.
 
 ## Consent and handling
 

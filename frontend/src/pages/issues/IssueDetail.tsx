@@ -1,3 +1,4 @@
+// Shows issue history and role-appropriate issue actions.
 import { useState } from 'react';
 import { issueCategoryLabel, statusLabel, type Issue, type Role, type TeamMember } from '../../models';
 import { Button } from '../../components/ui/Button';

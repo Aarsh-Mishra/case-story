@@ -1,3 +1,4 @@
+// Provides consistent navigation to the signed-in home.
 import { LinkButton } from '../ui/LinkButton';
 
 interface HomeLinkProps {

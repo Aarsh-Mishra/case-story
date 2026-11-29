@@ -1,3 +1,4 @@
+# Excludes local dependencies and build output from the frontend image context.
 node_modules
 dist
 *.tsbuildinfo

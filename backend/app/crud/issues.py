@@ -1,3 +1,4 @@
+"""Reads and writes issue, assignment, and timeline records."""
 from datetime import datetime, timezone
 
 from ..infrastructure.database import pool as database_pool

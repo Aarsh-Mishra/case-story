@@ -1,3 +1,4 @@
+"""Applies issue access, assignment, and status transition rules."""
 from ..crud import communities as community_crud
 from ..crud import issues as issue_crud
 from ..infrastructure.errors import ApiError

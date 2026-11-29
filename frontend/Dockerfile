@@ -1,3 +1,4 @@
+# Builds the application container image.
 FROM node:22-alpine
 WORKDIR /app
 ARG VITE_API_URL=http://localhost:3000

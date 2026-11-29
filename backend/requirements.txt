@@ -1,3 +1,4 @@
+# Lists the Python dependencies for the API.
 fastapi==0.111.1
 pydantic==2.8.2
 uvicorn==0.30.6

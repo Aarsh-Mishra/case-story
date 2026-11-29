@@ -1,3 +1,4 @@
+"""Binds sign-up, sign-in, session, and sign-out HTTP routes."""
 from fastapi import APIRouter, Depends, Response
 from ..infrastructure.auth import clear_session_cookie, set_session_cookie, signed_in_user_id
 from ..logic import auth as auth_logic

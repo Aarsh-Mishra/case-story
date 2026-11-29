@@ -1,3 +1,4 @@
+// Provides navigation to the signed-in profile.
 import { Link } from 'react-router';
 import { interactiveRowClassName } from '../ui/Surface';
 

@@ -1,3 +1,4 @@
+"""Hashes passwords and signs or verifies session JWTs."""
 import os
 import secrets
 import time
@@ -6,6 +7,7 @@ from argon2 import PasswordHasher
 from jwt.exceptions import InvalidTokenError
 
 
+# Local sessions work without setup; production requires a stable configured secret.
 local_secret = secrets.token_urlsafe(32)
 secret = os.getenv('JWT_SECRET', local_secret)
 password_hasher = PasswordHasher()

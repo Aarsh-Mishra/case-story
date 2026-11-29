@@ -1,3 +1,4 @@
+"""Reads and writes community, membership, and invitation records."""
 from datetime import datetime
 from ..infrastructure.database import pool as database_pool
 

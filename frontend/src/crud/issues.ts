@@ -1,3 +1,4 @@
+// Contains HTTP requests for issue lists, details, and updates.
 import { api } from './api';
 import type { Issue, IssueStatus, ReportDraft } from '../models';
 

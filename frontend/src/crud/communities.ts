@@ -1,3 +1,4 @@
+// Contains HTTP requests for communities and invitations.
 import { api } from './api';
 import type { InvitationPreview, TeamMember } from '../models';
 

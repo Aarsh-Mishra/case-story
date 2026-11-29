@@ -1,3 +1,4 @@
+"""Reads and writes account and session records in PostgreSQL."""
 from ..infrastructure.database import pool as database_pool
 
 

@@ -1,6 +1,6 @@
 # Apni Baat — finalized product scope
 
-**Scope status:** Product direction is finalized for planning. Local prototype implementation is underway; deployment and hosted services require separate approval.
+**Scope status:** The product vision is broader than the completed Round 2 prototype. The prototype demonstrates one resident-to-team issue journey; deployment and hosted services are out of scope.
 
 ## Product in one sentence
 
@@ -29,9 +29,9 @@ The resident and the responsible community team work from the same issue record.
 1. A person signs up or signs in, then creates a community or joins one using an invitation code.
 2. A resident tells Mitra what needs attention in Hindi, English, or naturally mixed Hindi-English. The resident chooses Hindi or English as the browser recognition locale; the browser creates a transcript that the resident can correct before sharing.
 3. The resident may add an issue type, building or area, landmark, or the date the problem began during review; these details are optional. The app separately records when the report was submitted.
-4. Apni Baat reads back a short summary. The resident reviews and corrects the transcript and details, then confirms sharing with the community's responsible team.
+4. The resident reviews and corrects the transcript and details, hears a browser read-back of the report, then confirms sharing with the community's responsible team.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
-6. The resident opens the same issue record to see its status and updates. The app can read those updates aloud in the selected language.
+6. The resident opens the same issue record to see its status and text updates. Reading issue timeline updates aloud is a future capability; the prototype's read-back is limited to the report review screen.
 7. The responder or coordinator marks the issue resolved and adds a short note. The resident can see the resolution in the issue history.
 
 The main voice-first task is how residents report and correct an issue. Coordinators and responders can use compact forms and status controls to manage the queue.
@@ -41,7 +41,7 @@ The main voice-first task is how residents report and correct an issue. Coordina
 - Simple sign-up and login with a 24-hour JWT, PostgreSQL, and role membership per community.
 - One or more communities in the data model; a simple create-community or invitation-code join flow.
 - Three community roles: resident, coordinator, and responder.
-- A resident voice report with a transcript, a few clarifying questions, read-back, correction during review, and explicit confirmation before sharing.
+- A voice-only resident report with browser-generated transcript, clear/retry controls, read-back on review, correction, optional details, and explicit confirmation before sharing. It does not generate follow-up questions.
 - A coordinator issue queue with filtering by status, assignment to a community responder, and status updates.
 - A responder view of assigned issues with a short progress or completion update.
 - A resident issue detail page with the current status and chronological update history.
@@ -66,7 +66,7 @@ The main voice-first task is how residents report and correct an issue. Coordina
 
 ## Demo story
 
-Use one fictional apartment community, such as “Shanti Apartments.” A resident says, “Hamare parking area mein paani leak ho raha hai.” Mitra asks for a nearby landmark and when it started. The resident says it began “kal,” then corrects the date to “parso” during read-back. They confirm sharing the corrected issue with the community team. The coordinator assigns it to Maintenance and posts a progress update. The resident opens the same record and sees “In progress,” then “Resolved” with a completion note.
+Use a fictional apartment community, such as “Shanti Apartments,” for the demo. The intended story is a resident report followed by coordinator assignment/update, responder progress, and resident-visible resolution. The prototype does not have generated questions: the resident speaks, reviews the browser transcript, optionally enters title, category, area, or problem-start date, and explicitly shares the report. Do not imply that Mitra understands, verifies, or automatically infers details.
 
 This scenario demonstrates the shared report-to-resolution workflow; it does not limit the product to water issues or apartment societies.
 
@@ -76,4 +76,4 @@ The same workflow can support different community types by changing membership, 
 
 ## Visual direction
 
-Keep the resident flow calm, friendly, and minimal, with the female Mitra character from Canva. Use a clear community workspace and restrained status timeline for coordinators and responders. Mobile is the primary resident experience; managers need a responsive, efficient queue on laptop. The existing Canva set only covers resident-side examples, so add manager/responder screen designs before coding. See [Canva design references](canva-designs.md) and [Frontend pages](frontend-pages.md).
+Keep the resident flow calm, friendly, and minimal, with the female Mitra character used in the app. Use a clear community workspace and restrained status timeline for coordinators and responders. Mobile is the primary resident experience; managers need a responsive, efficient queue on laptop. Canva files remain draft context, not exact or approved screen specifications. See [Canva design references](canva-designs.md) and [Frontend pages](frontend-pages.md) for implemented behavior.

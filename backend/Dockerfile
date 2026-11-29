@@ -1,3 +1,4 @@
+# Builds the application container image.
 FROM python:3.12-slim
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt

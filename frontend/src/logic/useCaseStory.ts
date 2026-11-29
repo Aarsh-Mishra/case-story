@@ -1,3 +1,4 @@
+// Coordinates frontend session, community, issue, and report state.
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import * as authCrud from '../crud/auth';

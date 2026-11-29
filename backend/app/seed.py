@@ -1,3 +1,4 @@
+"""Creates optional fictional data for local testing."""
 import os
 
 import structlog

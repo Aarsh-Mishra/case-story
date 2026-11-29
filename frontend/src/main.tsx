@@ -1,3 +1,4 @@
+// Mounts the React application and router in the browser.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router';

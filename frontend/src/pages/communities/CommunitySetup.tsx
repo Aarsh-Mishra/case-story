@@ -1,3 +1,4 @@
+// Creates a community or joins one with an invitation.
 import { useState } from 'react';
 import type { InvitationPreview } from '../../models';
 import { Button } from '../../components/ui/Button';

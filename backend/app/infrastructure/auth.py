@@ -1,3 +1,4 @@
+"""Reads the signed-in user from and manages the session cookie."""
 import os
 from fastapi import Request
 from fastapi.responses import Response
@@ -19,7 +20,7 @@ def set_session_cookie(response: Response, user_id: str) -> None:
     response.set_cookie(
         key=cookie_name,
         value=make_session_token(user_id),
-        max_age=86400,
+        max_age=86400,  # Match the documented 24-hour JWT lifetime.
         httponly=True,
         secure=os.getenv('APP_ENV') == 'production',
         samesite='lax',

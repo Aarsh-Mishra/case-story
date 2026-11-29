@@ -1,11 +1,11 @@
 # Apni Baat planning pack
 
-This folder is the planning source of truth for Apni Baat's shared community issue desk. Read the finalized product scope and decisions first, then the versioned API, architecture, and screen-flow documents.
+This folder explains the broad product vision and the narrower, implemented Round 2 prototype. Use the API and page guides for current behavior; capabilities labelled future are not in the prototype.
 
 ## Documents
 
-1. [Prototype recovery plan](prototype-recovery-plan.md) — staged implementation and review checklist.
-2. [Canva-to-prototype map](canva-design-map.md) — screen mapping, visual tokens, and the consistent demo story.
+1. [Prototype recovery plan](prototype-recovery-plan.md) — completed implementation, verification evidence, and remaining submission tasks.
+2. [Canva-to-prototype map](canva-design-map.md) — draft visual context and mapping to implemented screens.
 3. [Product brief](product-brief.md) — community users, resident-to-team workflow, privacy, prototype scope, and demo.
 4. [Final product decisions](decisions.md) — the settled product scope and implementation baseline.
 5. [Implementation plan](implementation-plan.md) — frontend/backend layers, database entities, authorization, logging, and delivery phases.
@@ -16,11 +16,11 @@ This folder is the planning source of truth for Apni Baat's shared community iss
 
 ## Approval boundary
 
-These documents remain the product and technical source of truth. Aarsh approved the proposed local implementation baseline on 28 November 2026; local app code, migrations, and Docker Compose work may proceed. Deployment and live services remain separate from that approval.
+These documents describe the current local prototype and broader product direction. Local app implementation is complete. Deployment and hosted services are outside the current scope.
 
 ## Source design rule
 
-Use the shared community issue desk Canva draft listed in [Canva design references](canva-designs.md) for broad visual direction only. Correct its demo content before treating it as a screen-by-screen reference. Do not base the frontend on the separately supplied Eigi Landing HTML artifact or the older local HTML mock.
+Canva files listed in [Canva design references](canva-designs.md) are drafts and provide broad palette and character context only. They are not approved screen specifications, and their inconsistent demo details do not describe current app behavior.
 
 ## Hackathon requirements supplied by the participant
 

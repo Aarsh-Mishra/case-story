@@ -1,3 +1,4 @@
+-- Creates the initial Apni Baat PostgreSQL schema.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS users (

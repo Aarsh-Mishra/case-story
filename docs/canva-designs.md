@@ -1,64 +1,21 @@
 # Canva design references
 
-Apni Baat's Canva screens are the design source of truth. The supplied Eigi Landing HTML artifact is not a reference for this app. Do not use its layout or copy.
+**Status:** The Canva files are drafts and visual references only. They are not approved page specifications and do not override behavior documented in the app or [frontend guide](frontend-pages.md).
 
-## Existing Canva screens
+## Existing references
 
-| Use | Canva view | Design ID | What is in it |
-| --- | --- | --- | --- |
-| Original Case Story mobile screen | [Open original Canva screen](https://www.canva.com/d/jarDo9OJnUYZix4) | `DAHcLNPjoww` | One portrait screen with “Hi, I’m Mitra. What happened in your area?” and a voice-first garbage collection example. This is one example only, not the product's limit. |
-| Female Mitra variant | [Open female Mitra Canva screen](https://www.canva.com/d/XFAjErQHR6wplNI) | `DAHcLIiR_yo` | One portrait screen with the same short welcome and the preferred female character. This is the visual reference to extend. |
+| Reference | Link | Context |
+| --- | --- | --- |
+| Original Case Story mobile screen | [Open Canva](https://www.canva.com/d/jarDo9OJnUYZix4) | Early resident voice-report example. |
+| Female Mitra | [Open Canva](https://www.canva.com/d/XFAjErQHR6wplNI) | Preferred character reference; its cropped artwork is in the app at [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). |
+| Shared Issue Desk | [Open Canva](https://www.canva.com/d/3ymkab5o9aNXtuG) | Eight-slide shared-workflow draft, design `DAHcLxdsm08`. |
+| Shared Issue Desk recovery copy | [Open Canva](https://www.canva.com/d/TuoABr8nN9LJiVO) | Working copy; original source remains unchanged. |
+| Case Story UI System | [Open Canva](https://www.canva.com/d/eZbJBqI_UFKUMXz) | Older resident-only draft, incomplete for the shared team workflow. |
 
-The connected Canva reader reports each source as a single 794 × 1123 page. Neither one by itself defines the login, sign-up, review, receipt, or desktop layout.
+## How to use these materials
 
-## Shared community issue desk screen set (draft)
+The warm cream, espresso text, coral action, sage status palette and Mitra illustration informed the interface. The frontend uses real responsive components; it does not use Canva page screenshots as backgrounds. The full designs are not authoritative for current layout, copy, routes, or behavior.
 
-A new eight-slide responsive design was generated from the finalized scope and the female Mitra reference: [Open Shared Issue Desk in Canva](https://www.canva.com/d/3ymkab5o9aNXtuG) (design ID `DAHcLxdsm08`; edit link: https://www.canva.com/d/6gf6l_b7pjHpe9c). It covers:
+The shared draft contains inconsistent demo details: its voice and review screens describe different water problems, timeline details vary, and phrases such as “Mitra understands” overstate what browser speech recognition does. The app only turns browser speech into a transcript for resident review; it does not interpret the report or generate follow-up questions. Do not use the draft's sample issue copy as the demo script.
 
-1. Resident sign-up/community invitation-code join.
-2. Resident home with only their own issues and statuses.
-3. Voice report with Hindi or English recognition settings; natural mixed Hindi-English speech may be used with the closer locale selected.
-4. Read-back, spoken correction, and confirmation to share with the community team.
-5. Resident issue timeline and team updates.
-6. Coordinator queue on laptop and mobile.
-7. Coordinator assignment and visible status update.
-8. Responder's assigned issue and progress/resolution update.
-
-This is a **draft**, not an approved implementation reference. Content review found inconsistencies in the demo record: the voice screen describes a parking-area leak while the review screen switches to low water pressure in Block B, and the issue timeline includes differing times/status snippets. The generated copy “Mitra understands” also promises too much about speech recognition. Correct these items before using the screens as a build reference. The demo example in the [product brief](product-brief.md) is a water leak in the parking area, corrected by voice and shared with Maintenance.
-
-## Previous responsive screen set (resident-only flow)
-
-The six-slide responsive set is available in Canva as a **draft**: [Open Case Story UI System](https://www.canva.com/d/eZbJBqI_UFKUMXz) (design ID `DAHcLfcgrP8`; edit link: https://www.canva.com/d/zC5x72X5_iYXMNf). It was made for the earlier resident-only complaint flow and is not a complete design for the finalized shared issue desk. It currently shows:
-
-1. Sign in.
-2. Sign up.
-3. Minimal authenticated resident home with a main report action and a compact recent list.
-4. Voice capture and area follow-up.
-5. Review/read-back/correction and save consent.
-6. Demo receipt.
-
-The presentation uses the female Mitra reference. Treat it as a visual starting point, not an approved implementation spec. It has no community create/join flow, resident issue timeline, coordinator queue, assignment controls, responder view, or shared status history. The review page's “submit” wording should become “Share with my community team,” and its consent should make that sharing clear. The receipt includes a stale-looking 2024 date. The product should not be presented as a government portal.
-
-Use Hindi and English as the selectable recognition options. Residents may speak in naturally mixed Hindi and English, but the browser has no dedicated Hinglish locale, so avoid promising reliable code-switching until it has been tested.
-
-## Additional screens needed for the shared issue desk
-
-Before frontend implementation, extend the Canva reference with a small consistent set of resident and team screens:
-
-1. Create a community or join with an invitation code.
-2. Resident home with their own issue list and status labels.
-3. Resident voice report, read-back, correction, and explicit sharing confirmation.
-4. Resident issue detail with the same team updates and resolution history.
-5. Coordinator queue with status filters and a focused issue list, shown on laptop and mobile.
-6. Coordinator issue detail with assignment, status change, and visible update composer.
-7. Responder assigned-work list and issue update view; this may reuse the coordinator detail layout with fewer actions.
-
-Keep the resident interface friendly and voice-led; keep the team interface visually consistent but efficient. Do not add analytics cards or a public complaint feed. The eight-slide draft exists, but its content needs cleanup and the revised design still needs approval as the screen-by-screen reference.
-
-## Getting images into the project
-
-The Canva connector exposes expiring preview-thumbnail URLs, not stable exports. A high-resolution PNG of the separate female Mitra reference was exported and reviewed; the cropped, optimized character art used by the app is [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). No full Canva page is used as a screen background. The eight-slide Shared Issue Desk deck remains a draft with inconsistent demo copy, so its page exports are not included as app assets. Do not copy a temporary signed preview URL into a long-lived document.
-
-## Approval checkpoint
-
-The new shared-workspace Canva deck is still a draft and has content inconsistencies listed above. Local implementation is approved using the finalized product and page specifications; treat Canva as broad visual guidance until the issue story, correction, and timeline are consistent and Aarsh approves the updated design.
+The broader product vision and the implemented prototype are documented in the [product brief](product-brief.md). The mapping of design concepts to current screens is in the [Canva-to-prototype map](canva-design-map.md). This documentation pass does not edit the Canva files.

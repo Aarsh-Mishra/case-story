@@ -1,3 +1,4 @@
+// Implements the resident voice capture and report review flow.
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { issueCategoryLabel, type IssueCategory, type ReportDraft, type ReportStep } from '../../models';
@@ -76,6 +77,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
     recognizer.interimResults = false;
     recognizer.maxAlternatives = 1;
     recognizer.onresult = (event) => {
+      // Keep earlier completed utterances so multiple Start/Stop turns build one report.
       const spokenText = Array.from(event.results, (result) => result[0]?.transcript.trim())
         .filter((text): text is string => Boolean(text))
         .join(' ');
@@ -115,6 +117,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
   const clearTranscript = () => {
     const recognizer = recognizerRef.current;
     if (recognizer) {
+      // Detach callbacks before aborting so a late browser event cannot restore cleared text.
       recognizer.onresult = null;
       recognizer.onerror = null;
       recognizer.onend = null;

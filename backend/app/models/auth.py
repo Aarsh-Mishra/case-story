@@ -1,3 +1,4 @@
+"""Defines validated account and session request and response shapes."""
 import re
 from uuid import UUID
 from pydantic import Field, field_validator

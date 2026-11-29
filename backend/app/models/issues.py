@@ -1,3 +1,4 @@
+"""Defines validated issue, event, and timeline API shapes."""
 from datetime import date, datetime
 from enum import Enum
 from typing import Literal

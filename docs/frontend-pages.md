@@ -1,6 +1,6 @@
 # Frontend pages and API calls
 
-**Status: approved page specification for the local shared community issue desk prototype. The Canva deck remains a draft visual reference; keep its inconsistent demo copy out of the implementation.**
+**Status: as-built guide for the Round 2 prototype. The broader product may grow beyond these pages. Canva files are draft visual references, not approved screen specifications.**
 
 ## Shared visual rules
 
@@ -78,7 +78,7 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** reporting resident.
 
-**Content:** issue title, current status, assigned team/person when appropriate, location, and a chronological timeline. Each team update is readable and can be played aloud. Resident can add a reply or answer a request for more information. Do not show other residents' reports.
+**Content:** issue title, current status, assigned team/person when appropriate, location, and a chronological timeline. Timeline updates are text. Resident can add a reply or answer a request for more information. Do not show other residents' reports. Browser read-aloud is available for the report summary on review, not the issue timeline.
 
 **API:** `GET /api/v1/issues/:issueId`; `POST /api/v1/issues/:issueId/updates` for a confirmed reply.
 

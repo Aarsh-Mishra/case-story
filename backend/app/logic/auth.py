@@ -1,3 +1,4 @@
+"""Applies account registration, credential, and session rules."""
 from psycopg.errors import UniqueViolation
 from ..crud import auth as auth_crud
 from ..infrastructure.errors import ApiError

@@ -1,3 +1,4 @@
+"""Binds community membership and invitation HTTP routes."""
 from fastapi import APIRouter, Depends
 from uuid import UUID
 from ..infrastructure.auth import signed_in_user_id
