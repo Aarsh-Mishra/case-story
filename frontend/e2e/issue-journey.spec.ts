@@ -34,11 +34,21 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await residentPage.getByRole('button', { name: 'Tell Mitra' }).click();
     await expect(residentPage.getByRole('heading', { name: 'What needs attention?' })).toBeVisible();
+    await expect(residentPage.getByRole('button', { name: /Back to home/ })).toHaveCount(0);
+    await residentPage.keyboard.press('Tab');
+    await expect(residentPage.getByRole('button', { name: 'Hindi' })).toBeFocused();
+    await expect(residentPage.getByRole('button', { name: 'Hindi' })).toHaveCSS('outline-style', 'solid');
+    await residentPage.keyboard.press('Tab');
+    await expect(residentPage.getByRole('button', { name: 'Hinglish' })).toBeFocused();
+    await residentPage.keyboard.press('Tab');
+    await expect(residentPage.getByRole('button', { name: 'English' })).toBeFocused();
     await expectNoHorizontalOverflow(residentPage);
     await residentPage.getByRole('button', { name: 'Speak' }).click();
     await expect(residentPage.getByText('Water is leaking near the parking area.')).toBeVisible();
     await residentPage.getByRole('button', { name: /Continue to review/ }).click();
     await expect(residentPage.getByRole('heading', { name: 'Review and share' })).toBeVisible();
+    await expect(residentPage.getByRole('button', { name: 'Back to report' })).toHaveCount(1);
+    await expect(residentPage.getByRole('button', { name: '← Back' })).toHaveCount(0);
     await expectNoHorizontalOverflow(residentPage);
 
     await residentPage.getByLabel('Short title').fill('Water leak in parking area');
@@ -78,6 +88,8 @@ test('resident shares one issue and follows it through team resolution', async (
     await residentPage.goto('/issues');
     await residentPage.getByRole('button', { name: /Water leak in parking area/ }).click();
     await expect(residentPage.getByText('Our maintenance team is on-site and inspecting.')).toBeVisible();
+    await expect(residentPage.getByText('Private to your team and you')).toHaveCount(1);
+    await expect(residentPage.getByText('Only your coordinator and assigned team can see this report.')).toHaveCount(0);
     await expect(residentPage.getByText('Pump replaced. Monitoring for 30 minutes.')).toBeVisible();
     await expect(residentPage.getByText('Leak stopped. Area dry and clear.')).toBeVisible();
     await expect(residentPage.getByText('Responder marked this resolved')).toBeVisible();

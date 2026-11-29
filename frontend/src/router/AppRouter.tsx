@@ -54,7 +54,6 @@ function AppRoutes({ story }: { story: Story }) {
         setStep={story.setReportStep}
         onShare={story.shareIssue}
         busy={story.busy}
-        onCancel={story.goHome}
       />} />
       <Route path="/issues/new/review" element={<ResidentReportFlow
         draft={story.draft}
@@ -63,7 +62,6 @@ function AppRoutes({ story }: { story: Story }) {
         setStep={story.setReportStep}
         onShare={story.shareIssue}
         busy={story.busy}
-        onCancel={story.goHome}
       />} />
       <Route path="/issues/:issueId" element={<IssueRoute story={story} role={story.community.role} />} />
       <Route path="*" element={<Navigate to="/issues" replace />} />
@@ -106,14 +104,14 @@ function TopBar({ story }: { story: Story }) {
   return (
     <header className="border-b border-case-line bg-case-paper">
       <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
-        <Link className="flex items-center gap-2.5 font-bold tracking-tight text-case-ink transition-opacity hover:opacity-80" to="/issues" aria-label="Case Story home">
+        <Link className="flex items-center gap-2.5 rounded font-bold tracking-tight text-case-ink transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/issues" aria-label="Case Story home">
           <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">cs</span>
           <span>case story</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-5">
           {story.community && (story.communities.length > 1
             ? <label className="flex items-center rounded-full bg-orange-50 px-2 py-2 text-xs text-case-ink"><span className="mr-2 h-2 w-2 rounded-full bg-case-sage" /><select
-              className="max-w-32 bg-transparent text-xs outline-none sm:max-w-48"
+              className="max-w-32 rounded bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-case-coral sm:max-w-48"
               aria-label="Switch community"
               value={story.community.id}
               onChange={(event) => void story.switchCommunity(event.target.value)}
@@ -133,6 +131,6 @@ function GlobalMessage({ story }: { story: Story }) {
 
   const isError = Boolean(story.error);
   return <div className={`mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-4xl items-center justify-between rounded-lg border px-4 py-3 text-sm ${isError ? 'border-red-200 bg-red-50 text-red-900' : 'border-green-200 bg-green-50 text-green-900'}`} role={isError ? 'alert' : 'status'}>
-    {message}<button className="ml-3 text-lg transition-opacity hover:opacity-60" onClick={story.dismissMessage} aria-label="Dismiss">×</button>
+    {message}<button className="ml-3 rounded text-lg transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={story.dismissMessage} aria-label="Dismiss">×</button>
   </div>;
 }
