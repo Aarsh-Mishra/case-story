@@ -18,7 +18,7 @@ A natural resident exchange needs quick speech recognition, turn-end detection, 
 
 The Round 2 prototype uses browser speech recognition for resident capture and browser speech synthesis for report read-back on review. It does not generate follow-up questions or speak issue timeline updates. The browser microphone permission prompt is controlled by the browser; raw audio is not sent to the Apni Baat API.
 
-The user confirmed that an English real voice flow works in their local browser. This does not establish support or accuracy across browsers, Hindi recognition, or mixed-language speech. Pipecat has not been selected. Further language/browser validation and provider evaluation are future work, only if the product needs it.
+The user confirmed that Hindi and English real voice flows work in their local browser. This does not establish support or accuracy across other browsers or mixed-language speech. Pipecat has not been selected. Further browser validation and provider evaluation are future work, only if the product needs it.
 
 ## Consent and handling
 

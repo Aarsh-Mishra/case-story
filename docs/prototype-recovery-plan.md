@@ -1,6 +1,6 @@
 # Apni Baat Round 2 delivery status
 
-**Status:** Local prototype implementation and English real-microphone check complete. Submission materials remain.
+**Status:** Local prototype implementation and Hindi/English real-microphone checks complete. Submission materials are handled separately.
 
 ## Implemented scope
 
@@ -15,18 +15,17 @@ This is one focused journey within a broader product vision. There is no public 
 ## Verification evidence
 
 - Frontend production build passed.
-- All 13 backend unit tests passed.
+- All 15 backend unit tests passed.
 - Existing Playwright issue journey passed across signup, community setup, report/review, coordinator assignment/update, responder resolution, and resident timeline. The browser speech result is simulated in this automated test.
 - The journey checks the mobile report/review layout and removes its temporary test records.
 - Docker Compose configuration and local container/database journey checks passed during implementation; the database was left without demo/test records.
-- The user confirmed that a real English voice flow transcribes successfully in their local browser. This does not establish browser-wide, Hindi, or code-switching accuracy.
+- The user confirmed Hindi and English real voice flows transcribe successfully in their local browser. This does not establish support or accuracy on other browsers or for code-switching.
 
 These results record the last completed implementation checks; rerun local commands if the checkout or environment has since changed.
 
-## Remaining before submission
+## External submission
 
-- User: prepare and review the demo video (up to three minutes) and PDF pitch deck.
-- User: submit the repository, video, and PDF through the participant dashboard by **30 November, 11:59 pm**. A hosted live link is optional.
+The demo video and PDF pitch deck are separate submission materials and will be uploaded through the participant dashboard. Its deadline is **30 November, 11:59 pm**; a hosted live link is optional.
 
 ## Canva status
 

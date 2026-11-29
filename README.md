@@ -37,7 +37,7 @@ For a local test journey, you can explicitly load the fictional fixture after st
 
 To run the browser journey locally, start the Compose app, then run `npm ci` and `npm run test:e2e` from `frontend/`. The test uses Microsoft Edge if it is installed, simulates the browser speech-recognition result, and removes its temporary accounts and issue data when it finishes.
 
-English real-microphone transcription has been confirmed by the user. Browser and language support can vary. The remaining project work is preparing the demo video and PDF pitch deck. See [the recovery plan](docs/prototype-recovery-plan.md) for verification evidence and remaining tasks.
+Hindi and English real-microphone transcription have been confirmed by the user in their local browser. Browser support and recognition quality can vary.
 
 ## Hackathon submission
 
