@@ -141,7 +141,11 @@ test('resident shares one issue and follows it through team resolution', async (
 
 async function createAccount(page: Page, email: string) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'A simpler way to resolve community issues.' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Mitra, your community helper' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole('link', { name: 'Get started' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(testPassword);
   await page.getByRole('button', { name: /Create account/ }).last().click();

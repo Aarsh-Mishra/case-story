@@ -4,6 +4,7 @@ import { AuthScreen } from '../pages/auth/AuthScreen';
 import { CommunitySetup } from '../pages/communities/CommunitySetup';
 import { IssueDetail } from '../pages/issues/IssueDetail';
 import { Workspace } from '../pages/issues/Workspace';
+import { LandingPage } from '../pages/public/LandingPage';
 import { ResidentReportFlow } from '../pages/voice-intake/ResidentReportFlow';
 import { useCaseStory } from '../logic/useCaseStory';
 import type { Role } from '../models';
@@ -17,7 +18,12 @@ export default function AppRouter() {
   }
 
   if (!story.user) {
-    return <AuthScreen onLogin={story.signIn} onSignup={story.signUp} busy={story.busy} error={story.error} />;
+    return <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<AuthScreen initialMode="login" onLogin={story.signIn} onSignup={story.signUp} busy={story.busy} error={story.error} />} />
+      <Route path="/signup" element={<AuthScreen initialMode="signup" onLogin={story.signIn} onSignup={story.signUp} busy={story.busy} error={story.error} />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>;
   }
 
   return (
@@ -38,6 +44,7 @@ function AppRoutes({ story }: { story: Story }) {
     <Routes>
       <Route path="/" element={<Navigate to="/issues" replace />} />
       <Route path="/login" element={<Navigate to="/issues" replace />} />
+      <Route path="/signup" element={<Navigate to="/issues" replace />} />
       <Route path="/community" element={<Navigate to="/issues" replace />} />
       <Route path="/issues" element={<Workspace
         community={story.community}

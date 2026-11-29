@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router';
 
 type AuthScreenProps = {
+  initialMode: 'login' | 'signup';
   onLogin: (email: string, password: string) => Promise<void>;
   onSignup: (email: string, password: string) => Promise<void>;
   busy: boolean;
   error: string;
 };
 
-export function AuthScreen({ onLogin, onSignup, busy, error }: AuthScreenProps) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+export function AuthScreen({ initialMode, onLogin, onSignup, busy, error }: AuthScreenProps) {
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [localError, setLocalError] = useState('');
@@ -40,7 +42,7 @@ export function AuthScreen({ onLogin, onSignup, busy, error }: AuthScreenProps) 
 
   return <main className="flex min-h-screen items-center justify-center bg-case-canvas px-4 py-8 font-sans text-case-ink">
       <div className="w-full max-w-sm rounded-2xl border border-case-line bg-case-paper p-6 shadow-sm sm:p-8">
-        <div className="mb-8 flex items-center gap-3 font-semibold"><span className="grid h-9 w-9 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-white">cs</span>case story</div>
+        <Link className="mb-8 flex w-fit items-center gap-3 rounded font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/"><span className="grid h-9 w-9 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-white">cs</span>case story</Link>
         <h1 className="text-2xl font-semibold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
         <p className="mb-6 mt-2 text-sm text-case-muted">{mode === 'login' ? 'Sign in to your community.' : 'Join your community issue desk.'}</p>
         <form onSubmit={(event) => void submit(event)} className="space-y-4">

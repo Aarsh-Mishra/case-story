@@ -125,3 +125,15 @@ Show assigned issues and their current status, with a direct open action.
 - Check each role cannot see screens, actions, or records it is not authorized to access.
 - Test Hindi, Hinglish, English, long issue summaries, microphone denied/unsupported, empty queues, retry after failure, and status updates.
 - Screen readers announce labels, listening state, issue status changes, validation errors, and successful updates.
+
+## Page 0 — Public landing
+
+**Who:** anyone who has not signed in.
+
+**Content:** one short explanation of the shared issue desk, Mitra artwork, a “Get started” action, and a sign-in link. Keep it to a single screen on common laptop and phone sizes. Do not add testimonials, metrics, a public issue feed, or extra setup steps.
+
+The page title is “A simpler way to resolve community issues.” Its supporting copy explains that the resident tells Mitra what needs attention and the community team follows through. The page has one primary “Get started” link and a secondary “Sign in” link.
+
+**Visual source:** reuse the existing Canva cream/coral palette and Mitra artwork. This small public entry page extends the eight-slide deck; it does not need a new Canva design.
+
+**Routes:** `/` for the landing page, `/signup` for account creation, `/login` for sign-in. No API call is needed until the user submits account details.

@@ -26,9 +26,11 @@ The implementation uses Tailwind's `font-sans` stack (`Segoe UI`, `Roboto`, `Not
 
 The connector returns temporary thumbnail URLs, not stable page exports. Do not save those URLs as project assets. A full-resolution PNG export of the separate female Mitra reference was reviewed; its character art is cropped and optimized as [`frontend/public/mitra.webp`](../frontend/public/mitra.webp). The exported page copy and background are not reused in the interface. The eight-slide Shared Issue Desk deck remains a draft and has no exported slide assets in the repository.
 
-The saved working copy still contains the original story mismatches. In active Canva transaction `695203910297320348`, corrections are staged on slides 2–8: transcript review on the resident home/report slides; a parking-area water leak and corrected start date; a chronological resident timeline; a newly submitted queue item; consistent coordinator update/location; and matching responder work. Previews were visually compared for slides 2, 3, 5, 6, 7, and 8; slide 4's corrected review-card preview was checked earlier. Slide 1 was not changed; its temporary preview link expired before it could be rechecked. No changes have been saved. The prototype only captures browser speech into a transcript for the resident to review; it does not infer details or ask generated follow-up questions. Keep the original Canva source unchanged and reconcile only the working copy after reviewing the proposed story below.
+The saved working copy still contains the original story mismatches. The earlier edit transaction expired without saving. A fresh review transaction changed only the slide 2 sentence “Speak naturally. Mitra understands.” to “Speak, then review the transcript.” The saved and updated previews were compared; the new wording fits. That one-slide trial was then canceled so the working copy stays unchanged while the full story is reviewed. A fresh saved preview link for slide 3 returned “Signature invalid,” so later slides still need reliable visual review. The prototype only captures browser speech into a transcript for the resident to review; it does not infer details or ask generated follow-up questions. Keep the original Canva source unchanged and reconcile only the working copy after reviewing the proposed story below.
 
 ## Screen mapping
+
+The public landing page is a small entry point ahead of slide 1. It reuses the Canva palette and existing Mitra artwork, then sends the visitor to sign-up or sign-in. It is not a new Canva screen or a reason to expand the deck.
 
 | Slide | Canva intent | Product screen | Role / feature | Implementation notes |
 | --- | --- | --- | --- | --- |
@@ -67,4 +69,4 @@ The eight-slide set does not fully define account sign-in/create, community crea
 
 ## Approval gate
 
-The source deck remains unchanged. The saved working copy also remains unchanged; corrections are staged in transaction `695203910297320348`. The staged edits have been checked in Canva's text data and visually compared against the saved thumbnails on slides 2, 3, 5, 6, 7, and 8. Slide 4 was visually checked earlier. Slide 1 was not edited, and its current preview link expired before rechecking. This transaction is a review draft only. Review the staged working copy and obtain Aarsh's explicit approval before saving it.
+The source deck and saved working copy remain unchanged; there is no active edit transaction. Only the slide 2 trial wording was visually checked, then canceled. The current saved slide 3 thumbnail link is invalid. Restage the full story corrections in the working copy, verify each preview, and show the user that review draft before saving. Obtain Aarsh's explicit approval before saving it.
