@@ -1,6 +1,6 @@
 # Apni Baat Round 2 delivery status
 
-**Status:** Local prototype implementation complete. Local real-microphone check and submission materials remain.
+**Status:** Local prototype implementation and English real-microphone check complete. Submission materials remain.
 
 ## Implemented scope
 
@@ -25,7 +25,6 @@ These results record the last completed implementation checks; rerun local comma
 
 ## Remaining before submission
 
-- User: start locally with `docker compose up --build` and check one real voice report in the target browser, including stopping and clearing/retrying if desired.
 - User: prepare and review the demo video (up to three minutes) and PDF pitch deck.
 - User: submit the repository, video, and PDF through the participant dashboard by **30 November, 11:59 pm**. A hosted live link is optional.
 

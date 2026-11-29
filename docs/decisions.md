@@ -46,7 +46,7 @@ This file records the settled product scope and current local implementation cho
 
 ## Prototype limits and remaining user work
 
-Canva files remain draft visual references; their copy and layouts are not approved screen specifications. English browser voice has been confirmed by the user. Recognition quality and availability differ by browser and language; Hindi and code-switched voice reliability have not been verified across environments. The user still needs a local real-microphone check and the demo video and PDF pitch deck.
+Canva files remain draft visual references; their copy and layouts are not approved screen specifications. English real-microphone voice has been confirmed by the user. Recognition quality and availability differ by browser and language; Hindi and code-switched voice reliability have not been verified across environments. The demo video and PDF pitch deck remain to be prepared.
 
 Browser speech recognition is the prototype approach. The report step is voice-only, with transcript and detail correction in review; unsupported browsers explain the limitation. Browser speech synthesis reads back the report on review. Pipecat and generated follow-up questions are not implemented.
 
