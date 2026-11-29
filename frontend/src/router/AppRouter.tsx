@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { Link, Navigate, Route, Routes, useParams } from 'react-router';
+import { Navigate, Route, Routes, useParams } from 'react-router';
 import { AuthScreen } from '../pages/auth/AuthScreen';
 import { CommunitySetup } from '../pages/communities/CommunitySetup';
 import { IssueDetail } from '../pages/issues/IssueDetail';
 import { Workspace } from '../pages/issues/Workspace';
 import { LandingPage } from '../pages/public/LandingPage';
 import { ResidentReportFlow } from '../pages/voice-intake/ResidentReportFlow';
+import { HomeLink } from '../components/navigation/HomeLink';
 import { useCaseStory } from '../logic/useCaseStory';
 import type { Role } from '../models';
 
@@ -50,6 +51,7 @@ function AppRoutes({ story }: { story: Story }) {
         community={story.community}
         issues={story.issues}
         busy={story.busy}
+        reportInProgress={story.reportInProgress}
         onReport={story.startReport}
         onOpen={story.openIssue}
         onCreateInvite={story.createInvite}
@@ -60,6 +62,7 @@ function AppRoutes({ story }: { story: Story }) {
         step="report"
         setStep={story.setReportStep}
         onShare={story.shareIssue}
+        onClearTranscript={story.clearTranscript}
         busy={story.busy}
       />} />
       <Route path="/issues/new/review" element={<ResidentReportFlow
@@ -68,6 +71,7 @@ function AppRoutes({ story }: { story: Story }) {
         step="review"
         setStep={story.setReportStep}
         onShare={story.shareIssue}
+        onClearTranscript={story.clearTranscript}
         busy={story.busy}
       />} />
       <Route path="/issues/:issueId" element={<IssueRoute story={story} role={story.community.role} />} />
@@ -110,11 +114,12 @@ function TopBar({ story }: { story: Story }) {
   return (
     <header className="border-b border-case-line bg-case-paper">
       <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
-        <Link className="flex items-center gap-2.5 rounded font-bold tracking-tight text-case-ink transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/issues" aria-label="Apni Baat home">
+        <div className="flex items-center gap-2.5 font-bold tracking-tight text-case-ink">
           <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
           <span>apni baat</span>
-        </Link>
+        </div>
         <div className="flex items-center gap-2 sm:gap-5">
+          <HomeLink to="/issues" />
           {story.community && (story.communities.length > 1
             ? <label className="flex items-center rounded-full bg-orange-50 px-2 py-2 text-xs text-case-ink"><span className="mr-2 h-2 w-2 rounded-full bg-case-sage" /><select
               className="max-w-32 rounded bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-case-coral sm:max-w-48"

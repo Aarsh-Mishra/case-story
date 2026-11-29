@@ -60,6 +60,41 @@ class IssueModelTests(unittest.TestCase):
 
         self.assertIsNone(report.started_on)
 
+    def test_issue_report_allows_missing_optional_details(self):
+        report = IssueReportRequest.model_validate({
+            'description': 'Water is leaking near the parking area.',
+            'language': 'Hinglish',
+            'shareWithCommunityTeam': True,
+        })
+
+        self.assertEqual(report.category.value, 'other')
+        self.assertIsNone(report.title)
+        self.assertIsNone(report.location)
+        self.assertIsNone(report.started_on)
+
+    def test_issue_read_keeps_v1_fields_as_strings_when_details_are_missing(self):
+        from app.models.issues import IssueRead
+
+        issue = IssueRead.model_validate({
+            'id': '7e2c3b3f-3d0e-4942-9857-97549290e047',
+            'communityId': '7e2c3b3f-3d0e-4942-9857-97549290e047',
+            'reporterMembershipId': '7e2c3b3f-3d0e-4942-9857-97549290e047',
+            'assignedResponderMembershipId': None,
+            'category': 'other',
+            'title': None,
+            'description': 'Water is leaking near the parking area.',
+            'location': None,
+            'startedOn': None,
+            'language': 'Hinglish',
+            'status': 'submitted',
+            'createdAt': '2026-11-29T12:00:00Z',
+            'updatedAt': '2026-11-29T12:00:00Z',
+            'resolvedAt': None,
+        })
+
+        self.assertEqual(issue.title, '')
+        self.assertEqual(issue.location, '')
+
     def test_issue_messages_cannot_be_blank(self):
         with self.assertRaises(ValidationError):
             IssueMessageRequest.model_validate({'message': '  '})

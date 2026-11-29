@@ -105,14 +105,11 @@ Return issues visible to the current role. Residents receive their own reports; 
 
 ### `POST /api/v1/communities/:communityId/issues`
 
-Create a report after resident read-back and explicit confirmation. Only reviewed text is sent; microphone audio and raw interim transcripts stay out of the API.
+Create a report after resident read-back and explicit confirmation. The confirmed description is required; category defaults to `other`, and title, location, and start date are optional. Missing title/location are stored as null and returned as empty strings in v1 to preserve its response shape. Only reviewed text is sent; microphone audio and raw interim transcripts stay out of the API.
 
 ```json
 {
-  "category": "water_supply",
-  "title": "Low water pressure in Block B",
   "description": "Water pressure has been low since the day before yesterday.",
-  "location": "Block B, third floor",
   "language": "Hinglish",
   "shareWithCommunityTeam": true
 }
@@ -159,7 +156,7 @@ The reporter, community coordinator, or assigned responder can add a short visib
 - `communities`: one workspace per society, housing group, or village community.
 - `memberships`: unique `(community_id, user_id)`, role (`resident`, `coordinator`, `responder`), join date, and membership state.
 - `invitations`: hashed code, community, invited role, expiry, creator, and accepted time.
-- `issues`: community, reporter, assigned responder (nullable), category, title, confirmed description, location, language, status, timestamps.
+- `issues`: community, reporter, assigned responder (nullable), category, optional title/location/start date, confirmed description, language, status, timestamps.
 - `issue_events`: issue, actor, event type (`created`, `assignment_changed`, `status_changed`, `message_added`), safe visible message, previous/new values when relevant, timestamp.
 
 Every issue query must include community membership and role checks. Every assignment must reference a responder membership for that same community. Use a transaction for issue creation plus its first event, and for status/assignment changes plus their event.

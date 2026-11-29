@@ -21,6 +21,7 @@ interface SpeechRecognitionLike {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort: () => void;
 }
 
 type SpeechRecognitionWindow = Window & {
@@ -34,13 +35,16 @@ interface ResidentReportFlowProps {
   step: ReportStep;
   setStep: (step: ReportStep) => void;
   onShare: () => void;
+  onClearTranscript: () => void;
   busy: boolean;
 }
 
-export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, busy }: ResidentReportFlowProps) {
+export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, onClearTranscript, busy }: ResidentReportFlowProps) {
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const [transcriptNotice, setTranscriptNotice] = useState('');
   const recognizerRef = useRef<SpeechRecognitionLike | null>(null);
+  const recognitionActiveRef = useRef(false);
   const descriptionAtStartRef = useRef('');
   const speechWindow = window as SpeechRecognitionWindow;
   const SpeechRecognitionCtor = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
@@ -56,6 +60,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
 
   const startListening = () => {
     setVoiceError('');
+    setTranscriptNotice('');
     if (!SpeechRecognitionCtor) {
       setVoiceError('Voice reporting is unavailable in this browser. Open Apni Baat in a browser with speech recognition.');
       return;
@@ -79,15 +84,21 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
       }));
     };
     recognizer.onerror = () => {
+      recognitionActiveRef.current = false;
       setVoiceError('I couldn’t catch that. Try again or correct the transcript during review.');
       setListening(false);
     };
-    recognizer.onend = () => setListening(false);
+    recognizer.onend = () => {
+      recognitionActiveRef.current = false;
+      setListening(false);
+    };
 
     try {
       recognizer.start();
+      recognitionActiveRef.current = true;
       setListening(true);
     } catch {
+      recognitionActiveRef.current = false;
       setVoiceError('I couldn’t start listening. Check microphone access and try again.');
       setListening(false);
     }
@@ -96,6 +107,22 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
   const stopListening = () => {
     recognizerRef.current?.stop();
     setListening(false);
+  };
+
+  const clearTranscript = () => {
+    const recognizer = recognizerRef.current;
+    if (recognizer) {
+      recognizer.onresult = null;
+      recognizer.onerror = null;
+      recognizer.onend = null;
+      if (recognitionActiveRef.current) recognizer.abort();
+      recognitionActiveRef.current = false;
+      recognizerRef.current = null;
+    }
+    setListening(false);
+    setVoiceError('');
+    setTranscriptNotice('Transcript cleared. Start speaking to try again.');
+    onClearTranscript();
   };
 
   const readBack = () => {
@@ -147,14 +174,15 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
         </div>
 
         <form className="space-y-4" onSubmit={review}>
-          {SpeechRecognitionCtor ? <button
-            type="button"
-            className={`mx-auto flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-orange-100 text-sm font-semibold text-white shadow-sm transition duration-150 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transition-none ${listening ? 'bg-red-700' : 'bg-case-coral'}`}
-            aria-pressed={listening}
-            onClick={listening ? stopListening : startListening}
-          ><MicrophoneIcon />{listening ? 'Stop' : 'Speak'}</button> : <p className="text-center text-sm text-case-muted">Voice reporting is unavailable in this browser. Open Apni Baat in a browser with speech recognition.</p>}
+          {SpeechRecognitionCtor ? <div className="flex flex-col items-center gap-3">
+            {listening
+              ? <button type="button" className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-orange-100 bg-red-700 text-sm font-semibold text-white shadow-sm transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transition-none" aria-pressed="true" onClick={stopListening}><MicrophoneIcon />Stop speaking</button>
+              : <button type="button" className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-orange-100 bg-case-coral text-sm font-semibold text-white shadow-sm transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transition-none" aria-pressed="false" onClick={startListening}><MicrophoneIcon />Start speaking</button>}
+            {draft.description && <button type="button" className="rounded px-3 py-2 text-sm font-semibold text-case-muted transition-colors hover:text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={clearTranscript}>Clear transcript</button>}
+          </div> : <p className="text-center text-sm text-case-muted">Voice reporting is unavailable in this browser. Open Apni Baat in a browser with speech recognition.</p>}
 
           {voiceError && <p className="text-sm text-red-700" role="alert">{voiceError}</p>}
+          {transcriptNotice && <p className="text-center text-sm text-case-muted" role="status">{transcriptNotice}</p>}
           {draft.description && <p className="rounded-lg bg-case-canvas p-4 text-sm leading-6" aria-live="polite"><span className="mb-1 block text-xs font-semibold text-case-muted">Transcript</span>{draft.description}</p>}
           <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy || !draft.description.trim()}>{busy ? 'Please wait…' : 'Continue to review'} <span aria-hidden="true">→</span></button>
         </form>
@@ -165,8 +193,8 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
         </div>
         <section className="space-y-3 rounded-2xl border border-case-line bg-case-paper p-4 shadow-sm sm:space-y-4 sm:p-7" aria-label="Review your issue">
           <label className="block text-sm font-semibold">What happened?<textarea className="mt-1.5 min-h-20 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal leading-6 focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:min-h-24 sm:p-3" rows={2} maxLength={1200} value={draft.description} onChange={(event) => update('description', event.target.value)} required /></label>
-          <label className="block text-sm font-semibold">Short title<input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.title} onChange={(event) => update('title', event.target.value)} required minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
-          <label className="block text-sm font-semibold">Where is it?<input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.location} onChange={(event) => update('location', event.target.value)} required maxLength={180} placeholder="Area or nearby landmark" /></label>
+          <label className="block text-sm font-semibold">Short title <span className="font-normal text-case-muted">Optional</span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.title} onChange={(event) => update('title', event.target.value)} minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
+          <label className="block text-sm font-semibold">Where is it? <span className="font-normal text-case-muted">Optional</span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.location} onChange={(event) => update('location', event.target.value)} minLength={2} maxLength={180} placeholder="Area or nearby landmark" /></label>
           <label className="block text-sm font-semibold"><span className="flex items-center justify-between">When did it start?<span className="text-xs font-normal text-case-muted">Optional if unsure</span></span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" type="date" max={dateInputValue(new Date())} value={draft.startedOn} onChange={(event) => update('startedOn', event.target.value)} /></label>
           <label className="block text-sm font-semibold">Issue type<select className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.category} onChange={(event) => update('category', event.target.value as IssueCategory)}>{issueCategories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           <button type="button" className="text-sm font-semibold text-green-800 transition-colors hover:text-green-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={readBack}>Hear report</button>

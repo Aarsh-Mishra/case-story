@@ -8,6 +8,7 @@
 - Mobile is the resident's primary layout. The coordinator queue should be comfortable on a laptop and still usable on a phone.
 - Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
 - Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
+- Keep one visible Home link in the navigation. Signed-in users go to their workspace; signed-out users go to the public landing page.
 - Keep clear listening, stopped, correction, loading, empty, error, and saved states. Explain clearly if speech is unavailable.
 
 ## Page 1 — Sign up / sign in
@@ -54,7 +55,7 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** resident.
 
-**Content:** short prompt; language choice; one-sentence browser speech-processing disclosure; a large speak/stop control; transcript preview; one follow-up at a time for missing issue type, building/area, landmark, or start time. No text-entry field on this step.
+**Content:** short prompt; language choice; one-sentence browser speech-processing disclosure; separate Start speaking and Stop speaking controls; transcript preview; and a Clear transcript action when text exists. The resident can retry after clearing a misheard transcript. No text-entry field on this step.
 
 **Mobile:** one stacked conversation; keep the latest question and next action visible above the keyboard.
 
@@ -66,11 +67,11 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** resident.
 
-**Content:** issue category, short title, description, building/area/landmark, and when it started. Mitra reads back a concise summary. The resident can speak or type corrections. A clear confirmation says the details will be shared with the named community team; the main action is “Share with my community team.”
+**Content:** description is required; issue type defaults to Other, while title, area/landmark, and start date are optional. Mitra reads back a concise summary. The resident can correct the description and optional details. A clear confirmation says the details will be shared with the named community team; the main action is “Share with my community team.”
 
 **API:** `POST /api/v1/communities/:communityId/issues` only after the resident confirms. The request includes reviewed fields and `shareWithCommunityTeam: true`; never include audio or unconfirmed interim transcript.
 
-**Failure:** retain the reviewed text in the browser and let the resident retry. Do not create duplicate issues on a repeated request; use an idempotency key if the implementation needs reliable retry.
+**Failure:** retain the reviewed text in the browser and let the resident retry. Keep one unfinished report in session storage for the current tab, restore it after navigation or refresh, and clear it on successful share, sign-out, or community change. Do not save audio. Do not create duplicate issues on a repeated request; use an idempotency key if the implementation needs reliable retry.
 
 ## Page 6 — Resident issue detail
 

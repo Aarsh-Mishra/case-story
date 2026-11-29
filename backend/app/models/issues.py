@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Literal
 from uuid import UUID
-from pydantic import Field
+from pydantic import Field, field_validator
 from .base import ApiModel
 from .common import Role
 
@@ -25,10 +25,10 @@ class IssueStatus(str, Enum):
 
 
 class IssueReportRequest(ApiModel):
-    category: IssueCategory
-    title: str = Field(min_length=4, max_length=120)
+    category: IssueCategory = IssueCategory.other
+    title: str | None = Field(default=None, min_length=4, max_length=120)
     description: str = Field(min_length=4, max_length=1200)
-    location: str = Field(min_length=2, max_length=180)
+    location: str | None = Field(default=None, min_length=2, max_length=180)
     started_on: date | None = None
     language: Literal['Hindi', 'Hinglish', 'English']
     share_with_community_team: Literal[True]
@@ -73,6 +73,11 @@ class IssueRead(ApiModel):
     updated_at: datetime
     resolved_at: datetime | None
     events: list[IssueEventRead] | None = None
+
+    @field_validator('title', 'location', mode='before')
+    @classmethod
+    def keep_empty_strings_in_api_response(cls, value):
+        return '' if value is None else value
 
 
 class IssueListResponse(ApiModel):

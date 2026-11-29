@@ -9,7 +9,13 @@ export async function listIssues(communityId: string) {
 export async function createIssue(communityId: string, draft: ReportDraft) {
   return api<{ issue: Issue }>(`/api/v1/communities/${communityId}/issues`, {
     method: 'POST',
-    body: JSON.stringify({ ...draft, startedOn: draft.startedOn || null, shareWithCommunityTeam: true }),
+    body: JSON.stringify({
+      ...draft,
+      title: draft.title.trim() || null,
+      location: draft.location.trim() || null,
+      startedOn: draft.startedOn || null,
+      shareWithCommunityTeam: true,
+    }),
   });
 }
 

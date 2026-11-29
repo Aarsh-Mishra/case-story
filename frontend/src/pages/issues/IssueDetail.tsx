@@ -24,7 +24,7 @@ export function IssueDetail({ issue, role, members, busy, onAssign, onStatus, on
     <div className={hasAside ? 'grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_18rem]' : 'grid gap-y-5'}>
       <header className={`flex flex-wrap items-start gap-3 border-b border-case-line pb-5 ${hasAside ? 'lg:col-span-2' : ''}`}>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green-50 text-2xl text-green-800">≈</span>
-        <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-xl font-semibold">{issue.title}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location}</p>{issue.startedOn && <p className="mt-1 text-xs text-case-muted">Started {formatDate(issue.startedOn)}</p>}{role === 'coordinator' && assignedMember && <p className="mt-1 text-xs text-case-muted">Assigned to {assignedMember.label}</p>}</div>
+        <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-xl font-semibold">{issue.title || 'Community issue'}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location || 'Location not provided'}</p>{issue.startedOn && <p className="mt-1 text-xs text-case-muted">Started {formatDate(issue.startedOn)}</p>}{role === 'coordinator' && assignedMember && <p className="mt-1 text-xs text-case-muted">Assigned to {assignedMember.label}</p>}</div>
         <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
       </header>
 
