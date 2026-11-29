@@ -1,16 +1,16 @@
-# Case Story — finalized product scope
+# Apni Baat — finalized product scope
 
 **Scope status:** Product direction is finalized for planning. Local prototype implementation is underway; deployment and hosted services require separate approval.
 
 ## Product in one sentence
 
-Case Story is a shared issue desk for apartment societies, housing groups, and village communities: residents explain community problems by voice, and the responsible team tracks and updates those reports in the same app.
+Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities: residents explain community problems by voice, and the responsible team tracks and updates those reports in the same app.
 
 ## The problem
 
 In a community, residents may report repairs or shared-service problems through separate calls, messages, or conversations. The report can be hard to clarify, easy to lose, and difficult for the resident to follow. The responsible committee or maintenance team may not have one clear queue showing what was reported, who owns the next step, and what has changed.
 
-This is the product's working problem statement and should be validated with community residents and managers when access is available. Case Story focuses on common shared-property and community-service issues, such as water supply, lighting, cleaning, lifts, and repairs.
+This is the product's working problem statement and should be validated with community residents and managers when access is available. Apni Baat focuses on common shared-property and community-service issues, such as water supply, lighting, cleaning, lifts, and repairs.
 
 ## Who uses it
 
@@ -29,7 +29,7 @@ The resident and the responsible community team work from the same issue record.
 1. A person signs up or signs in, then creates a community or joins one using an invitation code.
 2. A resident tells Mitra what needs attention in Hindi, Hinglish, or English. The browser creates a transcript that the resident can correct during review before sharing.
 3. Mitra asks only for missing details, such as the issue type, building or area, landmark, and when it started.
-4. Case Story reads back a short summary. The resident reviews and corrects the transcript and details, then confirms sharing with the community's responsible team.
+4. Apni Baat reads back a short summary. The resident reviews and corrects the transcript and details, then confirms sharing with the community's responsible team.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
 6. The resident opens the same issue record to see its status and updates. The app can read those updates aloud in the selected language.
 7. The responder or coordinator marks the issue resolved and adds a short note. The resident can see the resolution in the issue history.

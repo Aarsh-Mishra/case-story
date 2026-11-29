@@ -2,7 +2,7 @@
 
 ## What “smooth” voice interaction needs
 
-The voice-led part of Case Story is the resident reporting an issue, filling in missing details, correcting the read-back, and hearing team updates. The coordinator and responder primarily need a clear queue and simple status controls; making every staff action voice-only would add complexity without improving the resident's main task.
+The voice-led part of Apni Baat is the resident reporting an issue, filling in missing details, correcting the read-back, and hearing team updates. The coordinator and responder primarily need a clear queue and simple status controls; making every staff action voice-only would add complexity without improving the resident's main task.
 
 A natural resident exchange needs quick speech recognition, turn-end detection, short spoken prompts, interruption handling, and reliable Hindi/Hinglish performance in everyday noise. A voice framework coordinates the pipeline, but the speech and conversation services connected to it determine much of the quality, cost, and privacy.
 
@@ -24,7 +24,7 @@ The guided browser speech recommendation is approved for the local prototype. Pi
 
 - Let the browser request microphone access when the resident starts speaking.
 - Explain that a browser recognizer may process speech through its own service; behavior varies by browser.
-- Keep microphone audio out of the Case Story API and database.
+- Keep microphone audio out of the Apni Baat API and database.
 - Let the user review and correct recognized text before it is saved.
 - Explain clearly when speech support is missing; the prototype's first report step remains voice-only.
 - Do not claim offline/private local recognition unless that exact browser and model path has been verified.

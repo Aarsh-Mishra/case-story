@@ -1,1 +1,1 @@
-"""Case Story backend package."""
+"""Apni Baat backend package."""

@@ -48,7 +48,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
   const startListening = () => {
     setVoiceError('');
     if (!SpeechRecognitionCtor) {
-      setVoiceError('Voice reporting is unavailable in this browser. Open Case Story in a browser with speech recognition.');
+      setVoiceError('Voice reporting is unavailable in this browser. Open Apni Baat in a browser with speech recognition.');
       return;
     }
 
@@ -138,7 +138,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
             className={`mx-auto flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-orange-100 text-sm font-semibold text-white shadow-sm transition duration-150 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-ink motion-reduce:transition-none ${listening ? 'bg-red-700' : 'bg-case-coral'}`}
             aria-pressed={listening}
             onClick={listening ? stopListening : startListening}
-          ><MicrophoneIcon />{listening ? 'Stop' : 'Speak'}</button> : <p className="text-center text-sm text-case-muted">Voice reporting is unavailable in this browser. Open Case Story in a browser with speech recognition.</p>}
+          ><MicrophoneIcon />{listening ? 'Stop' : 'Speak'}</button> : <p className="text-center text-sm text-case-muted">Voice reporting is unavailable in this browser. Open Apni Baat in a browser with speech recognition.</p>}
 
           {voiceError && <p className="text-sm text-red-700" role="alert">{voiceError}</p>}
           {draft.description && <p className="rounded-lg bg-case-canvas p-4 text-sm leading-6" aria-live="polite"><span className="mb-1 block text-xs font-semibold text-case-muted">Transcript</span>{draft.description}</p>}

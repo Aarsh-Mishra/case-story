@@ -1,6 +1,6 @@
 # Canva design references
 
-Case Story's Canva screens are the design source of truth. The supplied Eigi Landing HTML artifact is not a reference for this app. Do not use its layout or copy.
+Apni Baat's Canva screens are the design source of truth. The supplied Eigi Landing HTML artifact is not a reference for this app. Do not use its layout or copy.
 
 ## Existing Canva screens
 

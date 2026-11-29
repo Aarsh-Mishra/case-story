@@ -1,6 +1,6 @@
-# Case Story planning pack
+# Apni Baat planning pack
 
-This folder is the planning source of truth for Case Story's shared community issue desk. Read the finalized product scope and decisions first, then the versioned API, architecture, and screen-flow documents.
+This folder is the planning source of truth for Apni Baat's shared community issue desk. Read the finalized product scope and decisions first, then the versioned API, architecture, and screen-flow documents.
 
 ## Documents
 

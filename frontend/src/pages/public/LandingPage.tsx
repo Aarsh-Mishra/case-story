@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 export function LandingPage() {
   return <main className="min-h-screen bg-case-canvas px-4 text-case-ink sm:px-6">
     <header className="mx-auto flex h-16 max-w-6xl items-center justify-between">
-      <Link className="flex items-center gap-2.5 rounded font-bold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/" aria-label="Case Story home">
-        <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">cs</span>
-        <span>case story</span>
+      <Link className="flex items-center gap-2.5 rounded font-bold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/" aria-label="Apni Baat home">
+        <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
+        <span>apni baat</span>
       </Link>
       <Link className="rounded px-3 py-2 text-sm font-semibold text-case-ink transition-colors hover:text-case-coral focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/login">Sign in</Link>
     </header>

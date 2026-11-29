@@ -12,7 +12,7 @@
 
 ## Page 1 — Sign up / sign in
 
-**Who:** anyone using Case Story.
+**Who:** anyone using Apni Baat.
 
 **Content:** email, password, simple sign-up/login switch, small Mitra illustration, short privacy note. Do not ask for unnecessary profile fields.
 

@@ -42,7 +42,7 @@ export function AuthScreen({ initialMode, onLogin, onSignup, busy, error }: Auth
 
   return <main className="flex min-h-screen items-center justify-center bg-case-canvas px-4 py-8 font-sans text-case-ink">
       <div className="w-full max-w-sm rounded-2xl border border-case-line bg-case-paper p-6 shadow-sm sm:p-8">
-        <Link className="mb-8 flex w-fit items-center gap-3 rounded font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/"><span className="grid h-9 w-9 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-white">cs</span>case story</Link>
+        <Link className="mb-8 flex w-fit items-center gap-3 rounded font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/"><span className="grid h-9 w-9 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-white">ab</span>apni baat</Link>
         <h1 className="text-2xl font-semibold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
         <p className="mb-6 mt-2 text-sm text-case-muted">{mode === 'login' ? 'Sign in to your community.' : 'Join your community issue desk.'}</p>
         <form onSubmit={(event) => void submit(event)} className="space-y-4">
@@ -51,7 +51,7 @@ export function AuthScreen({ initialMode, onLogin, onSignup, busy, error }: Auth
           {message && <p className="text-sm text-red-700" role="alert">{message}</p>}
           <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral disabled:opacity-60 motion-reduce:transition-none" disabled={busy || working}>{working || busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'} <span aria-hidden="true">→</span></button>
         </form>
-        <p className="mt-5 text-center text-sm text-case-muted">{mode === 'login' ? 'New to Case Story?' : 'Already have an account?'} <button className="font-semibold text-green-800 transition-colors hover:text-green-950 active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={switchMode}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>
+        <p className="mt-5 text-center text-sm text-case-muted">{mode === 'login' ? 'New to Apni Baat?' : 'Already have an account?'} <button className="font-semibold text-green-800 transition-colors hover:text-green-950 active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={switchMode}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>
       </div>
   </main>;
 }

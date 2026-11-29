@@ -36,7 +36,7 @@ async def lifespan(_app: FastAPI):
         pool.close()
 
 
-app = FastAPI(title='Case Story API', version='1.0.0', lifespan=lifespan)
+app = FastAPI(title='Apni Baat API', version='1.0.0', lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[web_origin],

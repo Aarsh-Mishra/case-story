@@ -61,7 +61,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await residentPage.getByRole('button', { name: /Share with my community team/ }).click();
     await expect(residentPage.getByRole('heading', { name: 'Water leak in parking area' })).toBeVisible();
     await expect(residentPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
-    await expect(residentPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('link', { name: 'Apni Baat home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(residentPage.getByText('You shared this issue')).toBeVisible();
     expect(new URL(residentPage.url()).pathname).toMatch(/^\/issues\/[^/]+$/);
@@ -99,7 +99,7 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await responderPage.goto('/issues');
     await responderPage.getByRole('button', { name: /Water leak in parking area/ }).press('Enter');
-    await expect(responderPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(responderPage.getByRole('link', { name: 'Apni Baat home' })).toHaveCount(1);
     await expect(responderPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(responderPage.getByText(/Started \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     const responderUpdate = responderPage.getByLabel('Update note');
@@ -118,7 +118,7 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await residentPage.goto('/issues');
     await residentPage.getByRole('button', { name: /Water leak in parking area/ }).click();
-    await expect(residentPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('link', { name: 'Apni Baat home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(residentPage.getByText('Our maintenance team is on-site and inspecting.')).toBeVisible();
     await expect(residentPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
@@ -131,7 +131,7 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await residentPage.goto('/issues/unavailable');
     await expect(residentPage.getByRole('heading', { name: 'Issue not available' })).toBeVisible();
-    await expect(residentPage.getByRole('link', { name: 'Case Story home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('link', { name: 'Apni Baat home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: 'Back to your issues' })).toHaveCount(0);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));

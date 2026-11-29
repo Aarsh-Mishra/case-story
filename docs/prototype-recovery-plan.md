@@ -1,7 +1,7 @@
-# Case Story prototype recovery plan
+# Apni Baat prototype recovery plan
 
 **Status:** In progress
-**Branch:** `feat/prototype-recovery`
+**Branch:** `main`
 **Product scope:** One complete resident-to-team-to-resolution journey, within the broader shared community issue desk vision.
 
 This plan tracks the recovery in reviewable milestones. Canva content and visual direction will be agreed before the first screen is rebuilt; the first resident screen will then be reviewed before the rest of the journey is implemented.
@@ -65,7 +65,7 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 - Supplemental visual source: earlier resident-only UI set, only where it fills a genuine gap.
 - Canonical demonstration: Shanti Apartments parking-area water leak; resident corrects that it began the day before yesterday; coordinator assigns Maintenance and posts progress; responder resolves it; resident sees the same issue history.
 - User roles: resident, coordinator, responder. A resident sees only their own reports, a coordinator sees their community queue, and a responder sees issues assigned to them.
-- Voice: guided browser speech with transcript preview and correction on the review step; the browser handles microphone permission, and audio is not sent to the Case Story API.
+- Voice: guided browser speech with transcript preview and correction on the review step; the browser handles microphone permission, and audio is not sent to the Apni Baat API.
 - Local database reset: only the project's demo database/volume, after a verified backup. No other Docker data is in scope.
 - No deployment, hosted services, remote GitHub workflow operations, or GitHub Actions.
 
@@ -106,3 +106,4 @@ This plan tracks the recovery in reviewable milestones. Canva content and visual
 | 2026-11-29 | Screen layout and Canva consistency pass | On issue details, show team actions below the heading on mobile, and render a sidebar only when the active role has actions. Removed the empty `db/` duplicate. Frontend production build and full browser journey pass; the temporary visual-review fixture was removed and the project database is empty. Staged Canva story corrections on slides 2–8 in transaction `695203910297320348`; visually compared slides 2, 3, 5, 6, 7, and 8 with their saved versions, and slide 4 had been visually checked earlier. Slide 1 remains unchanged; its temporary preview expired. No Canva changes were saved. Screen-reader, live microphone, and user review/approval of the design remain open. |
 | 2026-11-29 | Migration folder ownership | Moved the checked-in SQL migrations into `backend/migrations/`, updated the runner, Dockerfile, and planning docs. Rebuilt the backend; startup completed, and PostgreSQL confirms the `issues` table and `started_on` column exist. All 13 backend tests, the full browser journey, frontend build, and Compose configuration pass. Temporary test records were removed. |
 | 2026-11-29 | Public landing page | Added a single-screen public introduction with one sign-up action, a sign-in link, the existing Mitra illustration, and the established Canva palette. `/signup` opens the existing account form in create-account mode; `/login` opens sign-in. The frontend build passes and the browser showed the desktop landing and signup screens. The Playwright Edge launch failed once in the sandbox; rerunning with local browser access passed the complete journey. Canva remains unchanged: the slide 2 wording trial fit its frame but was canceled, and the slide 3 preview link returned an invalid-signature page. |
+| 2026-11-29 | Product rename | Selected Apni Baat; updated application branding, API metadata, documentation, and end-to-end accessibility labels. The frontend production build, all 13 backend unit tests, and Compose configuration pass. Aarsh will verify live microphone transcription locally. |

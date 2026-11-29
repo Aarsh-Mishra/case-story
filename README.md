@@ -1,6 +1,6 @@
-# Case Story
+# Apni Baat
 
-Case Story is a shared issue desk for apartment societies, housing groups, and village communities. Residents can report everyday community problems by speaking in Hindi, Hinglish, or English. The responsible coordinator and responder manage that same issue record, assign ownership, and post updates residents can follow.
+Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities. Residents can report everyday community problems by speaking in Hindi, Hinglish, or English. The responsible coordinator and responder manage that same issue record, assign ownership, and post updates residents can follow.
 
 The product is designed around one clear loop: **report → review and correct → share with the community team → track progress → see resolution**. Voice is central to how residents explain and correct an issue. Team members use simple queue and status controls so the whole workflow stays easy to follow.
 
@@ -13,7 +13,7 @@ The prototype will demonstrate one complete resident-to-team workflow in a ficti
 3. A coordinator sees the issue in the team queue, assigns it, and posts a progress update.
 4. A responder updates the issue, and the resident sees the same record marked resolved with a short completion note.
 
-The demo uses an illustrative apartment maintenance issue. It does not define the product's full range of community issues. Case Story works as a standalone community product; it has no government or municipal integration. The prototype does not include a public feed of residents' reports.
+The demo uses an illustrative apartment maintenance issue. It does not define the product's full range of community issues. Apni Baat works as a standalone community product; it has no government or municipal integration. The prototype does not include a public feed of residents' reports.
 
 ## Planning documents
 

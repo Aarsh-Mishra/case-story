@@ -110,9 +110,9 @@ function TopBar({ story }: { story: Story }) {
   return (
     <header className="border-b border-case-line bg-case-paper">
       <div className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
-        <Link className="flex items-center gap-2.5 rounded font-bold tracking-tight text-case-ink transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/issues" aria-label="Case Story home">
-          <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">cs</span>
-          <span>case story</span>
+        <Link className="flex items-center gap-2.5 rounded font-bold tracking-tight text-case-ink transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" to="/issues" aria-label="Apni Baat home">
+          <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
+          <span>apni baat</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-5">
           {story.community && (story.communities.length > 1

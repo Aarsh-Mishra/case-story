@@ -9,7 +9,7 @@
 - **Database:** PostgreSQL with checked-in SQL migrations in `backend/migrations/`.
 - **Authentication:** Argon2id password hashes and a signed 24-hour JWT in an HttpOnly, SameSite cookie. Cookies are Secure in production.
 - **Logging:** structlog JSON logs include request ID, method, route template, status, and duration. Do not log passwords, cookies, tokens, invitation codes, speech, issue text, or precise locations.
-- **Voice:** Browser speech recognition and read-back. The report step is voice-only; residents can correct the transcript and details on the review step. No audio is sent to the Case Story API.
+- **Voice:** Browser speech recognition and read-back. The report step is voice-only; residents can correct the transcript and details on the review step. No audio is sent to the Apni Baat API.
 - **Local startup:** Docker Compose runs PostgreSQL, backend, and frontend. No paid AI key is needed.
 
 ## Repository structure
