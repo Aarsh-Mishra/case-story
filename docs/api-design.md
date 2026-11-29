@@ -110,7 +110,7 @@ Create a report after resident read-back and explicit confirmation. The confirme
 ```json
 {
   "description": "Water pressure has been low since the day before yesterday.",
-  "language": "Hinglish",
+  "language": "Hindi",
   "shareWithCommunityTeam": true
 }
 ```

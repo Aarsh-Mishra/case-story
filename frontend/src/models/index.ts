@@ -1,5 +1,5 @@
 export type Role = 'resident' | 'coordinator' | 'responder';
-export type ReportLanguage = 'Hindi' | 'Hinglish' | 'English';
+export type ReportLanguage = 'Hindi' | 'English';
 export type ReportStep = 'report' | 'review';
 export type IssueStatus = 'submitted' | 'acknowledged' | 'in_progress' | 'needs_info' | 'resolved';
 export type IssueCategory = 'water_supply' | 'cleaning_waste' | 'electrical_lighting' | 'lift_maintenance' | 'general_repair' | 'other';
@@ -61,7 +61,7 @@ export interface Issue {
   description: string;
   location: string;
   startedOn: string | null;
-  language: ReportLanguage;
+  language: string;
   status: IssueStatus;
   assignedResponderMembershipId: string | null;
   createdAt: string;

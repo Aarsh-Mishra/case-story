@@ -17,7 +17,7 @@ A new eight-slide responsive design was generated from the finalized scope and t
 
 1. Resident sign-up/community invitation-code join.
 2. Resident home with only their own issues and statuses.
-3. Voice report in Hindi, Hinglish, or English.
+3. Voice report with Hindi or English recognition settings; natural mixed Hindi-English speech may be used with the closer locale selected.
 4. Read-back, spoken correction, and confirmation to share with the community team.
 5. Resident issue timeline and team updates.
 6. Coordinator queue on laptop and mobile.
@@ -39,7 +39,7 @@ The six-slide responsive set is available in Canva as a **draft**: [Open Case St
 
 The presentation uses the female Mitra reference. Treat it as a visual starting point, not an approved implementation spec. It has no community create/join flow, resident issue timeline, coordinator queue, assignment controls, responder view, or shared status history. The review page's “submit” wording should become “Share with my community team,” and its consent should make that sharing clear. The receipt includes a stale-looking 2024 date. The product should not be presented as a government portal.
 
-Use Hindi, Hinglish, and English as the intended prototype language options. Keep the language control simple and avoid promising reliable mixed-language recognition until it has been tested.
+Use Hindi and English as the selectable recognition options. Residents may speak in naturally mixed Hindi and English, but the browser has no dedicated Hinglish locale, so avoid promising reliable code-switching until it has been tested.
 
 ## Additional screens needed for the shared issue desk
 

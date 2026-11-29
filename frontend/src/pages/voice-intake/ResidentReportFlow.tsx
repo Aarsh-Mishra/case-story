@@ -161,10 +161,10 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
           <div><strong className="block text-sm">Mitra</strong><span className="text-xs text-case-muted">Your community helper</span></div>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">What needs attention?</h1>
-        <p className="mb-3 mt-1 text-sm text-case-muted">Speak in Hindi, Hinglish, or English. Your browser may process speech to create a transcript.</p>
+        <p className="mb-3 mt-1 text-sm text-case-muted">Speak in Hindi or English. Your browser may process speech to create a transcript.</p>
 
         <div role="group" className="mb-3 inline-flex gap-1 rounded-full border border-case-line bg-case-canvas p-1" aria-label="Choose your language">
-          {(['Hindi', 'Hinglish', 'English'] as const).map((language) => <button
+          {(['Hindi', 'English'] as const).map((language) => <button
             key={language}
             type="button"
             className={`rounded-full px-3 py-2 text-xs transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none ${draft.language === language ? 'bg-case-coral font-semibold text-white' : 'text-case-muted'}`}
@@ -184,7 +184,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
           {voiceError && <p className="text-sm text-red-700" role="alert">{voiceError}</p>}
           {transcriptNotice && <p className="text-center text-sm text-case-muted" role="status">{transcriptNotice}</p>}
           {draft.description && <p className="rounded-lg bg-case-canvas p-4 text-sm leading-6" aria-live="polite"><span className="mb-1 block text-xs font-semibold text-case-muted">Transcript</span>{draft.description}</p>}
-          <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy || !draft.description.trim()}>{busy ? 'Please wait…' : 'Continue to review'} <span aria-hidden="true">→</span></button>
+          <button className="mx-auto flex min-h-12 w-full max-w-sm items-center justify-center gap-3 rounded-lg bg-case-coral px-4 text-center text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy || !draft.description.trim()}><span>{busy ? 'Please wait…' : 'Continue to review'}</span><span aria-hidden="true">→</span></button>
         </form>
     </section> : <div>
       <form className="space-y-3 sm:space-y-4" onSubmit={(event) => { event.preventDefault(); onShare(); }}>

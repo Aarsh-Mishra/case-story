@@ -12,7 +12,7 @@ const emptyDraft: ReportDraft = {
   description: '',
   location: '',
   startedOn: '',
-  language: 'Hinglish',
+  language: 'English',
 };
 
 export function useCaseStory() {
@@ -285,7 +285,7 @@ function isEmptyDraft(draft: ReportDraft) {
     && !draft.location.trim()
     && !draft.startedOn
     && draft.category === 'other'
-    && draft.language === 'Hinglish';
+    && draft.language === 'English';
 }
 
 export type CaseStory = ReturnType<typeof useCaseStory>;

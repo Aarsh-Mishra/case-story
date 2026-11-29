@@ -1,6 +1,6 @@
 # Apni Baat
 
-Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities. Residents can report everyday community problems by speaking in Hindi, Hinglish, or English. The responsible coordinator and responder manage that same issue record, assign ownership, and post updates residents can follow.
+Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities. Residents can report everyday community problems by speaking in Hindi, English, or naturally mixed Hindi-English. They choose Hindi or English as the browser's recognition language. The responsible coordinator and responder manage that same issue record, assign ownership, and post updates residents can follow.
 
 The product is designed around one clear loop: **report → review and correct → share with the community team → track progress → see resolution**. Voice is central to how residents explain and correct an issue. Team members use simple queue and status controls so the whole workflow stays easy to follow.
 

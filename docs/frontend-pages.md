@@ -36,7 +36,7 @@
 
 ### Resident view
 
-One Mitra greeting, one action (“Tell Mitra what needs attention”), Hindi/Hinglish/English choice, and a short list of the resident's own recent issues with current status. No public issue feed.
+One Mitra greeting, one action (“Tell Mitra what needs attention”), a Hindi or English recognition choice, and a short list of the resident's own recent issues with current status. A resident may speak mixed Hindi and English while choosing the closer locale. No public issue feed.
 
 **API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?limit=5`.
 
@@ -125,7 +125,7 @@ Show assigned issues and their current status, with a direct open action.
 - Keep a visible next step without horizontal scrolling or dense tables on mobile.
 - Confirm that the same issue status and timeline appear to the reporter and authorized team.
 - Check each role cannot see screens, actions, or records it is not authorized to access.
-- Test Hindi, Hinglish, English, long issue summaries, microphone denied/unsupported, empty queues, retry after failure, and status updates.
+- Test Hindi and English locale choices, mixed Hindi-English speech, long issue summaries, microphone denied/unsupported, empty queues, retry after failure, and status updates.
 - Screen readers announce labels, listening state, issue status changes, validation errors, and successful updates.
 
 ## Page 0 — Public landing

@@ -40,6 +40,8 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(residentPage.getByRole('heading', { name: 'What needs attention?' })).toBeVisible();
     await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(residentPage.getByRole('group', { name: 'Choose your language' })).toBeVisible();
+    await expect(residentPage.getByRole('group', { name: 'Choose your language' }).getByRole('button')).toHaveCount(2);
+    await expect(residentPage.getByRole('button', { name: 'Hinglish' })).toHaveCount(0);
     await expect(residentPage.getByRole('button', { name: /Back to home/ })).toHaveCount(0);
     await residentPage.getByRole('link', { name: 'Home' }).focus();
     await residentPage.keyboard.press('Tab');
@@ -47,8 +49,6 @@ test('resident shares one issue and follows it through team resolution', async (
     await residentPage.keyboard.press('Tab');
     await expect(residentPage.getByRole('button', { name: 'Hindi' })).toBeFocused();
     await expect(residentPage.getByRole('button', { name: 'Hindi' })).toHaveCSS('outline-style', 'solid');
-    await residentPage.keyboard.press('Tab');
-    await expect(residentPage.getByRole('button', { name: 'Hinglish' })).toBeFocused();
     await residentPage.keyboard.press('Tab');
     await expect(residentPage.getByRole('button', { name: 'English' })).toBeFocused();
     await expectNoHorizontalOverflow(residentPage);

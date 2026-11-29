@@ -10,7 +10,7 @@ const storagePrefix = 'apni-baat-report-draft:';
 const categories: IssueCategory[] = [
   'water_supply', 'cleaning_waste', 'electrical_lighting', 'lift_maintenance', 'general_repair', 'other',
 ];
-const languages: ReportLanguage[] = ['Hindi', 'Hinglish', 'English'];
+const languages: ReportLanguage[] = ['Hindi', 'English'];
 
 export function readReportDraft(userId: string, communityId: string): SavedReportDraft | null {
   const key = storagePrefix + userId;
@@ -19,6 +19,8 @@ export function readReportDraft(userId: string, communityId: string): SavedRepor
     if (!value) return null;
 
     const saved = JSON.parse(value) as SavedReportDraft;
+    const savedLanguage = (saved?.draft as unknown as { language?: string } | undefined)?.language;
+    if (saved?.draft && savedLanguage === 'Hinglish') saved.draft.language = 'English';
     if (saved.communityId !== communityId || !isSavedDraft(saved)) {
       sessionStorage.removeItem(key);
       return null;

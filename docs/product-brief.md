@@ -27,7 +27,7 @@ The resident and the responsible community team work from the same issue record.
 ## Main workflow
 
 1. A person signs up or signs in, then creates a community or joins one using an invitation code.
-2. A resident tells Mitra what needs attention in Hindi, Hinglish, or English. The browser creates a transcript that the resident can correct during review before sharing.
+2. A resident tells Mitra what needs attention in Hindi, English, or naturally mixed Hindi-English. The resident chooses Hindi or English as the browser recognition locale; the browser creates a transcript that the resident can correct before sharing.
 3. The resident may add an issue type, building or area, landmark, or the date the problem began during review; these details are optional. The app separately records when the report was submitted.
 4. Apni Baat reads back a short summary. The resident reviews and corrects the transcript and details, then confirms sharing with the community's responsible team.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
@@ -45,7 +45,7 @@ The main voice-first task is how residents report and correct an issue. Coordina
 - A coordinator issue queue with filtering by status, assignment to a community responder, and status updates.
 - A responder view of assigned issues with a short progress or completion update.
 - A resident issue detail page with the current status and chronological update history.
-- Hindi, Hinglish, and English as the intended prototype language options. The report step is voice-only; unsupported browsers must explain the limitation. Mixed-language recognition quality must be tested before being promised.
+- Hindi and English as the prototype recognition options. Residents may speak mixed Hindi-English, but the browser has no dedicated Hinglish locale. The report step is voice-only; unsupported browsers must explain the limitation.
 - A responsive resident experience for mobile and a clean queue/detail experience for laptop and mobile.
 - A fictional apartment community and one end-to-end demo issue, from spoken report through a manager update to resolution.
 
