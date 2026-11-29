@@ -4,11 +4,19 @@ import { issueCategoryLabel, type IssueCategory, type ReportDraft, type ReportSt
 
 const issueCategories: Array<[IssueCategory, string]> = Object.entries(issueCategoryLabel) as Array<[IssueCategory, string]>;
 
+interface SpeechRecognitionResultLike extends ArrayLike<{ transcript: string }> {
+  isFinal: boolean;
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
 interface SpeechRecognitionLike {
   lang: string;
   interimResults: boolean;
   maxAlternatives: number;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -33,6 +41,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const recognizerRef = useRef<SpeechRecognitionLike | null>(null);
+  const descriptionAtStartRef = useRef('');
   const speechWindow = window as SpeechRecognitionWindow;
   const SpeechRecognitionCtor = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
 
@@ -54,14 +63,19 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
 
     const recognizer = new SpeechRecognitionCtor();
     recognizerRef.current = recognizer;
+    descriptionAtStartRef.current = draft.description.trim();
     recognizer.lang = draft.language === 'Hindi' ? 'hi-IN' : 'en-IN';
     recognizer.interimResults = false;
     recognizer.maxAlternatives = 1;
     recognizer.onresult = (event) => {
-      const spokenText = event.results[0]?.[0]?.transcript?.trim();
-      if (spokenText) setDraft((current) => ({
+      const spokenText = Array.from(event.results, (result) => result[0]?.transcript.trim())
+        .filter((text): text is string => Boolean(text))
+        .join(' ');
+      if (!spokenText) return;
+
+      setDraft((current) => ({
         ...current,
-        description: `${current.description}${current.description ? ' ' : ''}${spokenText}`,
+        description: [descriptionAtStartRef.current, spokenText].filter(Boolean).join(' '),
       }));
     };
     recognizer.onerror = () => {
