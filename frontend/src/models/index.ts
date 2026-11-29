@@ -39,6 +39,7 @@ export interface ReportDraft {
   title: string;
   description: string;
   location: string;
+  startedOn: string;
   language: ReportLanguage;
 }
 
@@ -59,6 +60,7 @@ export interface Issue {
   title: string;
   description: string;
   location: string;
+  startedOn: string | null;
   language: ReportLanguage;
   status: IssueStatus;
   assignedResponderMembershipId: string | null;

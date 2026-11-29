@@ -21,7 +21,7 @@ export function IssueDetail({ issue, role, members, busy, onAssign, onStatus, on
       <article>
         <div className="flex flex-wrap items-start gap-3 border-b border-case-line pb-5">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green-50 text-2xl text-green-800">≈</span>
-          <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-xl font-semibold">{issue.title}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location}</p>{role === 'coordinator' && assignedMember && <p className="mt-1 text-xs text-case-muted">Assigned to {assignedMember.label}</p>}</div>
+          <div className="min-w-0 flex-1"><p className="text-xs text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-xl font-semibold">{issue.title}</h1><p className="mt-1 text-sm text-case-muted">⌖ {issue.location}</p>{issue.startedOn && <p className="mt-1 text-xs text-case-muted">Started {formatDate(issue.startedOn)}</p>}{role === 'coordinator' && assignedMember && <p className="mt-1 text-xs text-case-muted">Assigned to {assignedMember.label}</p>}</div>
           <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
         </div>
         <section className="border-b border-case-line py-5"><h2 className="mb-2 text-sm font-semibold">What was reported</h2><p className="text-sm leading-6 text-case-muted">{issue.description}</p></section>
@@ -56,7 +56,7 @@ const statusColor = {
 };
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatDateTime(value: string) {

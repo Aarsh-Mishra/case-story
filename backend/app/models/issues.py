@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 from typing import Literal
 from uuid import UUID
@@ -29,6 +29,7 @@ class IssueReportRequest(ApiModel):
     title: str = Field(min_length=4, max_length=120)
     description: str = Field(min_length=4, max_length=1200)
     location: str = Field(min_length=2, max_length=180)
+    started_on: date | None = None
     language: Literal['Hindi', 'Hinglish', 'English']
     share_with_community_team: Literal[True]
 
@@ -65,6 +66,7 @@ class IssueRead(ApiModel):
     title: str
     description: str
     location: str
+    started_on: date | None
     language: str
     status: IssueStatus
     created_at: datetime

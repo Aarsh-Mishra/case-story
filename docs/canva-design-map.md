@@ -35,8 +35,8 @@ The saved working copy has story mismatches: the review slide changes the parkin
 | 1 | Join community; sign in or create account | Auth and community entry | Any user / `auth`, `communities` | Keep account entry short; joining must show the community and granted role before acceptance. |
 | 2 | Resident home with private issue list | Workspace home | Resident / `issues` | Show only the current resident's issues and one prominent report action. |
 | 3 | Tell Mitra what needs attention | Voice-led report | Resident / `voice-intake` | Support Hindi, Hinglish, English, listening/stopped states, and a transcript preview. State that the resident should review the transcript; do not imply speech understanding or generated follow-up questions. The browser handles its own microphone permission. |
-| 4 | Review issue and share with community team | Review and confirm | Resident / `voice-intake`, `issues` | Use “Water leak in parking area,” preserve “started the day before yesterday,” and let the resident correct details before explicit sharing. |
-| 5 | Follow the issue through team updates | Issue detail and timeline | Resident / `issues` | Reuse the same issue, parking location, status history, and chronological timestamps as the team views. |
+| 4 | Review issue and share with community team | Review and confirm | Resident / `voice-intake`, `issues` | Use “Water leak in parking area,” let the resident correct the optional start date and location, then require explicit sharing. |
+| 5 | Follow the issue through team updates | Issue detail and timeline | Resident / `issues` | Reuse the same issue, location, known start date, status history, and chronological timestamps as the team views. |
 | 6 | Coordinator issue queue | Team queue | Coordinator / `issues` | Functional status filters; concise list; no dashboard metrics or resident-wide feed. |
 | 7 | Assign, set status, and update residents | Issue management detail | Coordinator / `issues` | Assign Maintenance and post a reporter-visible progress update. |
 | 8 | Responder assigned work and resolution | Assigned issue detail | Responder / `issues` | Show only assigned work; add a progress update and resolution note to the same timeline. |
@@ -44,7 +44,7 @@ The saved working copy has story mismatches: the review slide changes the parkin
 ## Coherent story to use after copy review
 
 1. Resident speaks: “Hamare parking area mein paani leak ho raha hai.” Browser speech recognition produces a transcript; Mitra does not interpret it or ask generated questions.
-2. On review, the resident confirms “Water leak in parking area,” the parking-area landmark, and “Started the day before yesterday,” then explicitly shares it.
+2. On review, the resident confirms “Water leak in parking area,” the parking-area landmark, and a start date two days earlier, then explicitly shares it. If the resident is unsure, the date stays blank rather than being guessed.
 3. The resident, coordinator, and responder all see the same issue and location. Example timeline labels are chronological: Submitted, Today 9:15 AM; In progress, Today 10:40 AM; Resolved, Today 11:30 AM.
 4. Coordinator assigns the issue to the Maintenance responder and posts: “Our maintenance team is on-site and inspecting.”
 5. Responder posts progress (“Pump replaced. Monitoring for 30 minutes.”), then resolves it with “Leak stopped. Area dry and clear.” The resident sees both updates and the same resolved status.

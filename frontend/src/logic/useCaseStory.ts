@@ -10,6 +10,7 @@ const emptyDraft: ReportDraft = {
   title: '',
   description: '',
   location: '',
+  startedOn: '',
   language: 'Hinglish',
 };
 

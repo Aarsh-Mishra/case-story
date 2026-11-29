@@ -87,7 +87,8 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
   const readBack = () => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const summary = `${draft.title || 'Community issue'}. ${draft.description}. Location: ${draft.location}.`;
+    const startedOn = draft.startedOn ? ` Started on ${formatDate(draft.startedOn)}.` : '';
+    const summary = `${draft.title || 'Community issue'}. ${draft.description}. Location: ${draft.location}.${startedOn}`;
     const utterance = new SpeechSynthesisUtterance(summary);
     utterance.lang = draft.language === 'Hindi' ? 'hi-IN' : 'en-IN';
     window.speechSynthesis.speak(utterance);
@@ -144,15 +145,16 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, bu
           <button className="flex min-h-12 w-full items-center justify-between rounded-lg bg-case-coral px-4 text-sm font-semibold text-white transition duration-150 hover:bg-orange-700 active:scale-[0.99] disabled:opacity-60 motion-reduce:transition-none" disabled={busy || !draft.description.trim()}>{busy ? 'Please wait…' : 'Continue to review'} <span aria-hidden="true">→</span></button>
         </form>
     </section> : <div>
-      <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); onShare(); }}>
-        <div className="mb-5">
+      <form className="space-y-3 sm:space-y-4" onSubmit={(event) => { event.preventDefault(); onShare(); }}>
+        <div className="mb-3 sm:mb-5">
           <h1 className="text-3xl font-semibold tracking-tight">Review and share</h1>
         </div>
-        <section className="space-y-4 rounded-2xl border border-case-line bg-case-paper p-5 shadow-sm sm:p-7" aria-label="Review your issue">
-          <label className="block text-sm font-semibold">What happened?<textarea className="mt-2 min-h-24 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal leading-6 focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" rows={3} maxLength={1200} value={draft.description} onChange={(event) => update('description', event.target.value)} required /></label>
-          <label className="block text-sm font-semibold">Short title<input className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" value={draft.title} onChange={(event) => update('title', event.target.value)} required minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
-          <label className="block text-sm font-semibold">Where is it?<input className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" value={draft.location} onChange={(event) => update('location', event.target.value)} required maxLength={180} placeholder="Area or nearby landmark" /></label>
-          <label className="block text-sm font-semibold">Issue type<select className="mt-2 w-full rounded-lg border border-case-line bg-white p-3 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20" value={draft.category} onChange={(event) => update('category', event.target.value as IssueCategory)}>{issueCategories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <section className="space-y-3 rounded-2xl border border-case-line bg-case-paper p-4 shadow-sm sm:space-y-4 sm:p-7" aria-label="Review your issue">
+          <label className="block text-sm font-semibold">What happened?<textarea className="mt-1.5 min-h-20 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal leading-6 focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:min-h-24 sm:p-3" rows={2} maxLength={1200} value={draft.description} onChange={(event) => update('description', event.target.value)} required /></label>
+          <label className="block text-sm font-semibold">Short title<input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.title} onChange={(event) => update('title', event.target.value)} required minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>
+          <label className="block text-sm font-semibold">Where is it?<input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.location} onChange={(event) => update('location', event.target.value)} required maxLength={180} placeholder="Area or nearby landmark" /></label>
+          <label className="block text-sm font-semibold"><span className="flex items-center justify-between">When did it start?<span className="text-xs font-normal text-case-muted">Optional if unsure</span></span><input className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" type="date" max={dateInputValue(new Date())} value={draft.startedOn} onChange={(event) => update('startedOn', event.target.value)} /></label>
+          <label className="block text-sm font-semibold">Issue type<select className="mt-1.5 w-full rounded-lg border border-case-line bg-white p-2.5 text-sm font-normal focus:border-case-coral focus:outline-none focus:ring-2 focus:ring-case-coral/20 sm:mt-2 sm:p-3" value={draft.category} onChange={(event) => update('category', event.target.value as IssueCategory)}>{issueCategories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           <button type="button" className="text-sm font-semibold text-green-800 transition-colors hover:text-green-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral" onClick={readBack}>Hear report</button>
           <p className="border-t border-case-line pt-3 text-xs text-case-muted">Only your community team will see this report.</p>
         </section>
@@ -169,4 +171,12 @@ function MicrophoneIcon() {
     <rect x="9" y="2" width="6" height="12" rx="3" />
     <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
   </svg>;
+}
+
+function formatDate(value: string) {
+  return new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function dateInputValue(value: Date) {
+  return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'), String(value.getDate()).padStart(2, '0')].join('-');
 }

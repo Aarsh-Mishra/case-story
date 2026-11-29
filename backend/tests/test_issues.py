@@ -23,12 +23,15 @@ class IssueModelTests(unittest.TestCase):
             'title': 'Water leak near parking',
             'description': 'Water is leaking near the parking area.',
             'location': 'Parking area, near gate',
+            'startedOn': '2026-11-27',
             'language': 'Hinglish',
             'shareWithCommunityTeam': True,
         })
 
         self.assertTrue(report.share_with_community_team)
+        self.assertEqual(report.started_on.isoformat(), '2026-11-27')
         self.assertIn('shareWithCommunityTeam', report.model_dump(by_alias=True))
+        self.assertIn('startedOn', report.model_dump(by_alias=True))
 
     def test_issue_report_rejects_missing_consent_and_extra_fields(self):
         report = {
@@ -43,6 +46,19 @@ class IssueModelTests(unittest.TestCase):
             IssueReportRequest.model_validate(report)
         with self.assertRaises(ValidationError):
             IssueMessageRequest.model_validate({'message': 'Team is checking the line.', 'privateData': 'email'})
+
+    def test_issue_report_allows_an_unknown_start_date(self):
+        report = IssueReportRequest.model_validate({
+            'category': 'water_supply',
+            'title': 'Water leak near parking',
+            'description': 'Water is leaking near the parking area.',
+            'location': 'Parking area, near gate',
+            'startedOn': None,
+            'language': 'Hinglish',
+            'shareWithCommunityTeam': True,
+        })
+
+        self.assertIsNone(report.started_on)
 
     def test_issue_messages_cannot_be_blank(self):
         with self.assertRaises(ValidationError):
@@ -107,6 +123,7 @@ class IssueModelTests(unittest.TestCase):
         self.assertEqual(request_schema, '#/components/schemas/IssueReportRequest')
         self.assertIn('shareWithCommunityTeam', schemas['IssueReportRequest']['properties'])
         self.assertIn('communityId', schemas['IssueRead']['properties'])
+        self.assertIn('startedOn', schemas['IssueRead']['properties'])
 
 
 if __name__ == '__main__':

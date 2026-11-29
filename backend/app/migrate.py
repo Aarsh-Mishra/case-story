@@ -6,9 +6,10 @@ from .infrastructure.database import database_url
 
 
 def main() -> None:
-    migration = Path(__file__).resolve().parents[2] / 'database' / 'migrations' / '0001_init.sql'
+    migrations = Path(__file__).resolve().parents[2] / 'database' / 'migrations'
     with psycopg.connect(database_url) as connection:
-        connection.execute(migration.read_text(encoding='utf-8'))
+        for migration in sorted(migrations.glob('*.sql')):
+            connection.execute(migration.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

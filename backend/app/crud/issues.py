@@ -60,8 +60,8 @@ def create_issue(report: dict, community_id: str, reporter_membership_id: str) -
                 '''
                 INSERT INTO issues (
                     community_id, reporter_membership_id, category, title,
-                    description, location, language
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    description, location, started_on, language
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING *
                 ''',
                 (
@@ -71,6 +71,7 @@ def create_issue(report: dict, community_id: str, reporter_membership_id: str) -
                     report['title'],
                     report['description'],
                     report['location'],
+                    report['started_on'],
                     report['language'],
                 ),
             )
