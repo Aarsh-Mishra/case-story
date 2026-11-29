@@ -9,6 +9,8 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .infrastructure.database import pool
 from .infrastructure.errors import add_error_handlers
@@ -21,7 +23,19 @@ from .router.issues import router as issues_router
 
 configure_logging()
 logger = structlog.get_logger(__name__)
-web_origin = os.getenv('WEB_ORIGIN', 'http://localhost:5173')
+web_origin = os.getenv('WEB_ORIGIN') or os.getenv('RENDER_EXTERNAL_URL') or 'http://localhost:5173'
+
+
+class FrontendFiles(StaticFiles):
+    """Serve the built single-page frontend and its client-side routes."""
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as error:
+            if error.status_code != 404 or path == 'health' or path.startswith('api/'):
+                raise
+            return await super().get_response('index.html', scope)
 
 
 @asynccontextmanager
@@ -85,11 +99,15 @@ def health():
     return {'status': 'ok'}
 
 
+if os.getenv('SERVE_FRONTEND') == '1':
+    app.mount('/', FrontendFiles(directory='/app/frontend-dist', html=True), name='frontend')
+
+
 if __name__ == '__main__':
     uvicorn.run(
         'backend.app.main:app',
         host='0.0.0.0',
-        port=int(os.getenv('API_PORT', '3000')),
+        port=int(os.getenv('PORT', os.getenv('API_PORT', '3000'))),
         reload=os.getenv('API_RELOAD') == '1',
         log_config=None,
         access_log=False,

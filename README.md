@@ -39,8 +39,10 @@ To run the browser journey locally, start the Compose app, then run `npm ci` and
 
 Hindi and English real-microphone transcription have been confirmed by the user in their local browser. Browser support and recognition quality can vary.
 
+For the optional free hosted demo, see the [deployment guide](docs/deployment.md). The checked-in Render setup generates a production JWT secret and uses Neon for PostgreSQL; hosted deployment is separate from local Docker Compose.
+
 ## Hackathon submission
 
 Round 2 requires a public GitHub repository that starts with Docker Compose and no secret AI key, a public or unlisted demo video of up to three minutes, and a PDF pitch deck. A live link is optional. The participant dashboard lists the submission deadline as **30 November at 11:59 pm** and allows one final submission. Check the dashboard for submission steps.
 
-This repository is public under Aarsh Mishra's personal GitHub account. GitHub Actions are intentionally not used. Deployment and hosted services are outside the local implementation scope. Canva designs remain drafts and are not this submission's screen specification.
+This repository is public under Aarsh Mishra's personal GitHub account. GitHub Actions are intentionally not used. The hosted demo setup is optional and separate from the local Compose workflow. Canva designs remain drafts and are not this submission's screen specification.

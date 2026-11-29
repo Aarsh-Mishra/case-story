@@ -1,6 +1,6 @@
 # Final product decisions and implementation choices
 
-This file records the settled product scope and current local implementation choices. Deployment and hosted services are not approved by this document.
+This file records the settled product scope and implementation choices. Optional deployment setup is documented separately; creating live hosted services requires a final user review.
 
 ## Finalized product scope
 
@@ -17,7 +17,7 @@ This file records the settled product scope and current local implementation cho
 | Integrations | Apni Baat is a standalone product. It does not depend on government or municipal systems, and the prototype does not submit issues to them. |
 | Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report through team assignment/update to a visible resolution. The demo issue is illustrative only. |
 | Simplicity | Keep the prototype to the complete resident-to-team loop. No public feed, analytics dashboard, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
-| Code approval | Aarsh approved local app code, migrations, and Docker Compose on 28 November 2026. Deployment and hosted/live services remain outside that approval. |
+| Code approval | Aarsh approved local app code, migrations, and Docker Compose on 28 November 2026. Deployment preparation is now in scope; the live service has not yet been created. |
 
 ## Confirmed technical requirements
 
@@ -56,4 +56,4 @@ Browser speech recognition is the prototype approach. The report step is voice-o
 - A public board exposing residents' reports to all community members.
 - Legal case intake, police workflows, payments, access control, analytics, and emergency dispatch.
 - A large generic role/permission engine or microservice architecture.
-- Deployment or hosted services without separate approval.
+- Creating or publishing a live hosted service before the final configuration review.

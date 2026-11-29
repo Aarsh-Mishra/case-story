@@ -13,10 +13,11 @@ This folder explains the broad product vision and the narrower, implemented Roun
 7. [Frontend and page flows](frontend-pages.md) — resident, coordinator, and responder screens with responsive behavior and API calls.
 8. [Canva design references](canva-designs.md) — existing female Mitra designs and community-team references.
 9. [Voice technology research](voice-research.md) — browser speech, language support, consent, privacy, and recommendation.
+10. [Free demo deployment](deployment.md) — Render and Neon setup, generated secrets, and free-tier limits.
 
 ## Approval boundary
 
-These documents describe the current local prototype and broader product direction. Local app implementation is complete. Deployment and hosted services are outside the current scope.
+These documents describe the current prototype and broader product direction. Local app implementation is complete; optional free deployment preparation is documented in [the deployment guide](deployment.md).
 
 ## Source design rule
 

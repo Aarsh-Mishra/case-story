@@ -1,6 +1,6 @@
 # Implementation plan — local prototype
 
-**Status: Round 2 local implementation complete.** The broader product scope is in [Product brief](product-brief.md). Deployment and hosted services are outside this prototype.
+**Status: Round 2 implementation complete.** The broader product scope is in [Product brief](product-brief.md). Optional free hosting is documented in [Deployment](deployment.md).
 
 ## Stack
 
@@ -64,4 +64,4 @@ The layered frontend and backend, Compose startup, account/community flows, resi
 
 ## Out of scope
 
-No government integration, public report feed, payments, photos, GPS, notifications, analytics, social login, password reset, WebSockets, AI-provider key requirement, deployment, or microservices.
+No government integration, public report feed, payments, photos, GPS, notifications, analytics, social login, password reset, WebSockets, AI-provider key requirement, or microservices. The optional demo host does not expand the product scope.

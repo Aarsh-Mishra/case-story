@@ -1,6 +1,6 @@
 # Apni Baat — finalized product scope
 
-**Scope status:** The product vision is broader than the completed Round 2 prototype. The prototype demonstrates one resident-to-team issue journey; deployment and hosted services are out of scope.
+**Scope status:** The product vision is broader than the completed Round 2 prototype. The prototype demonstrates one resident-to-team issue journey; optional hosting is a separate delivery step.
 
 ## Product in one sentence
 

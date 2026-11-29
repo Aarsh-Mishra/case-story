@@ -1,0 +1,16 @@
+# Deploys one same-origin web service; Neon supplies the external PostgreSQL URL.
+services:
+  - type: web
+    name: apni-baat
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.deploy
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
