@@ -41,7 +41,7 @@ This file records the settled product scope and current local implementation cho
 | Auth transport | JWT in an `HttpOnly`, `Secure`, `SameSite` cookie | Keeps the token out of ordinary browser JavaScript while honoring the 24-hour expiry. |
 | Passwords | Argon2id password hashes | Store no plain-text or reversibly encrypted passwords. |
 | Logging | structlog configured once for JSON output | Add request ID, route template, status, and duration without personal report data. |
-| Structure | Top-level `frontend/` and `backend/`; `database/migrations/` | Clear separation with familiar folder names and no npm workspaces. |
+| Structure | Top-level `frontend/` and `backend/`; SQL migrations in `backend/migrations/` | Keep backend startup code and the schema changes it applies together, with no npm workspaces. |
 | Local launch | Docker Compose starts app and PostgreSQL without AI-provider secrets | Satisfies the supplied hackathon launch rule. |
 
 ## Remaining design and release work

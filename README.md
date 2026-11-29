@@ -19,7 +19,7 @@ The demo uses an illustrative apartment maintenance issue. It does not define th
 
 Start with [the product and implementation planning pack](docs/README.md). It contains the finalized product scope, decisions, proposed architecture, API contracts, page-by-page API calls, voice notes, and Canva design references. All application routes are planned under `/api/v1`; breaking API changes would use a new major path such as `/api/v2`.
 
-The selected stack is React, TypeScript, Vite, Tailwind, and React Router in `frontend/`; Python, FastAPI, and Pydantic in `backend/`; PostgreSQL and SQL migrations in `database/`; and Docker Compose. The backend uses Argon2id passwords, a 24-hour JWT cookie, and structured JSON logs. The Canva deck remains a draft; its content and the design map need review before the screens are treated as final. The staged recovery is tracked in [the recovery plan](docs/prototype-recovery-plan.md) and [the design map](docs/canva-design-map.md).
+The selected stack is React, TypeScript, Vite, Tailwind, and React Router in `frontend/`; Python, FastAPI, Pydantic, and SQL migrations in `backend/`; PostgreSQL; and Docker Compose. The backend uses Argon2id passwords, a 24-hour JWT cookie, and structured JSON logs. The Canva deck remains a draft; its content and the design map need review before the screens are treated as final. The staged recovery is tracked in [the recovery plan](docs/prototype-recovery-plan.md) and [the design map](docs/canva-design-map.md).
 
 ## Local prototype
 

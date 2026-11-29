@@ -6,7 +6,7 @@
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, and React Router.
 - **Backend:** Python, FastAPI, and Pydantic. All routes use `/api/v1`; breaking API changes use a new major path such as `/api/v2`.
-- **Database:** PostgreSQL with checked-in SQL migrations in `database/migrations/`.
+- **Database:** PostgreSQL with checked-in SQL migrations in `backend/migrations/`.
 - **Authentication:** Argon2id password hashes and a signed 24-hour JWT in an HttpOnly, SameSite cookie. Cookies are Secure in production.
 - **Logging:** structlog JSON logs include request ID, method, route template, status, and duration. Do not log passwords, cookies, tokens, invitation codes, speech, issue text, or precise locations.
 - **Voice:** Browser speech recognition and read-back. The report step is voice-only; residents can correct the transcript and details on the review step. No audio is sent to the Case Story API.
@@ -26,16 +26,18 @@ case-story/
 │       ├── main.tsx                # Browser entry and router provider
 │       └── styles.css
 ├── backend/
-│   └── app/
-│       ├── router/                 # HTTP endpoints and Pydantic binding
-│       ├── logic/                  # Permissions and business rules
-│       ├── crud/                   # PostgreSQL queries and transactions
-│       ├── models/                 # Pydantic request and response schemas
-│       ├── infrastructure/         # Database pool, auth, errors, logging
-│       ├── main.py                 # FastAPI configuration and startup
-│       ├── migrate.py              # Apply SQL migrations
-│       └── seed.py                 # Optional local test fixture; never runs at startup
-├── database/migrations/            # Versioned PostgreSQL SQL
+│   ├── app/
+│   │   ├── router/                 # HTTP endpoints and Pydantic binding
+│   │   ├── logic/                  # Permissions and business rules
+│   │   ├── crud/                   # PostgreSQL queries and transactions
+│   │   ├── models/                 # Pydantic request and response schemas
+│   │   ├── infrastructure/         # Database pool, auth, errors, logging
+│   │   ├── main.py                 # FastAPI configuration and startup
+│   │   ├── migrate.py              # Apply SQL migrations
+│   │   └── seed.py                 # Optional local test fixture; never runs at startup
+│   ├── migrations/                 # Versioned PostgreSQL SQL
+│   ├── Dockerfile
+│   └── requirements.txt
 ├── docs/                           # Product, API, design, and recovery plan
 ├── docker-compose.yml
 └── README.md
