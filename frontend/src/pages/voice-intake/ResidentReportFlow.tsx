@@ -192,7 +192,9 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
           {voiceError && <p className="text-sm text-red-700" role="alert">{voiceError}</p>}
           {transcriptNotice && <p className="text-center text-sm text-case-muted" role="status">{transcriptNotice}</p>}
           {draft.description && <p className="rounded-lg bg-case-canvas p-4 text-sm leading-6" aria-live="polite"><span className="mb-1 block text-xs font-semibold text-case-muted">Transcript</span>{draft.description}</p>}
-          <Button size="large" className="mx-auto w-full max-w-sm" type="submit" disabled={busy || !draft.description.trim()}><span>{busy ? 'Please wait…' : 'Continue to review'}</span><span aria-hidden="true">→</span></Button>
+          <div className="flex justify-center">
+            <Button size="large" className="w-full max-w-sm" type="submit" disabled={busy || !draft.description.trim()}><span>{busy ? 'Please wait…' : 'Continue to review'}</span><span aria-hidden="true">→</span></Button>
+          </div>
         </form>
     </Surface> : <div>
       <form className="space-y-3 sm:space-y-4" onSubmit={(event) => { event.preventDefault(); onShare(); }}>
