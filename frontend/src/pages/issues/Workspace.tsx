@@ -29,7 +29,7 @@ export function Workspace({ community, issues, busy, onReport, onOpen, onCreateI
       {role === 'coordinator' && <details className="relative text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-3 py-2.5 transition-colors hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-44 rounded-lg border border-case-line bg-white p-1 shadow-lg"><button className="block w-full rounded px-3 py-2 text-left transition-colors hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button><button className="block w-full rounded px-3 py-2 text-left transition-colors hover:bg-case-canvas active:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral" onClick={() => onCreateInvite('responder')} disabled={busy}>Invite responder</button></div></details>}
     </div>
 
-    {role !== 'resident' && issues.length > 0 && <div className="mb-3 flex gap-1 border-b border-case-line" aria-label="Filter issues">
+    {role !== 'resident' && issues.length > 0 && <div role="group" className="mb-3 flex gap-1 border-b border-case-line" aria-label="Filter issues">
       {([
         ['all', 'All'],
         ['open', 'Open'],
@@ -44,11 +44,11 @@ export function Workspace({ community, issues, busy, onReport, onOpen, onCreateI
     </div>}
 
     {visibleIssues.length
-      ? <div className="divide-y divide-case-line overflow-hidden rounded-xl border border-case-line bg-case-paper">{visibleIssues.map((issue) => <button className="flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left transition-colors duration-150 hover:bg-case-canvas active:bg-orange-50 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-case-coral motion-reduce:transition-none sm:px-5" key={issue.id} onClick={() => onOpen(issue.id)}>
+      ? <ul className="divide-y divide-case-line overflow-hidden rounded-xl border border-case-line bg-case-paper">{visibleIssues.map((issue) => <li key={issue.id}><button className="flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left transition-colors duration-150 hover:bg-case-canvas active:bg-orange-50 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-case-coral motion-reduce:transition-none sm:px-5" onClick={() => onOpen(issue.id)}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issue.category === 'water_supply' ? '≈' : '⌁'}</span>
         <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issue.title}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location} · {formatRelative(issue.updatedAt)}</small></span>
         <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
-      </button>)}</div>
+      </button></li>)}</ul>
       : <p className="py-10 text-center text-sm text-case-muted">{role === 'resident' ? 'Your reports will appear here.' : filter === 'all' ? 'No issues yet.' : `No ${filter} issues.`}</p>}
   </main>;
 }

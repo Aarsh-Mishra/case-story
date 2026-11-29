@@ -20,9 +20,9 @@ export function CommunitySetup({ onCreate, onPreview, onAccept, invitationPrevie
   return <main className="mx-auto w-full max-w-lg px-4 py-12 sm:px-6 sm:py-20">
     <p className="mb-2 text-xs font-bold uppercase tracking-widest text-case-muted">Community workspace</p><h1 className="text-3xl font-semibold">Choose your community</h1>
     <p className="mb-6 mt-2 text-sm text-case-muted">Create a workspace or join with an invitation.</p>
-    <div className="mb-4 flex rounded-lg bg-case-line/60 p-1">
-      <button className={`min-h-10 flex-1 rounded-md text-sm transition duration-150 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-case-coral motion-reduce:transition-none ${tab === 'create' ? 'bg-white font-semibold shadow-sm' : 'text-case-muted'}`} onClick={() => setTab('create')}>Create</button>
-      <button className={`min-h-10 flex-1 rounded-md text-sm transition duration-150 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-case-coral motion-reduce:transition-none ${tab === 'join' ? 'bg-white font-semibold shadow-sm' : 'text-case-muted'}`} onClick={() => setTab('join')}>Join</button>
+    <div role="group" aria-label="Choose a community action" className="mb-4 flex rounded-lg bg-case-line/60 p-1">
+      <button aria-pressed={tab === 'create'} className={`min-h-10 flex-1 rounded-md text-sm transition duration-150 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-case-coral motion-reduce:transition-none ${tab === 'create' ? 'bg-white font-semibold shadow-sm' : 'text-case-muted'}`} onClick={() => setTab('create')}>Create</button>
+      <button aria-pressed={tab === 'join'} className={`min-h-10 flex-1 rounded-md text-sm transition duration-150 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-case-coral motion-reduce:transition-none ${tab === 'join' ? 'bg-white font-semibold shadow-sm' : 'text-case-muted'}`} onClick={() => setTab('join')}>Join</button>
     </div>
     {tab === 'create'
       ? <form className="space-y-4 rounded-xl border border-case-line bg-case-paper p-5" onSubmit={(event) => { event.preventDefault(); onCreate(name, type); }}>

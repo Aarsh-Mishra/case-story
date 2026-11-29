@@ -34,6 +34,7 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await residentPage.getByRole('button', { name: 'Tell Mitra' }).click();
     await expect(residentPage.getByRole('heading', { name: 'What needs attention?' })).toBeVisible();
+    await expect(residentPage.getByRole('group', { name: 'Choose your language' })).toBeVisible();
     await expect(residentPage.getByRole('button', { name: /Back to home/ })).toHaveCount(0);
     await residentPage.keyboard.press('Tab');
     await expect(residentPage.getByRole('button', { name: 'Hindi' })).toBeFocused();
@@ -65,15 +66,27 @@ test('resident shares one issue and follows it through team resolution', async (
     await joinCommunity(responderPage, responderInvite, 'responder');
 
     await coordinatorPage.reload();
-    await coordinatorPage.getByRole('button', { name: /Water leak in parking area/ }).click();
-    await coordinatorPage.getByLabel('Assign to').selectOption({ label: responderEmail });
+    await expect(coordinatorPage.getByRole('group', { name: 'Filter issues' })).toBeVisible();
+    await expect(coordinatorPage.getByRole('list')).toBeVisible();
+    await coordinatorPage.getByRole('button', { name: /Water leak in parking area/ }).press('Enter');
+    await expect(coordinatorPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
+    const responderSelect = coordinatorPage.getByLabel('Assign to');
+    await responderSelect.focus();
+    await responderSelect.press('ArrowDown');
+    await responderSelect.press('Enter');
     await expect(coordinatorPage.getByText(`Assigned to ${responderEmail}`)).toBeVisible();
 
-    await coordinatorPage.getByLabel('Update for resident').fill('We will inspect the parking area shortly.');
-    await coordinatorPage.getByRole('button', { name: 'Acknowledge issue' }).click();
+    const coordinatorUpdate = coordinatorPage.getByLabel('Update for resident');
+    await coordinatorUpdate.focus();
+    await coordinatorUpdate.fill('We will inspect the parking area shortly.');
+    await coordinatorUpdate.press('Tab');
+    await expect(coordinatorPage.getByRole('button', { name: 'Acknowledge issue' })).toBeFocused();
+    await coordinatorPage.keyboard.press('Enter');
     await expect(coordinatorPage.getByText('Acknowledged', { exact: true }).first()).toBeVisible();
-    await coordinatorPage.getByLabel('Update for resident').fill('Our maintenance team is on-site and inspecting.');
-    await coordinatorPage.getByRole('button', { name: 'Post progress update' }).click();
+    await coordinatorUpdate.fill('Our maintenance team is on-site and inspecting.');
+    await coordinatorUpdate.press('Tab');
+    await expect(coordinatorPage.getByRole('button', { name: 'Post progress update' })).toBeFocused();
+    await coordinatorPage.keyboard.press('Enter');
     await expect(coordinatorPage.getByText('In progress', { exact: true }).first()).toBeVisible();
 
     await responderPage.goto('/issues');
@@ -88,6 +101,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await residentPage.goto('/issues');
     await residentPage.getByRole('button', { name: /Water leak in parking area/ }).click();
     await expect(residentPage.getByText('Our maintenance team is on-site and inspecting.')).toBeVisible();
+    await expect(residentPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
     await expect(residentPage.getByText('Private to your team and you')).toHaveCount(1);
     await expect(residentPage.getByText('Only your coordinator and assigned team can see this report.')).toHaveCount(0);
     await expect(residentPage.getByText('Pump replaced. Monitoring for 30 minutes.')).toBeVisible();
@@ -106,6 +120,7 @@ async function createAccount(page: Page, email: string) {
   await page.getByLabel('Password').fill(testPassword);
   await page.getByRole('button', { name: /Create account/ }).last().click();
   await expect(page.getByRole('heading', { name: 'Choose your community' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Choose a community action' })).toBeVisible();
 }
 
 async function createInvitation(page: Page, role: 'resident' | 'responder') {
