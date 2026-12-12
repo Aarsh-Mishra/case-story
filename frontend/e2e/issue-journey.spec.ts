@@ -92,7 +92,7 @@ test('resident shares one issue and follows it through team resolution', async (
     const startedOnValue = [startedOn.getFullYear(), String(startedOn.getMonth() + 1).padStart(2, '0'), String(startedOn.getDate()).padStart(2, '0')].join('-');
     await residentPage.locator('input[type="date"]').fill(startedOnValue);
     await residentPage.getByRole('button', { name: /Share with my community team/ }).click();
-    await expect(residentPage.getByRole('heading', { name: 'Community issue' })).toBeVisible();
+    await expect(residentPage.getByRole('heading', { name: 'Water is leaking near the parking area.' })).toBeVisible();
     await expect(residentPage.getByText('Location not provided')).toBeVisible();
     await expect(residentPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     await expect(residentPage.getByText(/^Reported /)).toBeVisible();
@@ -112,22 +112,20 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(coordinatorPage.getByRole('list')).toBeVisible();
     const search = coordinatorPage.getByRole('searchbox', { name: 'Search issues' });
     await search.fill('parking');
-    await expect(coordinatorPage.getByRole('button', { name: /Community issue/ })).toHaveCount(1);
+    await expect(coordinatorPage.getByRole('button', { name: /Water is leaking/ })).toHaveCount(1);
     await search.fill('no matching report');
     await expect(coordinatorPage.getByText('No issues match your search.')).toBeVisible();
     await search.fill('');
     await coordinatorPage.getByRole('combobox', { name: 'Filter by status' }).selectOption('submitted');
-    await expect(coordinatorPage.getByRole('button', { name: /Community issue/ })).toHaveCount(1);
-    await coordinatorPage.getByRole('button', { name: /Community issue/ }).press('Enter');
+    await expect(coordinatorPage.getByRole('button', { name: /Water is leaking/ })).toHaveCount(1);
+    await coordinatorPage.getByRole('button', { name: /Water is leaking/ }).press('Enter');
     await expect(coordinatorPage.getByText('Location not provided')).toBeVisible();
     await expect(coordinatorPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     await expect(coordinatorPage.getByText(/^Reported /)).toBeVisible();
     await expect(coordinatorPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
     await expect(coordinatorPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     const responderSelect = coordinatorPage.getByLabel('Assign to');
-    await responderSelect.focus();
-    await responderSelect.press('ArrowDown');
-    await responderSelect.press('Enter');
+    await responderSelect.selectOption({ label: responderEmail });
     await expect(coordinatorPage.getByText(`Assigned to ${responderEmail}`)).toBeVisible();
 
     const coordinatorUpdate = coordinatorPage.getByLabel('Update for resident');
@@ -137,27 +135,42 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(coordinatorPage.getByRole('button', { name: 'Acknowledge issue' })).toBeFocused();
     await coordinatorPage.keyboard.press('Enter');
     await expect(coordinatorPage.getByText('Acknowledged', { exact: true }).first()).toBeVisible();
+    await expect(coordinatorUpdate).toHaveValue('');
     await coordinatorUpdate.fill('Our maintenance team is on-site and inspecting.');
     await coordinatorUpdate.press('Tab');
-    await expect(coordinatorPage.getByRole('button', { name: 'Post progress update' })).toBeFocused();
+    await expect(coordinatorPage.getByRole('button', { name: 'Start work' })).toBeFocused();
     await coordinatorPage.keyboard.press('Enter');
     await expect(coordinatorPage.getByText('In progress', { exact: true }).first()).toBeVisible();
+    await coordinatorUpdate.fill('A spare pump is on the way.');
+    await coordinatorPage.getByRole('button', { name: 'Post update' }).click();
+    await expect(coordinatorPage.getByText('A spare pump is on the way.')).toBeVisible();
+
+    // The resident page stays open and must catch up without a reload.
+    await expect(residentPage.getByText('A spare pump is on the way.')).toBeVisible({ timeout: 15_000 });
+    await coordinatorUpdate.fill('Which pillar is the leak near?');
+    await coordinatorPage.getByRole('button', { name: 'Ask resident for details' }).click();
+    await expect(residentPage.getByRole('heading', { name: 'Your team has a question' })).toBeVisible({ timeout: 15_000 });
+    await residentPage.getByLabel('Your reply').fill('Near pillar seven.');
+    await residentPage.getByRole('button', { name: 'Send reply' }).click();
+    await expect(coordinatorPage.getByText('Near pillar seven.')).toBeVisible({ timeout: 15_000 });
+    await expect(coordinatorPage.getByRole('button', { name: 'Post update' })).toBeVisible();
 
     await responderPage.goto('/issues');
     await responderPage.getByRole('link', { name: 'Profile' }).click();
     await expect(responderPage.getByText('Responder', { exact: true })).toBeVisible();
     await responderPage.getByRole('link', { name: 'Home' }).click();
-    await responderPage.getByRole('button', { name: /Community issue/ }).press('Enter');
+    await responderPage.getByRole('button', { name: /Water is leaking/ }).press('Enter');
     await expect(responderPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(responderPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(responderPage.getByText('Location not provided')).toBeVisible();
-    const responderUpdate = responderPage.getByLabel('Update note');
+    const responderUpdate = responderPage.getByLabel('Update for resident');
     await responderUpdate.focus();
     await responderUpdate.fill('Pump replaced. Monitoring for 30 minutes.');
     await responderUpdate.press('Tab');
     await expect(responderPage.getByRole('button', { name: 'Post update' })).toBeFocused();
     await responderPage.keyboard.press('Enter');
     await expect(responderPage.getByText('Pump replaced. Monitoring for 30 minutes.')).toBeVisible();
+    await expect(responderUpdate).toHaveValue('');
     await responderUpdate.fill('Leak stopped. Area dry and clear.');
     await responderUpdate.press('Tab');
     await responderPage.keyboard.press('Tab');
@@ -166,7 +179,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(responderPage.getByText('Resolved', { exact: true }).first()).toBeVisible();
 
     await residentPage.goto('/issues');
-    await residentPage.getByRole('button', { name: /Community issue/ }).click();
+    await residentPage.getByRole('button', { name: /Water is leaking/ }).click();
     await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(residentPage.getByText('Our maintenance team is on-site and inspecting.')).toBeVisible();
@@ -177,6 +190,11 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(residentPage.getByText('Leak stopped. Area dry and clear.')).toBeVisible();
     await expect(residentPage.getByText('Responder marked this resolved')).toBeVisible();
     await expect(residentPage.getByText('Location not provided')).toBeVisible();
+
+    await residentPage.getByLabel('What is still wrong?').fill('Water is leaking again.');
+    await residentPage.getByRole('button', { name: 'Reopen issue' }).click();
+    await expect(residentPage.getByText('Resident reopened this issue')).toBeVisible();
+    await expect(responderPage.getByText('Water is leaking again.')).toBeVisible({ timeout: 15_000 });
 
     await residentPage.goto('/issues/unavailable');
     await expect(residentPage.getByRole('heading', { name: 'Issue not available' })).toBeVisible();

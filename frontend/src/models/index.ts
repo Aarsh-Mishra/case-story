@@ -70,6 +70,12 @@ export interface Issue {
   events?: IssueEvent[];
 }
 
+// Untitled reports use their opening words so people can tell them apart.
+export function issueTitle(issue: Issue) {
+  if (issue.title) return issue.title;
+  return issue.description.length > 60 ? `${issue.description.slice(0, 57).trimEnd()}…` : issue.description;
+}
+
 export const statusLabel: Record<IssueStatus, string> = {
   submitted: 'Submitted',
   acknowledged: 'Acknowledged',

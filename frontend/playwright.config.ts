@@ -10,7 +10,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     browserName: 'chromium',
-    channel: 'msedge',
+    channel: process.env.PLAYWRIGHT_CHANNEL ?? 'chrome',
     headless: true,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',

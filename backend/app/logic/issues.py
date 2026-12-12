@@ -5,12 +5,23 @@ from ..infrastructure.errors import ApiError
 from ..models.issues import IssueStatus
 
 allowed_transitions = {
-    IssueStatus.submitted: [IssueStatus.acknowledged, IssueStatus.in_progress, IssueStatus.needs_info],
+    IssueStatus.submitted: [
+        IssueStatus.acknowledged, IssueStatus.in_progress, IssueStatus.needs_info, IssueStatus.resolved,
+    ],
     IssueStatus.acknowledged: [IssueStatus.in_progress, IssueStatus.needs_info, IssueStatus.resolved],
     IssueStatus.in_progress: [IssueStatus.needs_info, IssueStatus.resolved],
-    IssueStatus.needs_info: [IssueStatus.acknowledged, IssueStatus.in_progress],
-    IssueStatus.resolved: [],
+    IssueStatus.needs_info: [IssueStatus.acknowledged, IssueStatus.in_progress, IssueStatus.resolved],
+    IssueStatus.resolved: [IssueStatus.in_progress],
 }
+
+
+def can_change_status(issue: dict, member: dict, status: IssueStatus) -> bool:
+    """The team moves active work; only the reporter or a coordinator can reopen it."""
+    if member['role'] == 'coordinator':
+        return True
+    if issue['status'] == IssueStatus.resolved.value:
+        return issue['reporter_membership_id'] == member['id'] and status == IssueStatus.in_progress
+    return member['role'] == 'responder' and issue['assigned_responder_membership_id'] == member['id']
 
 
 def list_community_issues(user_id: str, community_id: str, status: str | None, limit: int) -> dict:
@@ -74,21 +85,39 @@ def update_status(user_id: str, issue_id: str, status: IssueStatus, message: str
         raise ApiError('NOT_FOUND', 404, 'Issue not found.')
 
     issue, member = access
-    can_update = member['role'] == 'coordinator' or (
-        member['role'] == 'responder'
-        and issue['assigned_responder_membership_id'] == member['id']
-    )
-    if not can_update:
-        raise ApiError('NOT_FOUND', 404, 'Issue not found.')
+    if not can_change_status(issue, member, status):
+        raise ApiError('FORBIDDEN', 403, 'You cannot make this status change.')
 
     current_status = IssueStatus(issue['status'])
     if status not in allowed_transitions[current_status]:
         raise ApiError('INVALID_STATUS_TRANSITION', 409, 'That status change is not available.')
-    return issue_crud.change_issue_status(issue_id, str(member['id']), current_status.value, status.value, message)
+    if not message and (status == IssueStatus.needs_info or current_status == IssueStatus.resolved):
+        raise ApiError('MESSAGE_REQUIRED', 400, 'Add a short note so everyone knows what is needed.')
+    return save_status(issue_id, member, current_status, status, message)
+
+
+def save_status(
+    issue_id: str, member: dict, current_status: IssueStatus, status: IssueStatus, message: str | None,
+) -> dict:
+    issue = issue_crud.change_issue_status(
+        issue_id, str(member['id']), current_status.value, status.value, message,
+    )
+    if not issue:
+        raise ApiError('ISSUE_CHANGED', 409, 'Someone just updated this issue. Check the latest status and try again.')
+    return issue
 
 
 def add_update(user_id: str, issue_id: str, message: str) -> dict:
     access = issue_access(user_id, issue_id)
     if not access:
         raise ApiError('NOT_FOUND', 404, 'Issue not found.')
-    return issue_crud.add_issue_update(issue_id, str(access[1]['id']), message)
+
+    issue, member = access
+    is_reporter = issue['reporter_membership_id'] == member['id']
+    if is_reporter and issue['status'] == IssueStatus.needs_info.value:
+        # The resident's answer hands the issue back to the team.
+        next_status = (
+            IssueStatus.in_progress if issue['assigned_responder_membership_id'] else IssueStatus.acknowledged
+        )
+        return save_status(issue_id, member, IssueStatus.needs_info, next_status, message)
+    return issue_crud.add_issue_update(issue_id, str(member['id']), message)

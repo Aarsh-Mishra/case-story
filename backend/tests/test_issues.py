@@ -6,7 +6,8 @@ from pydantic import ValidationError
 
 from app.main import app
 from app.router.auth import sign_out
-from app.logic.issues import allowed_transitions
+from app.infrastructure.errors import ApiError
+from app.logic.issues import add_update, allowed_transitions, update_status
 from app.models.issues import IssueMessageRequest, IssueReportRequest, IssueStatus
 from fastapi import Response
 
@@ -100,9 +101,13 @@ class IssueModelTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             IssueMessageRequest.model_validate({'message': '  '})
 
-    def test_resolved_issues_cannot_move_to_another_status(self):
-        self.assertEqual(allowed_transitions[IssueStatus.resolved], [])
-        self.assertIn(IssueStatus.resolved, allowed_transitions[IssueStatus.in_progress])
+    def test_resolved_issues_can_only_be_reopened(self):
+        self.assertEqual(allowed_transitions[IssueStatus.resolved], [IssueStatus.in_progress])
+
+    def test_every_active_status_can_be_resolved(self):
+        for status in IssueStatus:
+            if status != IssueStatus.resolved:
+                self.assertIn(IssueStatus.resolved, allowed_transitions[status])
 
     @patch('app.logic.issues.community_crud.find_membership')
     @patch('app.logic.issues.issue_crud.find_issue')
@@ -160,6 +165,81 @@ class IssueModelTests(unittest.TestCase):
         self.assertIn('shareWithCommunityTeam', schemas['IssueReportRequest']['properties'])
         self.assertIn('communityId', schemas['IssueRead']['properties'])
         self.assertIn('startedOn', schemas['IssueRead']['properties'])
+
+
+class IssueWorkflowTests(unittest.TestCase):
+    """Checks who can move an issue and what each move needs."""
+
+    def setUp(self):
+        self.issue = {
+            'community_id': 'community-id',
+            'reporter_membership_id': 'reporter-id',
+            'assigned_responder_membership_id': 'responder-id',
+            'status': 'in_progress',
+        }
+        patches = {
+            'find_issue': patch('app.logic.issues.issue_crud.find_issue', return_value=self.issue),
+            'member': patch('app.logic.issues.community_crud.find_membership'),
+            'change': patch('app.logic.issues.issue_crud.change_issue_status', return_value={'id': 'issue-id'}),
+            'add': patch('app.logic.issues.issue_crud.add_issue_update', return_value={'id': 'issue-id'}),
+        }
+        self.mocks = {}
+        for name, item in patches.items():
+            self.mocks[name] = item.start()
+            self.addCleanup(item.stop)
+
+    def act_as(self, member_id, role):
+        self.mocks['member'].return_value = {'id': member_id, 'role': role}
+
+    def assert_rejected(self, code, status, message=None):
+        with self.assertRaises(ApiError) as result:
+            update_status('user-id', 'issue-id', status, message)
+        self.assertEqual(result.exception.code, code)
+        self.mocks['change'].assert_not_called()
+
+    def test_reporter_can_reopen_a_resolved_issue_with_a_reason(self):
+        self.act_as('reporter-id', 'resident')
+        self.issue['status'] = 'resolved'
+
+        self.assert_rejected('MESSAGE_REQUIRED', IssueStatus.in_progress)
+        update_status('user-id', 'issue-id', IssueStatus.in_progress, 'It is still leaking.')
+
+        self.mocks['change'].assert_called_once_with(
+            'issue-id', 'reporter-id', 'resolved', 'in_progress', 'It is still leaking.',
+        )
+
+    def test_reporter_cannot_move_active_work(self):
+        self.act_as('reporter-id', 'resident')
+        self.assert_rejected('FORBIDDEN', IssueStatus.resolved, 'Done')
+
+    def test_responder_cannot_reopen_a_resolved_issue(self):
+        self.act_as('responder-id', 'responder')
+        self.issue['status'] = 'resolved'
+        self.assert_rejected('FORBIDDEN', IssueStatus.in_progress, 'Again')
+
+    def test_asking_for_details_needs_a_question(self):
+        self.act_as('responder-id', 'responder')
+        self.assert_rejected('MESSAGE_REQUIRED', IssueStatus.needs_info)
+
+    def test_reporter_reply_returns_the_issue_to_the_team(self):
+        self.act_as('reporter-id', 'resident')
+        self.issue['status'] = 'needs_info'
+
+        add_update('user-id', 'issue-id', 'Third floor.')
+        self.assertEqual(self.mocks['change'].call_args.args[3], 'in_progress')
+
+        self.issue['assigned_responder_membership_id'] = None
+        add_update('user-id', 'issue-id', 'Third floor.')
+        self.assertEqual(self.mocks['change'].call_args.args[3], 'acknowledged')
+        self.mocks['add'].assert_not_called()
+
+    def test_stale_status_change_is_reported(self):
+        self.act_as('responder-id', 'responder')
+        self.mocks['change'].return_value = None
+
+        with self.assertRaises(ApiError) as result:
+            update_status('user-id', 'issue-id', IssueStatus.resolved, 'Done')
+        self.assertEqual(result.exception.code, 'ISSUE_CHANGED')
 
 
 if __name__ == '__main__':

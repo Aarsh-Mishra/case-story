@@ -131,7 +131,7 @@ Coordinator-only. Assign to a responder membership in the same community, or cle
 
 ### `PATCH /api/v1/issues/:issueId/status`
 
-Coordinator or assigned responder. Accept only supported transitions: `submitted`, `acknowledged`, `in_progress`, `needs_info`, and `resolved`. Include an optional short update visible to the reporter. Store the new status and timeline event atomically.
+Coordinator or assigned responder, plus the reporter for reopening only. Accept only supported transitions: `submitted`, `acknowledged`, `in_progress`, `needs_info`, and `resolved`. Include an optional short update visible to the reporter. Store the new status and timeline event atomically.
 
 ```json
 {
@@ -140,11 +140,11 @@ Coordinator or assigned responder. Accept only supported transitions: `submitted
 }
 ```
 
-Allowed transitions are `submitted -> acknowledged | in_progress | needs_info`, `acknowledged -> in_progress | needs_info | resolved`, `in_progress -> needs_info | resolved`, and `needs_info -> acknowledged | in_progress`. `resolved` is terminal in v1; reopening is out of scope. Invalid transitions return `409 INVALID_STATUS_TRANSITION`. The API must not claim that a service is resolved without an explicit authorized update. Return the updated issue and created event.
+Allowed transitions are `submitted -> acknowledged | in_progress | needs_info | resolved`, `acknowledged -> in_progress | needs_info | resolved`, `in_progress -> needs_info | resolved`, `needs_info -> acknowledged | in_progress | resolved`, and `resolved -> in_progress` (reopen). Only the reporter or a coordinator can reopen. Asking for details and reopening need a message (`400 MESSAGE_REQUIRED`). Invalid transitions return `409 INVALID_STATUS_TRANSITION`; a change made after someone else's update returns `409 ISSUE_CHANGED`. The API must not claim that a service is resolved without an explicit authorized update. Return the updated issue and created event.
 
 ### `POST /api/v1/issues/:issueId/updates`
 
-The reporter, community coordinator, or assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. Return the updated issue, including its event history.
+The reporter, community coordinator, or assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. When the reporter replies to a `needs_info` issue, it returns to `in_progress` if a responder is assigned, otherwise `acknowledged`. Return the updated issue, including its event history.
 
 ```json
 { "message": "It is still low on the third floor." }

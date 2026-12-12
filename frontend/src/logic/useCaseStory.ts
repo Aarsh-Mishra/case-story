@@ -1,11 +1,13 @@
 // Coordinates frontend session, community, issue, and report state.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import * as authCrud from '../crud/auth';
 import * as communityCrud from '../crud/communities';
 import * as issueCrud from '../crud/issues';
 import type { Community, InvitationPreview, Issue, IssueStatus, ReportDraft, ReportStep, TeamMember, User } from '../models';
 import { clearReportDraft, readReportDraft, saveReportDraft } from '../storage/reportDraftStorage';
+
+const refreshIntervalMs = 4000;
 
 const emptyDraft: ReportDraft = {
   category: 'other',
@@ -32,6 +34,7 @@ export function useCaseStory() {
   const [sessionReady, setSessionReady] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const actionVersion = useRef(0);
 
   useEffect(() => {
     if (!draftStorageReady || !user || !community) return;
@@ -81,15 +84,57 @@ export function useCaseStory() {
     void loadWorkspace().catch(() => setUser(null)).finally(() => setSessionReady(true));
   }, [loadWorkspace]);
 
-  async function act(work: () => Promise<void>) {
+  // Keep every open screen current so residents and the team see each other's updates.
+  useEffect(() => {
+    if (!user || !community) return;
+    const communityId = community.id;
+    const issueId = selectedIssue?.id;
+    let stopped = false;
+    let loading = false;
+
+    async function refresh() {
+      if (loading || document.hidden) return;
+      loading = true;
+      const version = actionVersion.current;
+      try {
+        const [nextIssues, nextIssue] = await Promise.all([
+          issueCrud.listIssues(communityId),
+          issueId ? issueCrud.getIssue(issueId) : null,
+        ]);
+        // Ignore a slow refresh that began before the user's latest action.
+        if (stopped || version !== actionVersion.current) return;
+        setIssues(nextIssues);
+        if (nextIssue) setSelectedIssue(nextIssue);
+      } catch {
+        // Keep showing the last loaded data and try again on the next refresh.
+      } finally {
+        loading = false;
+      }
+    }
+
+    const timer = window.setInterval(() => void refresh(), refreshIntervalMs);
+    const refreshNow = () => void refresh();
+    document.addEventListener('visibilitychange', refreshNow);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshNow);
+    };
+  }, [user?.id, community?.id, selectedIssue?.id]);
+
+  async function act(work: () => Promise<void>): Promise<boolean> {
+    actionVersion.current += 1;
     setBusy(true);
     setError('');
     setNotice('');
     try {
       await work();
+      return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Something went wrong.');
+      return false;
     } finally {
+      actionVersion.current += 1;
       setBusy(false);
     }
   }
@@ -185,8 +230,8 @@ export function useCaseStory() {
   }
 
   async function updateStatus(status: IssueStatus, message: string) {
-    if (!selectedIssue) return;
-    await act(async () => {
+    if (!selectedIssue) return false;
+    return act(async () => {
       setSelectedIssue(await issueCrud.updateIssueStatus(selectedIssue.id, status, message));
       setNotice('The issue timeline has been updated.');
       await refreshIssues();
@@ -194,8 +239,8 @@ export function useCaseStory() {
   }
 
   async function postIssueUpdate(message: string) {
-    if (!selectedIssue) return;
-    await act(async () => {
+    if (!selectedIssue) return false;
+    return act(async () => {
       setSelectedIssue(await issueCrud.addIssueUpdate(selectedIssue.id, message));
       setNotice('Your update was added to the issue history.');
       await refreshIssues();

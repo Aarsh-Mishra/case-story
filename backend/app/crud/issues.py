@@ -122,9 +122,15 @@ def change_issue_status(issue_id: str, actor_id: str, old_status: str, status: s
     with database_pool.connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                'UPDATE issues SET status = %s, updated_at = now(), resolved_at = %s WHERE id = %s',
-                (status, datetime_now() if status == 'resolved' else None, issue_id),
+                '''
+                UPDATE issues SET status = %s, updated_at = now(), resolved_at = %s
+                WHERE id = %s AND status = %s
+                ''',
+                (status, datetime_now() if status == 'resolved' else None, issue_id, old_status),
             )
+            # Another person changed the status first, so do not overwrite their update.
+            if cursor.rowcount == 0:
+                return None
             cursor.execute(
                 '''
                 INSERT INTO issue_events (issue_id, actor_membership_id, event_type, old_status, new_status, message)
@@ -145,6 +151,7 @@ def add_issue_update(issue_id: str, actor_id: str, message: str) -> dict | None:
                 ''',
                 (issue_id, actor_id, message),
             )
+            cursor.execute('UPDATE issues SET updated_at = now() WHERE id = %s', (issue_id,))
     return get_issue_detail(issue_id)
 
 

@@ -1,6 +1,6 @@
 // Renders role-specific issue workspaces and filters.
 import { useState } from 'react';
-import { statusLabel, type Community, type Issue, type IssueStatus } from '../../models';
+import { issueTitle, statusLabel, type Community, type Issue, type IssueStatus } from '../../models';
 import { Button } from '../../components/ui/Button';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { inputClassName, interactiveRowClassName, Surface } from '../../components/ui/Surface';
@@ -60,7 +60,7 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
     {visibleIssues.length
       ? <Surface className="overflow-hidden"><ul className="divide-y divide-case-line">{visibleIssues.map((issue) => <li key={issue.id}><button className={`flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left sm:px-5 ${interactiveRowClassName}`} onClick={() => onOpen(issue.id)}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issue.category === 'water_supply' ? '≈' : '⌁'}</span>
-        <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issue.title || 'Community issue'}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'} · Updated {formatRelative(issue.updatedAt)}</small></span>
+        <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issueTitle(issue)}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'} · Updated {formatRelative(issue.updatedAt)}</small></span>
         <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
       </button></li>)}</ul></Surface>
       : <p className="py-10 text-center text-sm text-case-muted">{issues.length === 0 ? role === 'resident' ? 'Your reports will appear here.' : 'No issues yet.' : search ? 'No issues match your search.' : filter === 'active' ? 'No active issues.' : filter === 'all' ? 'No issues yet.' : `No ${statusLabel[filter]} issues.`}</p>}

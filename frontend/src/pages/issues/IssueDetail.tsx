@@ -1,9 +1,8 @@
 // Shows issue history and role-appropriate issue actions.
-import { useState } from 'react';
-import { issueCategoryLabel, statusLabel, type Issue, type Role, type TeamMember } from '../../models';
-import { Button } from '../../components/ui/Button';
+import { issueCategoryLabel, issueTitle, statusLabel, type Issue, type Role, type TeamMember } from '../../models';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { inputClassName, Surface } from '../../components/ui/Surface';
+import { ReopenAction, ReplyAction, TeamActions } from './IssueActions';
 
 type IssueDetailProps = {
   issue: Issue;
@@ -11,39 +10,33 @@ type IssueDetailProps = {
   members: TeamMember[];
   busy: boolean;
   onAssign: (id: string) => void;
-  onStatus: (status: Issue['status'], message: string) => void;
-  onMessage: (message: string) => void;
+  onStatus: (status: Issue['status'], message: string) => Promise<boolean>;
+  onMessage: (message: string) => Promise<boolean>;
 };
 
 export function IssueDetail({ issue, role, members, busy, onAssign, onStatus, onMessage }: IssueDetailProps) {
-  const [message, setMessage] = useState('');
-  const [replyMessage, setReplyMessage] = useState('');
   const assignedMember = members.find((member) => member.id === issue.assignedResponderMembershipId);
-  const nextStatus = role === 'responder' ? 'resolved' : issue.status === 'submitted' ? 'acknowledged' : 'in_progress';
   const canManage = (role === 'coordinator' || role === 'responder') && issue.status !== 'resolved';
   const canReply = role === 'resident' && issue.status === 'needs_info';
-  const hasAside = canManage || canReply;
+  const canReopen = (role === 'resident' || role === 'coordinator') && issue.status === 'resolved';
+  const hasAside = canManage || canReply || canReopen;
+  const actions = { issue, busy, onStatus, onMessage };
 
   return <PageContainer className="py-6 sm:py-10">
     <div className={hasAside ? 'grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'grid gap-y-6'}>
       <header className={`flex flex-wrap items-start gap-4 border-b border-case-line pb-6 ${hasAside ? 'lg:col-span-2' : ''}`}>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green-50 text-2xl text-green-800">≈</span>
-        <div className="min-w-0 flex-1"><p className="text-xs font-medium uppercase tracking-wide text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{issue.title || 'Community issue'}</h1><p className="mt-2 text-sm text-case-muted">⌖ {issue.location || 'Location not provided'}</p>{issue.startedOn && <p className="mt-1 text-sm text-case-muted">Problem began {formatDate(issue.startedOn)}</p>}<p className="mt-1 text-sm text-case-muted">Reported {formatDateTime(issue.createdAt)}</p>{role === 'coordinator' && assignedMember && <p className="mt-1 text-sm text-case-muted">Assigned to {assignedMember.label}</p>}</div>
+        <div className="min-w-0 flex-1"><p className="text-xs font-medium uppercase tracking-wide text-case-muted">{issueCategoryLabel[issue.category]}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{issueTitle(issue)}</h1><p className="mt-2 text-sm text-case-muted">⌖ {issue.location || 'Location not provided'}</p>{issue.startedOn && <p className="mt-1 text-sm text-case-muted">Problem began {formatDate(issue.startedOn)}</p>}<p className="mt-1 text-sm text-case-muted">Reported {formatDateTime(issue.createdAt)}</p>{role === 'coordinator' && assignedMember && <p className="mt-1 text-sm text-case-muted">Assigned to {assignedMember.label}</p>}</div>
         <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
       </header>
 
-      {(canManage || canReply) && <aside className="space-y-3 lg:col-start-2 lg:row-start-2">
-        {role === 'coordinator' && canManage && <Surface className="space-y-4 p-5"><h2 className="text-base font-semibold">Manage issue</h2>
-          <label className="block text-sm font-semibold">Assign to<select className={`${inputClassName} mt-2`} value={issue.assignedResponderMembershipId ?? ''} onChange={(event) => onAssign(event.target.value)} disabled={busy}><option value="">Choose responder</option>{members.map((member) => <option key={member.id} value={member.id}>{member.label}</option>)}</select></label>
-          <label className="block text-sm font-semibold">Update for resident<textarea className={`${inputClassName} mt-2 min-h-24 py-3 leading-6`} rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={nextStatus === 'acknowledged' ? 'Acknowledge the report and explain the next step.' : 'Share what the team has done so far.'}/></label>
-          <Button className="w-full" disabled={busy || !issue.assignedResponderMembershipId || !message.trim()} onClick={() => onStatus(nextStatus, message.trim())}>{nextStatus === 'acknowledged' ? 'Acknowledge issue' : 'Post progress update'}</Button>
+      {hasAside && <aside className="space-y-3 lg:col-start-2 lg:row-start-2">
+        {canManage && <Surface className="space-y-4 p-5"><h2 className="text-base font-semibold">{role === 'coordinator' ? 'Manage issue' : 'Update resident'}</h2>
+          {role === 'coordinator' && <label className="block text-sm font-semibold">Assign to<select className={`${inputClassName} mt-2`} value={issue.assignedResponderMembershipId ?? ''} onChange={(event) => onAssign(event.target.value)} disabled={busy}><option value="">Choose responder</option>{members.map((member) => <option key={member.id} value={member.id}>{member.label}</option>)}</select></label>}
+          <TeamActions {...actions} role={role} />
         </Surface>}
-        {role === 'responder' && canManage && <Surface className="space-y-4 p-5"><h2 className="text-base font-semibold">Update resident</h2>
-          <label className="block text-sm font-semibold">Update note<textarea className={`${inputClassName} mt-2 min-h-24 py-3 leading-6`} rows={3} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What has the team done?" /></label>
-          <Button variant="secondary" className="w-full" disabled={busy || !message.trim()} onClick={() => { onMessage(message.trim()); setMessage(''); }}>Post update</Button>
-          <Button className="w-full" disabled={busy || !message.trim()} onClick={() => onStatus('resolved', message.trim())}>Mark resolved</Button>
-        </Surface>}
-        {canReply && <Surface className="space-y-3 p-5"><h2 className="text-base font-semibold">Reply to your team</h2><textarea aria-label="Your reply" className={`${inputClassName} min-h-24 py-3 leading-6`} rows={3} value={replyMessage} onChange={(event) => setReplyMessage(event.target.value)} placeholder="Add the details requested."/><Button className="w-full" disabled={busy || !replyMessage.trim()} onClick={() => { onMessage(replyMessage.trim()); setReplyMessage(''); }}>Send reply</Button></Surface>}
+        {canReply && <Surface className="p-5"><ReplyAction {...actions} /></Surface>}
+        {canReopen && <Surface className="p-5"><ReopenAction {...actions} /></Surface>}
       </aside>}
 
       <article className={hasAside ? 'lg:col-start-1 lg:row-start-2' : ''}>
@@ -75,6 +68,12 @@ function formatDateTime(value: string) {
 function eventLabel(event: NonNullable<Issue['events']>[number], role: Role) {
   if (event.type === 'created') return role === 'resident' ? 'You shared this issue' : 'Resident shared an issue';
   if (event.type === 'assignment_changed') return 'Coordinator updated the assignment';
-  if (event.type === 'status_changed') return event.newStatus === 'resolved' ? 'Responder marked this resolved' : event.actorRole === 'coordinator' ? 'Coordinator posted an update' : 'Responder posted an update';
+  const actor = event.actorRole === 'resident' ? 'Resident' : event.actorRole === 'coordinator' ? 'Coordinator' : 'Responder';
+  if (event.type === 'status_changed') {
+    if (event.oldStatus === 'resolved') return `${actor} reopened this issue`;
+    if (event.newStatus === 'resolved') return `${actor} marked this resolved`;
+    if (event.newStatus === 'needs_info') return `${actor} asked for details`;
+    return event.actorRole === 'resident' ? 'Resident replied' : `${actor} posted an update`;
+  }
   return event.actorRole === 'resident' ? 'Resident replied' : 'Team posted an update';
 }
