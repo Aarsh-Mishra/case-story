@@ -1,8 +1,9 @@
 // Runs Mitra's spoken loop: listen, get a reply, speak it, and listen again.
 import { useEffect, useRef, useState } from 'react';
-import { isVoiceServiceAvailable } from '../crud/voice';
-import type { LanguageCode } from '../models';
-import { canListenWithBrowser, canRecord, listenWithBrowser, listenWithRecording, type Listening } from './listen';
+import { ConnectionError } from '../crud/api';
+import { isVoiceServiceAvailable, transcribe } from '../crud/voice';
+import type { Heard, LanguageCode } from '../models';
+import { canListenWithBrowser, canRecord, listenWithBrowser, listenWithRecording, type Listening, type Speech } from './listen';
 import { allowSound, speak, stopSpeaking } from './speak';
 
 export type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -23,6 +24,8 @@ interface VoiceLoopOptions {
   languageCode: LanguageCode;
   speaker: 'resident' | 'worker';
   startTalking: boolean;
+  // A word like "नहीं" is too short to detect its language, so the speech service is told which one to expect.
+  expectsShortAnswer: boolean;
   onWords: (text: string, spokenLanguage: LanguageCode | null) => Promise<VoiceReply>;
 }
 
@@ -31,6 +34,7 @@ export function useVoiceLoop(options: VoiceLoopOptions) {
   const [messages, setMessages] = useState<VoiceMessage[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [problem, setProblem] = useState('');
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   // Each new action takes the next number, so replies to older actions are ignored.
   const action = useRef(0);
   const listening = useRef<Listening | null>(null);
@@ -77,67 +81,87 @@ export function useVoiceLoop(options: VoiceLoopOptions) {
 
   async function listen(current: number) {
     setProblem('');
+    setRetry(null);
     setSpeaking(false);
     setPhase('listening');
-    const recording = useService.current && canRecord();
     try {
-      const nextListening = recording ? await listenWithRecording(setSpeaking) : listenWithBrowser(latest.current.languageCode);
+      const nextListening = useService.current && canRecord()
+        ? await listenWithRecording(setSpeaking)
+        : listenWithBrowser(latest.current.languageCode);
       if (current !== action.current) {
         nextListening.cancel();
         return;
       }
       listening.current = nextListening;
-      const result = await nextListening.heard;
+      const speech = await nextListening.speech;
       if (current !== action.current) return;
       listening.current = null;
-      if (result.text) {
-        await answer(result.text, result.languageCode);
-        return;
-      }
-      stopListening('I didn’t hear anything. Tap the microphone to try again, or type below.');
+      await understand(speech, current);
     } catch (cause) {
       if (current !== action.current) return;
-      if (cause instanceof DOMException && cause.name === 'NotAllowedError') {
-        stopListening('Allow the microphone in your browser, or type below.');
-      } else if (recording && canListenWithBrowser()) {
-        // Continue with the browser when the speech service fails.
-        useService.current = false;
-        stopListening('I missed that. Tap the microphone and say it once more.');
-      } else {
-        stopListening('I can’t listen right now. You can type below.');
-      }
+      pause(cause instanceof DOMException && cause.name === 'NotAllowedError'
+        ? 'Allow the microphone in your browser, or type below.'
+        : 'I can’t listen right now. You can type below.');
     }
   }
 
-  function stopListening(message: string) {
+  async function understand(speech: Speech, current: number) {
+    setPhase('thinking');
+    const { expectsShortAnswer, languageCode } = latest.current;
+    let heard: Heard;
+    try {
+      heard = 'audio' in speech ? await transcribe(speech.audio, expectsShortAnswer ? languageCode : null) : { text: speech.text, languageCode: null };
+    } catch (cause) {
+      if (current !== action.current) return;
+      if (cause instanceof ConnectionError) {
+        pause('The connection is slow or lost. I kept your recording.', () => void understand(speech, startAction()));
+      } else if (canListenWithBrowser()) {
+        // Continue with the browser when the speech service fails.
+        useService.current = false;
+        pause('I missed that. Tap the microphone and say it once more.');
+      } else {
+        pause('I can’t understand speech right now. You can type below.');
+      }
+      return;
+    }
+    if (current !== action.current) return;
+    if (heard.text) await answer(heard.text, heard.languageCode);
+    else pause('I didn’t hear anything. Tap the microphone to try again, or type below.');
+  }
+
+  function pause(message: string, tryAgain: (() => void) | null = null) {
     listening.current = null;
     setProblem(message);
+    setRetry(() => tryAgain);
     setPhase('idle');
   }
 
   async function answer(text: string, spokenLanguage: LanguageCode | null = null) {
+    if (text) addMessage(latest.current.speaker, text);
+    await reply(text, spokenLanguage);
+  }
+
+  async function reply(text: string, spokenLanguage: LanguageCode | null) {
     const current = startAction();
     setProblem('');
+    setRetry(null);
     setPhase('thinking');
-    if (text) addMessage(latest.current.speaker, text);
-
     try {
-      const reply = await latest.current.onWords(text, spokenLanguage);
+      const nextReply = await latest.current.onWords(text, spokenLanguage);
       if (current !== action.current) return;
-      addMessage('mitra', reply.text);
+      addMessage('mitra', nextReply.text);
       setPhase('speaking');
-      await speak(reply.text, reply.languageCode, useService.current);
+      await speak(nextReply.text, nextReply.languageCode, useService.current);
       if (current !== action.current) return;
 
-      const next = reply.finish ? await reply.finish() : 'listen';
+      const next = nextReply.finish ? await nextReply.finish() : 'listen';
       if (current !== action.current) return;
       if (next === 'continue') await answer('');
       else if (next === 'listen' && handsFree.current) await listen(current);
       else setPhase('idle');
     } catch {
       if (current !== action.current) return;
-      setProblem('I can’t reply right now. Your words are saved. Check your connection and try again.');
-      setPhase('idle');
+      pause('I can’t reply right now. Your words are safe.', () => void reply(text, spokenLanguage));
     }
   }
 
@@ -149,11 +173,12 @@ export function useVoiceLoop(options: VoiceLoopOptions) {
     startAction();
     setMessages([]);
     setProblem('');
+    setRetry(null);
     setPhase('idle');
   }
 
   return {
-    phase, messages, speaking, problem, pressMicrophone, clear,
+    phase, messages, speaking, problem, retry, pressMicrophone, clear,
     chooseAnswer: (text: string) => void answer(text),
     sendText: (text: string) => {
       handsFree.current = false;

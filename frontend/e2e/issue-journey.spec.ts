@@ -292,7 +292,13 @@ test('a worker finishes a job by voice and the resident confirms it', async ({ b
     await coordinatorPage.getByRole('button', { name: 'Assign best match' }).click();
 
     await workerPage.getByRole('button', { name: 'Talk to Mitra' }).click({ timeout: 15_000 });
+    await expect(workerPage.getByRole('button', { name: 'Done speaking' })).toBeVisible();
+    // Lose the connection while the worker is speaking. Their words must not be lost.
+    await workerPage.route('**/issue-conversation', (route) => route.abort());
     await speak(workerPage);
+    await expect(workerPage.getByText(/Your words are safe/)).toBeVisible();
+    await workerPage.unroute('**/issue-conversation');
+    await workerPage.getByRole('button', { name: 'Try again' }).click();
     await expect(workerPage.getByRole('button', { name: 'Yes, send it' })).toBeVisible();
     await speak(workerPage);
     await expect(workerPage.getByText(/कोई काम बाकी नहीं/)).toBeVisible();

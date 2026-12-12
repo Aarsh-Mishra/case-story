@@ -1,8 +1,8 @@
 """Decides what Mitra says next while a resident reports an issue."""
 from ..infrastructure import sarvam
 from .issues import describe_similar_issue, find_resident
-from .triage import describe_place, find_place, is_clear, normalize
-from .understanding import priorities, translate, understand_turn
+from .triage import is_clear, mentions_place, normalize
+from .understanding import priorities, translate_reply, understand_turn
 
 REPLIES = {
     'hi-IN': {
@@ -12,7 +12,7 @@ REPLIES = {
         'ask_same': 'ऐसी एक शिकायत पहले से दर्ज है{place}। क्या यह वही दिक्कत है?',
         'ask_same_own': 'ऐसी एक शिकायत आपने पहले भी की है{place}। क्या यह वही दिक्कत है?',
         'already_reported': 'ठीक है, वह शिकायत टीम के पास है। मैं उसे खोल रही हूं।',
-        'confirm': 'मैंने लिखा है: {description}{place} क्या मैं इसे आपकी टीम को भेज दूं?',
+        'confirm': 'मैंने लिखा: {description}{place} टीम को भेज दूं?',
         'ask_change': 'ठीक है, क्या बदलना है?',
         'ask_yes_no': 'बस हां या नहीं बोलिए।',
         'share': 'ठीक है, मैं इसे आपकी टीम को भेज रही हूं।',
@@ -29,7 +29,7 @@ REPLIES = {
         'ask_same': 'There is already a similar report{place}. Is it the same problem?',
         'ask_same_own': 'You already have a similar report{place}. Is it the same problem?',
         'already_reported': 'Okay, your team already has that report. I am opening it.',
-        'confirm': 'Here is what I have: {description}{place} Should I send this to your team?',
+        'confirm': 'You said: {description}{place} Should I send this?',
         'ask_change': 'Okay, what should I change?',
         'ask_yes_no': 'Please just say yes or no.',
         'share': 'Okay, I am sending this to your team.',
@@ -69,6 +69,10 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
 
     if expects == 'confirmation' and intent in ('yes', 'no'):
         if intent == 'yes':
+            similar = describe_similar_issue(community_id, member, draft)
+            if similar and similar['already_following'] and similar['id'] != state['declined_issue_id']:
+                # The last attempt may have been saved just before the connection failed.
+                return next_question(community_id, member, language_code, state)
             return answer(language_code, state, 'share', action='share')
         return answer(language_code, state, 'ask_change')
 
@@ -124,10 +128,6 @@ def next_question(community_id: str, member: dict, language_code: str, state: di
     )
 
 
-def mentions_place(description: str, location: str) -> bool:
-    return location.lower() in description.lower() or describe_place(find_place(normalize(description))) == location
-
-
 def answer(
     language_code: str, state: dict, reply: str, action: str = 'listen', expects: str | None = None,
     similar: dict | None = None, **values: str,
@@ -146,4 +146,4 @@ def localize(reply: str, language_code: str, **values: str) -> str:
         return REPLIES[language_code][reply].format(**values)
     if reply in ('place', 'place_inline'):
         return REPLIES['en-IN'][reply].format(**values)
-    return translate(REPLIES['en-IN'][reply].format(**values), sarvam.languages[language_code])
+    return translate_reply(REPLIES['en-IN'][reply], sarvam.languages[language_code], **values)

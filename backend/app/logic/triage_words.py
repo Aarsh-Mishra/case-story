@@ -155,6 +155,7 @@ FINISHED_WORDS = [
 ]
 STILL_BROKEN_WORDS = ['still', 'again', 'abhi bhi', 'phir se kharab', 'thoda', 'अभी भी', 'फिर से खराब', 'थोडा']
 ASK_WORDS = ['ask', 'poochh*', 'pooch*', 'puch*', 'पूछ*']
+DOUBT_WORDS = ['lie', 'lying', 'false', 'jhooth', 'jhoot', 'jhuth', 'झूठ', 'झूठे']
 QUESTION_WORDS = ASK_WORDS + [
     'which', 'where', 'when', 'kaunsa', 'kaunsi', 'kaun sa', 'kahan', 'kab',
     'कौन सा', 'कौनसा', 'कौन सी', 'कहां', 'कब',
@@ -168,4 +169,13 @@ NUMBER_WORDS = [
     'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'first', 'second', 'third', 'fourth', 'fifth',
     'ek', 'do', 'teen', 'char', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'das', 'pehli', 'doosri', 'dusri', 'teesri',
     'एक', 'दो', 'तीन', 'चार', 'पांच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 'पहली', 'दूसरी', 'तीसरी',
+]
+
+ALL_GOOD_WORDS = [
+    'no problem', 'koi dikkat nahi', 'koi problem nahi', 'ab dikkat nahi', 'कोई दिक्कत नहीं', 'कोई समस्या नहीं', 'कोई प्रॉब्लम नहीं',
+]
+# These words turn a yes into something less certain, as in "haan lekin pressure kam hai".
+CONDITION_WORDS = [
+    'but', 'only', 'was', 'lekin', 'par', 'magar', 'phir', 'fir', 'kam', 'sirf', 'tha', 'thi', 'band', 'kharab',
+    'लेकिन', 'पर', 'मगर', 'फिर', 'कम', 'सिर्फ', 'था', 'थी', 'बंद', 'खराब',
 ]

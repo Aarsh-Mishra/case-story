@@ -1,15 +1,19 @@
-// Turns the resident's speech into text with a recording or the browser.
-import { transcribe } from '../crud/voice';
-import type { Heard, LanguageCode } from '../models';
+// Listens to a person with a recording or the browser's speech recognition.
+import type { LanguageCode } from '../models';
+
+// A recording still needs the speech service. The browser returns text itself.
+export type Speech = { audio: Blob } | { text: string };
 
 export interface Listening {
   // Resolves with empty text when nothing was said.
-  heard: Promise<Heard>;
+  speech: Promise<Speech>;
   finish: () => void;
   cancel: () => void;
 }
 
-const checkEveryMs = 100;
+const checkEveryMs = 50;
+// Short enough to catch a quick yes.
+const shortestSpeechMs = 100;
 const silenceAfterSpeechMs = 1400;
 const waitForSpeechMs = 8000;
 // The speech service accepts up to 30 seconds.
@@ -37,26 +41,26 @@ export async function listenWithRecording(onSpeaking: (speaking: boolean) => voi
     if (speaking) speechMs += checkEveryMs;
     silenceMs = speaking ? 0 : silenceMs + checkEveryMs;
 
-    const finishedSpeaking = speechMs >= 200 && silenceMs >= silenceAfterSpeechMs;
-    const saidNothing = speechMs < 200 && elapsed >= waitForSpeechMs;
+    const finishedSpeaking = speechMs >= shortestSpeechMs && silenceMs >= silenceAfterSpeechMs;
+    const saidNothing = speechMs < shortestSpeechMs && elapsed >= waitForSpeechMs;
     if (finishedSpeaking || saidNothing || elapsed >= longestRecordingMs) stop();
   }, checkEveryMs);
 
-  const heard = new Promise<Heard>((resolve, reject) => {
+  const speech = new Promise<Speech>((resolve) => {
     recorder.ondataavailable = (event) => chunks.push(event.data);
     recorder.onstop = () => {
       window.clearInterval(timer);
       stream.getTracks().forEach((track) => track.stop());
       meter.close();
       // A quiet voice may miss the meter, so trust the resident when they press Done.
-      if (speechMs < 200 && !finishedByHand) resolve({ text: '', languageCode: null });
-      else transcribe(new Blob(chunks, { type: recorder.mimeType })).then(resolve, reject);
+      if (speechMs < shortestSpeechMs && !finishedByHand) resolve({ text: '' });
+      else resolve({ audio: new Blob(chunks, { type: recorder.mimeType }) });
     };
   });
   recorder.start();
 
   return {
-    heard,
+    speech,
     finish: () => { finishedByHand = true; stop(); },
     cancel: () => { speechMs = 0; stop(); },
   };
@@ -76,7 +80,7 @@ function createSpeechMeter(stream: MediaStream) {
       analyser.getFloatTimeDomainData(samples);
       const level = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
       recentLevels.push(level);
-      if (recentLevels.length > 40) recentLevels.shift();
+      if (recentLevels.length > 80) recentLevels.shift();
       return level > Math.max(0.012, Math.min(...recentLevels) * 2.5);
     },
     close: () => void context.close(),
@@ -118,15 +122,15 @@ export function listenWithBrowser(languageCode: LanguageCode): Listening {
   recognizer.lang = languageCode;
   let text = '';
 
-  const heard = new Promise<Heard>((resolve, reject) => {
+  const speech = new Promise<Speech>((resolve, reject) => {
     recognizer.onresult = (event) => {
       text = Array.from(event.results, (result) => result[0]?.transcript.trim()).filter(Boolean).join(' ');
     };
     recognizer.onerror = (event) => {
       if (event?.error !== 'no-speech' && event?.error !== 'aborted') reject(new Error('The browser could not listen.'));
     };
-    recognizer.onend = () => resolve({ text, languageCode: null });
+    recognizer.onend = () => resolve({ text });
   });
   recognizer.start();
-  return { heard, finish: () => recognizer.stop(), cancel: () => recognizer.abort() };
+  return { speech, finish: () => recognizer.stop(), cancel: () => recognizer.abort() };
 }

@@ -10,7 +10,7 @@ from app.logic.issue_conversation import take_turn
 def make_issue(issue_id: str, **changes) -> dict:
     return {
         'id': issue_id, 'status': 'in_progress', 'priority': 'normal', 'is_overdue': False, 'confirmed_at': None,
-        'location': 'B Block', 'description': 'Paani nahi aa raha', **changes,
+        'location': 'B Block', 'title': None, 'description': 'Paani nahi aa raha', **changes,
     }
 
 
@@ -95,9 +95,23 @@ class IssueConversationTests(unittest.TestCase):
                 update = self.talk(*sentences, role='resident')['update']
                 self.assertEqual((update['status'], update['message']), ('in_progress', sentences[-1]))
 
+    def test_denial_and_doubt_are_not_a_yes(self):
+        self.mocks['issues'].return_value = [make_issue('1', status='resolved')]
+        self.assertEqual(self.talk('koi dikkat nahi ab', role='resident')['update']['status'], 'confirmed')
+
+        self.mocks['ai'].side_effect = None
+        self.mocks['ai'].return_value = {'intent': 'yes', 'status': None, 'message': ''}
+        for text in ['jhooth bol rahe hain', 'kab theek hoga']:
+            self.assertEqual(self.talk(text, role='resident')['action'], 'listen')
+
+    def test_reads_the_short_title_and_the_full_report_on_request(self):
+        self.mocks['issues'].return_value = [make_issue('1', title='Low pressure')]
+        self.assertNotIn('Paani nahi aa raha', self.talk()['reply'])
+        self.assertIn('Paani nahi aa raha', self.talk('dobara bolo')['reply'])
+
     def test_unclear_answer_never_closes_an_issue(self):
         self.mocks['issues'].return_value = [make_issue('1', status='resolved')]
-        for text in ['hello', 'kaun', 'hmm', 'bhejo']:
+        for text in ['hello', 'kaun', 'hmm', 'bhejo', 'haan lekin pressure kam hai', 'kal theek tha', 'kab theek hoga']:
             with self.subTest(text):
                 self.assertEqual(self.talk(text, role='resident')['action'], 'listen')
 

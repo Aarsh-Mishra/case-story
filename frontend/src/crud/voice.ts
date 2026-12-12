@@ -7,8 +7,10 @@ export async function isVoiceServiceAvailable() {
   return result.isAvailable;
 }
 
-export async function transcribe(audio: Blob) {
-  return api<Heard>('/api/v1/voice/transcriptions', {
+// Detects the language when none is given.
+export async function transcribe(audio: Blob, languageCode: LanguageCode | null) {
+  const query = languageCode ? `?languageCode=${languageCode}` : '';
+  return api<Heard>(`/api/v1/voice/transcriptions${query}`, {
     method: 'POST',
     headers: { 'content-type': audio.type },
     body: audio,

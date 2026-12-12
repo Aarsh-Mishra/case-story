@@ -76,6 +76,10 @@ def find_place(text: str) -> dict:
     }
 
 
+def mentions_place(description: str, location: str) -> bool:
+    return location.lower() in description.lower() or describe_place(find_place(normalize(description))) == location
+
+
 def find_building(text: str) -> str | None:
     """Return the last building said, so "B block nahi, C block" means C Block."""
     # "There is a block in the drain" describes a blockage, not A Block.

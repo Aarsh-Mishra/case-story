@@ -2,6 +2,7 @@
 import json
 import re
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
@@ -24,6 +25,8 @@ intent:
 - yes or no: they only agree or only refuse
 - unknown: they do not know the answer or want to skip the question
 - cancel: they want to stop reporting
+- For the question "same_issue", saying it is a different one means no.
+- Waiting, postponing, or doubting, such as "not now" or "one minute", is never yes.
 - unclear: greetings, noise, jokes, or anything that is not a community problem
 
 description: the complete, updated report in the resident's own language and words. Never add facts. Replace anything they corrected,
@@ -89,7 +92,7 @@ def understand_turn(text: str, draft: dict, expects: str) -> dict:
         return understand_turn_with_rules(text, draft, expects, details)
 
     return {
-        'intent': meaning.intent,
+        'intent': check_yes(meaning.intent, text, expects),
         # Keep the resident's first report exactly as spoken.
         'description': merge_description(draft.get('description', ''), meaning.description, text),
         'title': meaning.title[:120],
@@ -106,6 +109,13 @@ def merge_description(old: str, updated: str, text: str) -> str:
     # With few shared words the AI has lost the problem, so keep the old report and add the new words.
     keeps_problem = triage.word_overlap(triage.normalize(old), triage.normalize(updated)) >= 0.4
     return updated if keeps_problem else add_sentence(old, text)
+
+
+def check_yes(intent: str, text: str, expects: str) -> str:
+    """Ask again when the AI hears a yes in words such as "not now", because a yes sends the report."""
+    text = triage.normalize(text)
+    only_refuses = triage.contains(text, words.NO_WORDS) and not triage.contains(text, words.YES_WORDS)
+    return 'unclear' if intent == 'yes' and expects == 'confirmation' and only_refuses else intent
 
 
 def add_sentence(description: str, text: str) -> str:
@@ -170,22 +180,72 @@ def ask_ai(text: str, draft: dict, expects: str) -> Meaning | None:
         return None
 
 
+def translate_reply(reply: str, language: str, **values) -> str:
+    """Translate Mitra's own sentences one by one, and insert the values, which are already in that language."""
+    spoken = []
+    for part in re.split(r'(?<=[.?!:}]) *(?=[A-Z{])', reply.strip()):
+        is_value = re.fullmatch(r'\{\w+\}', part)
+        text = part.format(**values).strip()
+        spoken.append(text if is_value else translate(text, language))
+    return ' '.join(filter(None, spoken)) + (' ' if reply.endswith(' ') else '')
+
+
 def translate(text: str, language: str) -> str:
-    """Translate spoken text, or keep the original when translation is unavailable or adds a number."""
+    """Translate spoken text, or keep the original when no safe translation is available."""
+    original = text
+    if text.isascii() and language not in ('English', 'Hindi'):
+        # Hindi typed in English letters reaches other languages more reliably through English.
+        text = translate(text, 'English')
+    for _ in range(2):
+        try:
+            return request_translation(text, language)
+        except UnsafeTranslation:
+            continue
+        except (sarvam.SarvamError, KeyError, TypeError, AttributeError):
+            break
+    return original
+
+
+class UnsafeTranslation(Exception):
+    """The AI added something that nobody said."""
+
+
+@lru_cache(maxsize=512)
+def request_translation(text: str, language: str) -> str:
+    """Remember translations because the same issue is read many times. Failures are not remembered."""
+    script = 'It may be Hindi typed in English letters.' if language == 'English' else 'Write it in its own script.'
+    instructions = (
+        f'Translate this message into simple, polite, spoken {language}. {script} '
+        'Write every sentence in that language, even when part of the message already is. '
+        'Keep names, numbers, the exact time and tense, and everyday English words such as lift, valve, and team. '
+        'Translate only what is written, in one version. Never add, explain, or answer anything.'
+    )
+    # Hindi uses one word for both days, so the tense decides.
+    if triage.contains(triage.normalize(text), ['kal', 'कल']):
+        instructions += ' "Kal" means yesterday for something that already happened and tomorrow for a plan.'
+    # "Band" looks like an English word.
+    if triage.contains(triage.normalize(text), ['band']):
+        instructions += ' "Band" means stopped or closed.'
     schema = {
         'type': 'object', 'properties': {'translation': {'type': 'string'}},
         'required': ['translation'], 'additionalProperties': False,
     }
-    instructions = (
-        f'Translate this message into simple, polite, spoken {language}. Keep names, numbers, and common English words. '
-        'Translate only what is written. Never add, explain, or answer anything.'
-    )
-    try:
-        translation = sarvam.complete_json(instructions, text, schema)['translation']
-    except (sarvam.SarvamError, KeyError, TypeError):
-        return text
+    translation = sarvam.complete_json(instructions, text, schema)['translation'].strip()
+    is_wrong_script = language != 'English' and translation.isascii()
+    if is_wrong_script or not is_safe_translation(text, translation):
+        raise UnsafeTranslation
+    return translation
+
+
+def is_safe_translation(text: str, translation: str) -> bool:
+    """Reject invented numbers, such as an emergency number, and invented sentences, such as a promise."""
     added_number = set(re.findall(r'\d+', translation)) - set(re.findall(r'\d+', text))
-    return text if not translation or (added_number and not has_number_word(text)) else translation
+    added_sentence = count_sentences(translation) > count_sentences(text)
+    return bool(translation) and not added_sentence and not (added_number and not has_number_word(text))
+
+
+def count_sentences(text: str) -> int:
+    return len(re.findall(r'[^.?!।\n]*\w[^.?!।\n]*', text))
 
 
 def has_number_word(text: str) -> bool:

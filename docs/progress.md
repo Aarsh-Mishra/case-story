@@ -2,7 +2,7 @@
 
 **Read this first when picking up the project.** Update it in the same commit as each feature.
 
-Last updated: 12 December 2026, after Step 4.
+Last updated: 12 December 2026, after Step 5.
 
 ## Goal
 
@@ -22,8 +22,8 @@ Round 2 scoring (top 15), 25% each: market, competition and adoption, technical 
 | 2. Smart rules: priority, details, duplicates, best responder, overdue | Done | `feat/smart-triage` |
 | 3. Mitra conversation: follow-up questions and spoken corrections | Done | `feat/mitra-conversation` |
 | 4. Worker voice updates and resident voice confirmation | Done | `feat/worker-voice` |
-| 5. Fallbacks and off-script testing | Next | |
-| 6. Demo script, pitch, and jury answers | To do | |
+| 5. Fallbacks and off-script testing | Done, except real microphones | `feat/tough-testing` |
+| 6. Demo script, pitch, and jury answers | Next | |
 
 Each branch starts from the one before it. `main` has the Round 2 version; merge only when Aarsh approves.
 
@@ -58,6 +58,15 @@ Each branch starts from the one before it. `main` has the Round 2 version; merge
 - `frontend/src/logic/useVoiceLoop.ts` now holds the shared listening loop. `useConversation.ts` (reporting) and `useIssueConversation.ts` (existing issues) use it, and `components/voice/ConversationPanel.tsx` shows both.
 - The signed-out pages no longer show a Home button; the logo links to the first page.
 
+**Step 5**
+- A lost or slow connection keeps the person's words and shows “Try again”. `useVoiceLoop.ts` keeps the recording, and `crud/api.ts` stops waiting after 20 seconds.
+- Saying yes again after a lost connection does not create a second report.
+- `sarvam.py` uses a second chat model when the first is busy, and stops calling a failed service for 20 seconds. The account allows 60 chat requests a minute.
+- Short answers such as “नहीं” are sent with their language, because the speech service misheard them without it.
+- “Not now”, “that is a lie”, and “when will it be fixed?” never count as a yes, even if the AI says so.
+- `translate_reply()` translates Mitra's own sentences apart from the person's words. `translate()` rejects added sentences, added numbers, and the wrong script, and then keeps the original words.
+- Mitra reads the short title instead of the full report. Saying “repeat” reads the full report.
+
 ## Run and test
 
 ```sh
@@ -72,26 +81,26 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 63 backend tests passed. All three browser journeys passed with and without the key, using simulated speech. Separate runs in Chrome used generated Hindi and Tamil speech with background noise: a worker updated two jobs, and a resident confirmed one, answered one, and reopened one. A person speaking into a real microphone in a crowded room is still to be checked.
+Last results: 72 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. A person speaking into a real microphone is still to be checked.
 
 ## Known gaps
 
 - The screens are in English; only the conversation uses the resident's language.
 - Without the key, Mitra asks questions in Hindi and English only, and a correction is added to the report instead of replacing the old words.
-- Spoken translations can lose detail. In one check, “for two days, in the mornings” became “since this morning” in English. The original words stay on screen.
+- With people talking close by, a short “yes” can be missed or heard as “no”. Use a headset microphone or the buttons.
+- Languages other than Hindi and English use live translation, which can be wrong. One Tamil phrase came out garbled in testing. Ask a native speaker to check any language used in the demo.
 - The voice request limit is counted inside one server process.
 - The rules know common words. Unusual wording falls back to "Other" and normal priority.
 - Suggestions disappear if the review page is reloaded. The server still sets the priority when the report is shared.
 - A signed-in user with a community cannot open the page to add another one.
 - Sign-in has no rate limit.
 
-## Next: Step 5
+## Next: Step 6
 
-- Check and improve translations, especially from Hindi written in English letters.
-- Try real microphones, phones, crowd noise, long pauses, and people changing their mind.
-- Shorten Mitra's longer replies. Reading the issue takes most of each turn.
-- Check slow or lost internet in the middle of a conversation.
+- Try a real microphone and phone in a noisy place.
+- Write the demo script and the answers to likely jury questions.
 - Decide how mentors will open the app on their own phones. A microphone needs HTTPS outside `localhost`.
+- Write fixed Mitra phrases for the demo languages, checked by a native speaker, if the demo goes beyond Hindi and English.
 
 ## Working rules
 

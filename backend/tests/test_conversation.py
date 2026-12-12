@@ -101,6 +101,23 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(result['action'], 'join')
         self.assertIn('टीम के पास', result['reply'])
 
+    def test_not_now_never_shares_even_if_the_ai_hears_yes(self):
+        result = self.talk('B block ki lift band hai')
+        self.mocks['ai'].side_effect = None
+        self.mocks['ai'].return_value = ai_answer(intent='yes')
+        turn = take_turn('user-id', 'community-id', 'abhi nahi baad mein karunga', 'hi-IN', result['state'])
+        self.assertEqual(turn['action'], 'listen')
+
+    def test_does_not_share_twice_after_a_lost_connection(self):
+        result = self.talk('B block ki lift band hai')
+        self.mocks['issues'].return_value = [{
+            'id': 'saved-id', 'category': 'lift_maintenance', 'title': None, 'description': 'B block ki lift band hai',
+            'location': 'B Block', 'status': 'submitted', 'created_at': datetime.now(timezone.utc), 'report_count': 1,
+            'reporter_membership_id': 'me',
+        }]
+        turn = take_turn('user-id', 'community-id', 'haan', 'hi-IN', result['state'])
+        self.assertEqual((turn['action'], turn['state']['expects']), ('listen', 'same_issue'))
+
     def test_plain_answers_do_not_wait_for_ai(self):
         self.talk('B block ki lift band hai')
         self.mocks['ai'].reset_mock()

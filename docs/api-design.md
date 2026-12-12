@@ -149,7 +149,7 @@ The response has `reply`, `languageCode`, `state`, and an `action`: `listen`, `s
 All need a signed-in user. A user can make 60 voice and conversation requests a minute, then receives `429 TOO_MANY_REQUESTS`.
 
 - `GET /api/v1/voice/status` returns `{ "isAvailable": true }` when a voice key is set.
-- `POST /api/v1/voice/transcriptions` takes a recording as the request body, up to 5 MB and 30 seconds, and returns `{ "text": "...", "languageCode": "hi-IN" }`.
+- `POST /api/v1/voice/transcriptions` takes a recording as the request body, up to 5 MB and 30 seconds, and returns `{ "text": "...", "languageCode": "hi-IN" }`. Add `?languageCode=hi-IN` for a short answer such as yes or no, because its language is hard to detect.
 - `POST /api/v1/voice/speech` takes `{ "text": "...", "languageCode": "hi-IN" }` and returns MP3 audio.
 
 Transcription and speech return `503 VOICE_UNAVAILABLE` when the service fails, so the browser can use its fallback.

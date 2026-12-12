@@ -2,7 +2,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Header, Response
+from fastapi import APIRouter, Body, Depends, Header, Query, Response
 
 from ..infrastructure.auth import signed_in_user_id
 from ..infrastructure.rate_limit import check_rate_limit
@@ -14,6 +14,7 @@ from ..models.voice import (
     ConversationTurnResponse,
     IssueConversationRequest,
     IssueConversationResponse,
+    LanguageCode,
     SpeechRequest,
     TranscriptResponse,
     VoiceStatusResponse,
@@ -31,9 +32,10 @@ def voice_status(_user_id: str = Depends(signed_in_user_id)):
 def transcribe(
     audio: Annotated[bytes, Body(media_type='audio/webm')],
     content_type: Annotated[str, Header()],
+    language_code: Annotated[LanguageCode | None, Query(alias='languageCode')] = None,
     user_id: str = Depends(signed_in_user_id),
 ):
-    return voice_logic.transcribe(user_id, audio, content_type)
+    return voice_logic.transcribe(user_id, audio, content_type, language_code)
 
 
 @router.post('/api/v1/voice/speech', response_class=Response)

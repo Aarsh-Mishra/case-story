@@ -74,6 +74,7 @@ export function ConversationPanel({ title, introduction, voice, language, onLang
       ><MicrophoneIcon />{microphoneLabel[phase]}</button>
       {phase === 'listening' && <p className="text-sm text-case-muted" role="status">Listening…</p>}
       {problem && <p className="text-center text-sm text-red-700" role="alert">{problem}</p>}
+      {voice.retry && <Button variant="secondary" onClick={voice.retry}>Try again</Button>}
       {yesOrNo && <div className="flex gap-2">
         <Button disabled={waiting} onClick={() => voice.chooseAnswer('हां')}>{yesOrNo.yes}</Button>
         <Button variant="secondary" disabled={waiting} onClick={() => voice.chooseAnswer('नहीं')}>{yesOrNo.no}</Button>

@@ -31,7 +31,8 @@ export function useConversation({ communityId, draft, setDraft, startTalking, on
   latest.current.draft = draft;
 
   const voice = useVoiceLoop({
-    languageCode: languageCodeOf(draft.language), speaker: 'resident', startTalking, onWords: replyTo,
+    languageCode: languageCodeOf(draft.language), speaker: 'resident', startTalking,
+    expectsShortAnswer: progress.expects !== 'problem', onWords: replyTo,
   });
 
   async function replyTo(text: string, spokenLanguage: LanguageCode | null): Promise<VoiceReply> {

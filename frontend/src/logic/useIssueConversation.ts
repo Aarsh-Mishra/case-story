@@ -22,7 +22,8 @@ export function useIssueConversation({ communityId, speaker, issueId, startTalki
   const latestState = useRef(state);
 
   const voice = useVoiceLoop({
-    languageCode: languageCodeOf(language), speaker, startTalking, onWords: replyTo,
+    languageCode: languageCodeOf(language), speaker, startTalking,
+    expectsShortAnswer: state.expects === 'fixed' || state.expects === 'confirmation', onWords: replyTo,
   });
 
   function changeLanguage(nextLanguage: ReportLanguage) {

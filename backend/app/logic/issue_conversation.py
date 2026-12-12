@@ -3,7 +3,8 @@ from ..crud import communities as community_crud
 from ..crud import issues as issue_crud
 from ..infrastructure import sarvam
 from ..infrastructure.errors import ApiError
-from .understanding import translate
+from .triage import mentions_place
+from .understanding import translate, translate_reply
 from .update_understanding import UpdateMeaning, understand_update
 
 REPLIES = {
@@ -18,16 +19,16 @@ REPLIES = {
         'no_questions': 'अभी आपसे कुछ पूछना बाकी नहीं है। धन्यवाद!',
         'job_changed': 'यह काम अभी बदल गया है। ',
         'ask_update': 'ठीक है, क्या लिखूं?',
-        'confirm_in_progress': 'मैं लिख रही हूं: {message} क्या यह update भेज दूं?',
-        'confirm_needs_info': 'मैं resident से पूछूंगी: {message} भेज दूं?',
-        'confirm_resolved': 'मैं लिख रही हूं: {message} काम पूरा हुआ, यह resident को बता दूं?',
+        'confirm_in_progress': '{message} यह update भेज दूं?',
+        'confirm_needs_info': 'Resident से पूछूं: {message}',
+        'confirm_resolved': '{message} Resident को बता दूं कि काम पूरा हुआ?',
         'saved': 'ठीक है, भेज रही हूं।',
-        'ask_fixed': 'आपकी शिकायत थी: {place}{problem} टीम ने बताया: {note} क्या दिक्कत ठीक हो गई?',
+        'ask_fixed': '{place}{problem} टीम ने बताया: {note} क्या यह ठीक हो गया?',
         'ask_reason': 'माफ़ कीजिए। अभी क्या दिक्कत है?',
-        'ask_reply': 'आपकी शिकायत थी: {place}{problem} टीम ने पूछा है: {note}',
-        'confirm_reply': 'मैं जवाब भेज रही हूं: {message} भेज दूं?',
-        'confirmed': 'बहुत अच्छा! मैं टीम को बता रही हूं।',
-        'reopened': 'ठीक है, मैं यह शिकायत फिर से खोल रही हूं और टीम को बता रही हूं।',
+        'ask_reply': '{place}{problem} टीम ने पूछा है: {note}',
+        'confirm_reply': '{message} यह जवाब भेज दूं?',
+        'confirmed': 'बहुत अच्छा! टीम को बता दूंगी।',
+        'reopened': 'माफ़ कीजिए। मैं टीम को फिर से भेज रही हूं।',
         'ask_again': 'माफ़ कीजिए, मैं समझ नहीं पाई। फिर से बताइए।',
         'ask_yes_no': 'बस हां या नहीं बोलिए।',
         'stop': 'ठीक है, फिर मिलते हैं।',
@@ -43,16 +44,16 @@ REPLIES = {
         'no_questions': 'There is nothing more to ask you. Thank you!',
         'job_changed': 'That job has just changed. ',
         'ask_update': 'Okay, what should I write?',
-        'confirm_in_progress': 'I will write: {message} Should I send this update?',
-        'confirm_needs_info': 'I will ask the resident: {message} Should I send it?',
-        'confirm_resolved': 'I will write: {message} Should I tell the resident the job is finished?',
+        'confirm_in_progress': '{message} Should I send this?',
+        'confirm_needs_info': 'Should I ask the resident: {message}',
+        'confirm_resolved': '{message} Should I tell the resident it is finished?',
         'saved': 'Okay, sending it.',
-        'ask_fixed': 'You reported: {place}{problem} The team says: {note} Is the problem fixed?',
+        'ask_fixed': '{place}{problem} The team says: {note} Is it fixed now?',
         'ask_reason': 'I am sorry. What is still wrong?',
-        'ask_reply': 'You reported: {place}{problem} The team asks: {note}',
-        'confirm_reply': 'I will reply: {message} Should I send it?',
+        'ask_reply': '{place}{problem} The team asks: {note}',
+        'confirm_reply': '{message} Should I send this answer?',
         'confirmed': 'Great! I am telling the team.',
-        'reopened': 'Okay, I am reopening this issue and telling the team.',
+        'reopened': 'I am sorry. I am sending this back to the team.',
         'ask_again': 'Sorry, I did not understand. Please say it again.',
         'ask_yes_no': 'Please just say yes or no.',
         'stop': 'Okay, goodbye for now.',
@@ -88,17 +89,21 @@ def is_waiting_for(issue: dict, role: str) -> bool:
     return issue['status'] == 'needs_info' or (issue['status'] == 'resolved' and not issue['confirmed_at'])
 
 
-def introduce(issue: dict | None, member: dict, language_code: str, state: dict, introduction: str = '') -> dict:
-    """Read one issue aloud in the listener's language and ask about it."""
+def introduce(
+    issue: dict | None, member: dict, language_code: str, state: dict, introduction: str = '', full: bool = False,
+) -> dict:
+    """Read one issue aloud in the listener's language. Say the short title unless the full report is needed."""
     is_responder = member['role'] == 'responder'
     if not issue:
         ending = localize('no_jobs' if is_responder else 'no_questions', language_code)
         return answer(introduction + ending, language_code, state, 'stop')
 
     language = sarvam.languages[language_code]
+    problem = issue['description'][:300] if full or not issue['title'] else issue['title']
+    needs_place = issue['location'] and not mentions_place(problem, issue['location'])
     values = {
-        'place': localize('place', language_code, location=issue['location']) if issue['location'] else '',
-        'problem': sentence(translate(issue['description'][:300], language), language_code),
+        'place': localize('place', language_code, location=issue['location']) if needs_place else '',
+        'problem': sentence(translate(problem, language), language_code),
     }
     if is_responder:
         values['flags'] = ''.join(localize(flag, language_code) for flag in issue_flags(issue))
@@ -121,7 +126,7 @@ def reply_to(text: str, issue: dict, waiting: list[dict], member: dict, language
     if meaning.intent == 'stop':
         return answer(localize('stop', language_code), language_code, state, 'stop')
     if meaning.intent == 'repeat':
-        return introduce(issue, member, language_code, state)
+        return introduce(issue, member, language_code, state, full=True)
     if meaning.intent == 'next':
         state = {**state, 'finished_issue_ids': [*state['finished_issue_ids'], issue['id']]}
         others = [other for other in waiting if other['id'] != issue['id']]
@@ -209,5 +214,6 @@ def answer(reply: str, language_code: str, state: dict, action: str = 'listen') 
 def localize(reply: str, language_code: str, **values) -> str:
     if language_code in REPLIES:
         return REPLIES[language_code][reply].format(**values)
-    text = REPLIES['en-IN'][reply].format(**values)
-    return text if reply == 'place' else translate(text, sarvam.languages[language_code])
+    if reply == 'place':
+        return REPLIES['en-IN'][reply].format(**values)
+    return translate_reply(REPLIES['en-IN'][reply], sarvam.languages[language_code], **values)
