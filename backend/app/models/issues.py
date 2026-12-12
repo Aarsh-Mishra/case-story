@@ -128,6 +128,7 @@ class IssueRead(ApiModel):
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None
+    confirmed_at: datetime | None
     events: list[IssueEventRead] | None = None
 
     @field_validator('title', 'location', mode='before')

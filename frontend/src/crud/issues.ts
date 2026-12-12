@@ -69,3 +69,7 @@ export async function addIssueUpdate(issueId: string, message: string) {
     body: JSON.stringify({ message }),
   });
 }
+
+export async function confirmIssueFixed(issueId: string) {
+  return api<Issue>(`/api/v1/issues/${issueId}/confirmation`, { method: 'POST' });
+}

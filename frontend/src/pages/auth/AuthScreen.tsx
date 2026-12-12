@@ -1,7 +1,7 @@
 // Handles account sign-up and sign-in.
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { HomeLink } from '../../components/navigation/HomeLink';
+import { BrandLink } from '../../components/navigation/BrandLink';
 import { Button } from '../../components/ui/Button';
 import { inputClassName, Surface } from '../../components/ui/Surface';
 
@@ -45,11 +45,7 @@ export function AuthScreen({ initialMode, onLogin, onSignup, busy, error }: Auth
 
   return <div className="min-h-screen bg-case-canvas px-4 font-sans text-case-ink">
     <header className="mx-auto flex h-16 max-w-6xl items-center justify-between">
-      <div className="flex items-center gap-2.5 font-bold tracking-tight">
-        <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
-        <span>apni baat</span>
-      </div>
-      <HomeLink to="/" />
+      <BrandLink />
     </header>
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center py-8">
       <Surface className="w-full max-w-sm p-6 sm:p-8">

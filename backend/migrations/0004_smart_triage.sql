@@ -15,8 +15,3 @@ CREATE TABLE IF NOT EXISTS issue_followers (
   joined_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (issue_id, membership_id)
 );
-
-ALTER TABLE issue_events DROP CONSTRAINT IF EXISTS issue_events_event_type_check;
-ALTER TABLE issue_events ADD CONSTRAINT issue_events_event_type_check CHECK (
-  event_type IN ('created', 'assignment_changed', 'status_changed', 'message_added', 'priority_changed', 'report_joined')
-);

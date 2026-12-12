@@ -31,10 +31,10 @@ The resident and the responsible community team work from the same issue record.
 3. Mitra fills in the issue type, place, start date, and priority. The app separately records when the report was submitted.
 4. Mitra reads the report back. It is shared with the community's responsible team only after the resident says or taps yes. The resident can also edit the details on screen first.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
-6. The resident opens the same issue record to see its status and text updates. Reading issue timeline updates aloud is a future capability; the prototype's read-back is limited to the report review screen.
-7. The responder or coordinator marks the issue resolved and adds a short note. The resident can see the resolution in the issue history.
+6. The resident opens the same issue record to see its status and updates, or lets Mitra read the team's note in their own language.
+7. The responder or coordinator marks the issue resolved, by voice or on screen. Mitra then asks the resident whether it is really fixed. A yes confirms it, and a no reopens it.
 
-The main voice-first task is how residents report and correct an issue. Coordinators and responders can use compact forms and status controls to manage the queue.
+Residents report, answer, and confirm by voice. Responders hear and update their jobs by voice. Every voice action also works on screen.
 
 ## Scope for the working prototype
 

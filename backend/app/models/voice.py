@@ -58,3 +58,32 @@ class ConversationTurnResponse(ApiModel):
     action: Literal['listen', 'share', 'join', 'cancel']
     state: ConversationState
     similar_issue: SimilarIssue | None
+
+
+class IssueConversationState(ApiModel):
+    issue_id: UUID | None = None
+    finished_issue_ids: list[UUID] = Field(default=[], max_length=100)
+    expects: Literal['update', 'fixed', 'reason', 'reply', 'confirmation'] = 'update'
+    status: Literal['in_progress', 'needs_info', 'resolved'] | None = None
+    message: str = Field(default='', max_length=500)
+
+
+class IssueConversationRequest(ApiModel):
+    text: str = Field(max_length=1200)
+    language_code: LanguageCode
+    state: IssueConversationState
+
+
+class SpokenUpdate(ApiModel):
+    """Describes what the browser should save after the speaker confirms."""
+    issue_id: UUID
+    status: Literal['in_progress', 'needs_info', 'resolved', 'confirmed'] | None
+    message: str
+
+
+class IssueConversationResponse(ApiModel):
+    reply: str
+    language_code: LanguageCode
+    action: Literal['listen', 'save', 'stop']
+    state: IssueConversationState
+    update: SpokenUpdate | None

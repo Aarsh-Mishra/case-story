@@ -134,6 +134,16 @@ Resident-only. Take one turn in the conversation with Mitra. Nothing is saved: t
 
 The response has Mitra's `reply`, `languageCode`, the new `state`, a `similarIssue` or `null`, and an `action`: `listen`, `share`, `join`, or `cancel`. The browser then calls the normal create or join route, which checks access again.
 
+### `POST /api/v1/communities/:communityId/issue-conversation`
+
+Responder or resident. Talk through the issues waiting for the caller, one at a time. Responders hear active jobs, most important first. Residents hear the team's question or are asked whether a resolved issue is really fixed. Send empty `text` to hear the next issue, or set `state.issueId` to start with one.
+
+```json
+{ "text": "valve badal diya, ho gaya", "languageCode": "hi-IN", "state": { "issueId": null } }
+```
+
+The response has `reply`, `languageCode`, `state`, and an `action`: `listen`, `save`, or `stop`. With `save`, `update` holds the `issueId`, `message`, and `status`. Nothing is saved by this route: the browser sends the confirmed update to the status, updates, or confirmation route, which checks access again.
+
 ### Voice routes
 
 All need a signed-in user. A user can make 60 voice and conversation requests a minute, then receives `429 TOO_MANY_REQUESTS`.
@@ -163,6 +173,10 @@ The server sets `priority` (`normal`, `urgent`, or `emergency`), its reason, and
 ### `POST /api/v1/issues/:issueId/join`
 
 Resident-only. Add a matching report to an existing issue instead of creating a duplicate. Request: `{ "description": "...", "shareWithCommunityTeam": true }`, with optional `category` and `location`. The server checks the match again and returns `404` if it does not match, so an ID alone never opens a report. The resident can then read the issue, reply, and reopen it. A more serious report raises the priority. Repeating the request changes nothing.
+
+### `POST /api/v1/issues/:issueId/confirmation`
+
+Only a resident of the issue. Confirm that a resolved issue is really fixed. This sets `confirmedAt` and adds a timeline event. Returns `409 ISSUE_CHANGED` when the issue is not resolved. Repeating the request changes nothing, and reopening clears the confirmation.
 
 ### `PATCH /api/v1/issues/:issueId/priority`
 
@@ -209,7 +223,7 @@ The reporter, community coordinator, or assigned responder can add a short visib
 - `invitations`: hashed code, community, invited role, expiry, creator, and accepted time.
 - `issues`: community, reporter, assigned responder (nullable), category, optional title/location/start date, confirmed description, language, status, timestamps.
 - `issue_followers`: residents who added a matching report to an existing issue.
-- `issue_events`: issue, actor, event type (`created`, `assignment_changed`, `status_changed`, `message_added`, `priority_changed`, `report_joined`), safe visible message, previous/new values when relevant, timestamp.
+- `issue_events`: issue, actor, event type (`created`, `assignment_changed`, `status_changed`, `message_added`, `priority_changed`, `report_joined`, `resident_confirmed`), safe visible message, previous/new values when relevant, timestamp.
 
 Every issue query must include community membership and role checks. Every assignment must reference a responder membership for that same community. Use a transaction for issue creation plus its first event, and for status/assignment changes plus their event.
 

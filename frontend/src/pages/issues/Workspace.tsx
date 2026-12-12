@@ -1,6 +1,7 @@
 // Renders role-specific issue workspaces and filters.
 import { useState } from 'react';
-import { issueCategoryLabel, issueCategorySymbol, issueTitle, statusLabel, type Community, type Issue, type IssueCategory, type IssueStatus } from '../../models';
+import type { MouseEvent } from 'react';
+import { issueCategoryLabel, issueCategorySymbol, issueTitle, needsResident, statusLabel, type Community, type Issue, type IssueCategory, type IssueStatus } from '../../models';
 import { Button } from '../../components/ui/Button';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { inputClassName, interactiveRowClassName, Surface } from '../../components/ui/Surface';
@@ -15,10 +16,11 @@ type WorkspaceProps = {
   reportInProgress: boolean;
   onReport: () => void;
   onOpen: (id: string) => void;
+  onTalk: () => void;
   onCreateInvite: (role: 'resident' | 'responder', specialty?: IssueCategory | null) => void;
 };
 
-export function Workspace({ community, issues, busy, reportInProgress, onReport, onOpen, onCreateInvite }: WorkspaceProps) {
+export function Workspace({ community, issues, busy, reportInProgress, onReport, onOpen, onTalk, onCreateInvite }: WorkspaceProps) {
   const [filter, setFilter] = useState<IssueFilter>('all');
   const [search, setSearch] = useState('');
   const [specialty, setSpecialty] = useState<IssueCategory | ''>('');
@@ -26,6 +28,7 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
   const filters: Array<[IssueFilter, string]> = role === 'resident'
     ? [['all', 'All'], ['active', 'Active'], ['resolved', 'Resolved']]
     : [['all', 'All statuses'], ...Object.entries(statusLabel) as Array<[IssueStatus, string]>];
+  const waitingForResident = role === 'resident' ? issues.filter(needsResident) : [];
   const query = search.trim().toLocaleLowerCase();
   const visibleIssues = issues.filter((issue) => {
     const matchesStatus = filter === 'all'
@@ -37,16 +40,28 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
       .some((value) => value.toLocaleLowerCase().includes(query));
     return matchesStatus && matchesSearch;
   });
+  const createInvite = (event: MouseEvent<HTMLButtonElement>, invitedRole: 'resident' | 'responder') => {
+    // Close the menu so it does not cover the code or the issue list.
+    event.currentTarget.closest('details')?.removeAttribute('open');
+    onCreateInvite(invitedRole, invitedRole === 'responder' ? specialty || null : null);
+  };
+
   return <PageContainer className="py-5 font-sans sm:py-10">
     <div className={`mb-5 flex items-center justify-between gap-3 sm:mb-8 ${role === 'resident' ? 'flex-wrap' : ''}`}>
       {role === 'resident'
         ? <div className="flex items-center gap-3"><img className="h-12 w-12 rounded-full object-cover object-top" src="/mitra.webp" alt="" /><div><p className="text-sm font-semibold text-case-muted">Hi, I’m Mitra.</p><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What needs attention?</h1><p className="mt-1 text-sm text-case-muted">Speak in your own language.</p></div></div>
         : <h1 className="text-xl font-semibold tracking-tight sm:text-3xl">{role === 'coordinator' ? 'Community issues' : 'Assigned issues'}</h1>}
       {role === 'resident' && <Button size="large" className="w-full sm:w-auto" onClick={onReport}>{reportInProgress ? 'Continue report' : 'Tell Mitra'}</Button>}
-      {role === 'coordinator' && <details className="relative shrink-0 text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-3 py-2.5 font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-60 rounded-xl border border-case-line bg-case-paper p-1.5 shadow-lg"><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button>
+      {role === 'responder' && issues.some((issue) => issue.status !== 'resolved' && issue.status !== 'needs_info') && <Button className="shrink-0" onClick={onTalk}>Talk to Mitra</Button>}
+      {role === 'coordinator' && <details className="relative shrink-0 text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-3 py-2.5 font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-60 rounded-xl border border-case-line bg-case-paper p-1.5 shadow-lg"><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={(event) => createInvite(event, 'resident')} disabled={busy}>Invite resident</button>
         <label className="mt-1 block border-t border-case-line px-3 pt-3 text-xs font-semibold">Responder’s work<select className={`${inputClassName} mt-1.5 font-normal`} value={specialty} onChange={(event) => setSpecialty(event.target.value as IssueCategory | '')}><option value="">Any work</option>{Object.entries(issueCategoryLabel).filter(([key]) => key !== 'other').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        <button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('responder', specialty || null)} disabled={busy}>Invite responder</button></div></details>}
+        <button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={(event) => createInvite(event, 'responder')} disabled={busy}>Invite responder</button></div></details>}
     </div>
+
+    {waitingForResident.length > 0 && <section className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950" aria-label="Your team needs you">
+      <p className="min-w-0 text-sm leading-6"><strong className="block">{waitingForResident.length === 1 ? 'Your team needs an answer' : `Your team needs ${waitingForResident.length} answers`}</strong>{issueTitle(waitingForResident[0])}</p>
+      <Button className="shrink-0" onClick={onTalk}>Answer by voice</Button>
+    </section>}
 
     {issues.length > 0 && <div role="group" className="mb-4 flex gap-2" aria-label="Filter issues">
       <label className="min-w-0 flex-1">

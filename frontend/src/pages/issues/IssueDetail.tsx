@@ -1,10 +1,11 @@
 // Shows issue history and role-appropriate issue actions.
-import { issueCategoryLabel, issueCategorySymbol, issueTitle, type Issue, type IssuePriority, type Role, type TeamMember } from '../../models';
+import { issueCategoryLabel, issueCategorySymbol, issueTitle, needsResident, type Issue, type IssuePriority, type Role, type TeamMember } from '../../models';
+import { Button } from '../../components/ui/Button';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { Surface } from '../../components/ui/Surface';
 import { EmergencyAdvice } from '../voice-intake/ReportSuggestions';
 import { IssueBadges, StatusBadge } from './IssueBadges';
-import { ReopenAction, ReplyAction, TeamActions } from './IssueActions';
+import { ConfirmFixed, ReopenAction, ReplyAction, TeamActions } from './IssueActions';
 import { TriageControls } from './TriageControls';
 
 type IssueDetailProps = {
@@ -16,13 +17,16 @@ type IssueDetailProps = {
   onPriority: (priority: IssuePriority) => void;
   onStatus: (status: Issue['status'], message: string) => Promise<boolean>;
   onMessage: (message: string) => Promise<boolean>;
+  onConfirm: () => Promise<void>;
+  onTalk: () => void;
 };
 
-export function IssueDetail({ issue, role, members, busy, onAssign, onPriority, onStatus, onMessage }: IssueDetailProps) {
+export function IssueDetail({ issue, role, members, busy, onAssign, onPriority, onStatus, onMessage, onConfirm, onTalk }: IssueDetailProps) {
   const assignedMember = members.find((member) => member.id === issue.assignedResponderMembershipId);
   const canManage = (role === 'coordinator' || role === 'responder') && issue.status !== 'resolved';
   const canReply = role === 'resident' && issue.status === 'needs_info';
   const canReopen = (role === 'resident' || role === 'coordinator') && issue.status === 'resolved';
+  const canTalk = (role === 'responder' && canManage && issue.status !== 'needs_info') || (role === 'resident' && needsResident(issue));
   const hasAside = canManage || canReply || canReopen;
   const showEmergency = issue.priority === 'emergency' && issue.status !== 'resolved';
   const actions = { issue, busy, onStatus, onMessage };
@@ -36,12 +40,16 @@ export function IssueDetail({ issue, role, members, busy, onAssign, onPriority, 
       </header>
 
       {hasAside && <aside className="space-y-3 lg:col-start-2 lg:row-start-2">
+        {canTalk && <Button size="large" className="w-full" onClick={onTalk}>{role === 'responder' ? 'Update by voice' : 'Answer by voice'}</Button>}
         {canManage && <Surface className="space-y-4 p-5"><h2 className="text-base font-semibold">{role === 'coordinator' ? 'Manage issue' : 'Update resident'}</h2>
           {role === 'coordinator' && <TriageControls issue={issue} members={members} busy={busy} onAssign={onAssign} onPriority={onPriority} />}
           <TeamActions {...actions} role={role} />
         </Surface>}
         {canReply && <Surface className="p-5"><ReplyAction {...actions} /></Surface>}
-        {canReopen && <Surface className="p-5"><ReopenAction {...actions} /></Surface>}
+        {canReopen && <Surface className="p-5">
+          {role === 'resident' && !issue.confirmedAt && <ConfirmFixed busy={busy} onConfirm={onConfirm} />}
+          <ReopenAction {...actions} />
+        </Surface>}
       </aside>}
 
       <article className={hasAside ? 'lg:col-start-1 lg:row-start-2' : ''}>
@@ -68,6 +76,7 @@ function formatDateTime(value: string) {
 function eventLabel(event: NonNullable<Issue['events']>[number]) {
   if (event.type === 'created') return 'Issue reported';
   if (event.type === 'report_joined') return 'Another resident reported this';
+  if (event.type === 'resident_confirmed') return 'Resident confirmed it is fixed';
   if (event.type === 'priority_changed') return 'Priority updated';
   if (event.type === 'assignment_changed') return 'Coordinator updated the assignment';
   const actor = event.actorRole === 'resident' ? 'Resident' : event.actorRole === 'coordinator' ? 'Coordinator' : 'Responder';

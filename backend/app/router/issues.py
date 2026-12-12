@@ -73,6 +73,11 @@ def assign_responder(
     )
 
 
+@router.post('/api/v1/issues/{issue_id}/confirmation', response_model=IssueRead)
+def confirm_fixed(issue_id: UUID, user_id: str = Depends(signed_in_user_id)):
+    return issue_logic.confirm_fixed(user_id, str(issue_id))
+
+
 @router.post('/api/v1/issues/{issue_id}/join', response_model=IssueRead, status_code=201)
 def join_issue(
     issue_id: UUID,

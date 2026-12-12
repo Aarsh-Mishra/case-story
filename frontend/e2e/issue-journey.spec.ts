@@ -208,6 +208,7 @@ test('an emergency is raised and a matching report joins it', async ({ browser }
     const firstInvite = await createInvitation(coordinatorPage, 'resident');
     const secondInvite = await createInvitation(coordinatorPage, 'resident');
     const unclearInvite = await createInvitation(coordinatorPage, 'resident');
+    await coordinatorPage.getByText('Invite members', { exact: true }).click();
     await coordinatorPage.getByLabel('Responder’s work').selectOption('lift_maintenance');
     const responderInvite = await createInvitation(coordinatorPage, 'responder');
 
@@ -253,14 +254,82 @@ test('an emergency is raised and a matching report joins it', async ({ browser }
   }
 });
 
+test('a worker finishes a job by voice and the resident confirms it', async ({ browser }) => {
+  const contexts: BrowserContext[] = [];
+  const openPage = async (...transcripts: string[]) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    contexts.push(context);
+    const page = await context.newPage();
+    await installSpeechRecognitionStub(page, transcripts);
+    return page;
+  };
+  const speak = (page: Page) => page.getByRole('button', { name: 'Done speaking' }).click();
+
+  try {
+    const coordinatorPage = await openPage();
+    await createAccount(coordinatorPage, `${testPrefix}voice-coordinator@example.test`);
+    await coordinatorPage.getByLabel('Community name').fill(`Temporary ${testPrefix} voice`);
+    await coordinatorPage.getByRole('button', { name: /Create workspace/ }).click();
+    const residentInvite = await createInvitation(coordinatorPage, 'resident');
+    await coordinatorPage.getByText('Invite members', { exact: true }).click();
+    await coordinatorPage.getByLabel('Responder’s work').selectOption('water_supply');
+    const responderInvite = await createInvitation(coordinatorPage, 'responder');
+
+    const workerPage = await openPage('Motor badal diya, ho gaya', 'haan', 'Naya valve lagaya, ho gaya', 'haan');
+    await createAccount(workerPage, `${testPrefix}voice-worker@example.test`);
+    await joinCommunity(workerPage, responderInvite, 'responder');
+
+    const residentPage = await openPage('B block mein paani nahi aa raha', 'haan bhej do', 'nahi', 'Pressure abhi bhi kam hai', 'haan');
+    await createAccount(residentPage, `${testPrefix}voice-resident@example.test`);
+    await joinCommunity(residentPage, residentInvite, 'resident');
+    await residentPage.getByRole('button', { name: 'Tell Mitra' }).click();
+    await speak(residentPage);
+    await expect(residentPage.getByRole('button', { name: 'Yes, send it' })).toBeVisible();
+    await speak(residentPage);
+    await expect(residentPage.getByText('Issue reported')).toBeVisible();
+
+    await coordinatorPage.getByRole('button', { name: /paani|water/i }).click({ timeout: 15_000 });
+    await coordinatorPage.getByRole('button', { name: 'Assign best match' }).click();
+
+    await workerPage.getByRole('button', { name: 'Talk to Mitra' }).click({ timeout: 15_000 });
+    await speak(workerPage);
+    await expect(workerPage.getByRole('button', { name: 'Yes, send it' })).toBeVisible();
+    await speak(workerPage);
+    await expect(workerPage.getByText(/कोई काम बाकी नहीं/)).toBeVisible();
+
+    await residentPage.getByRole('button', { name: 'Answer by voice' }).click({ timeout: 15_000 });
+    await speak(residentPage);
+    await speak(residentPage);
+    await expect(residentPage.getByText(/कुछ पूछना बाकी नहीं/)).toBeVisible();
+
+    await workerPage.getByRole('button', { name: 'Done', exact: true }).click();
+    await workerPage.getByRole('button', { name: 'Talk to Mitra' }).click({ timeout: 15_000 });
+    await speak(workerPage);
+    await speak(workerPage);
+    await expect(workerPage.getByText(/कोई काम बाकी नहीं/)).toBeVisible();
+
+    await residentPage.getByRole('button', { name: 'Done', exact: true }).click();
+    await residentPage.getByRole('button', { name: 'Answer by voice' }).click({ timeout: 15_000 });
+    await speak(residentPage);
+    await expect(residentPage.getByText(/कुछ पूछना बाकी नहीं/)).toBeVisible();
+
+    await expect(coordinatorPage.getByText('Resident reopened this issue')).toBeVisible({ timeout: 15_000 });
+    await expect(coordinatorPage.getByText('Resident confirmed it is fixed')).toBeVisible({ timeout: 15_000 });
+    await expect(coordinatorPage.getByText('Confirmed by resident')).toBeVisible();
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    cleanTestData();
+  }
+});
+
 async function createAccount(page: Page, email: string) {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'A simpler way to resolve community issues.' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Mitra, your community helper' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await page.getByRole('link', { name: 'Get started' }).click();
-  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(testPassword);

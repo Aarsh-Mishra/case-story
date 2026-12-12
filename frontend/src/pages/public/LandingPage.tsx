@@ -1,18 +1,14 @@
 // Renders the public Apni Baat introduction.
 import { Link } from 'react-router';
-import { HomeLink } from '../../components/navigation/HomeLink';
+import { BrandLink } from '../../components/navigation/BrandLink';
 import { LinkButton } from '../../components/ui/LinkButton';
 import { Surface } from '../../components/ui/Surface';
 
 export function LandingPage() {
   return <main className="min-h-screen bg-case-canvas px-4 text-case-ink sm:px-6">
     <header className="mx-auto flex h-16 max-w-6xl items-center justify-between">
-      <div className="flex items-center gap-2.5 font-bold tracking-tight">
-        <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
-        <span>apni baat</span>
-      </div>
+      <BrandLink />
       <nav className="flex items-center gap-2" aria-label="Main navigation">
-        <HomeLink to="/" />
         <LinkButton variant="quiet" size="compact" to="/login">Sign in</LinkButton>
       </nav>
     </header>

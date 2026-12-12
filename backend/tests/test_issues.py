@@ -100,6 +100,7 @@ class IssueModelTests(unittest.TestCase):
             'createdAt': '2026-11-29T12:00:00Z',
             'updatedAt': '2026-11-29T12:00:00Z',
             'resolvedAt': None,
+            'confirmedAt': None,
         })
 
         self.assertEqual(issue.title, '')

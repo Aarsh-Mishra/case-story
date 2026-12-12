@@ -111,6 +111,28 @@ export interface ConversationTurn {
   similarIssue: SimilarIssue | null;
 }
 
+export interface IssueConversationState {
+  issueId: string | null;
+  finishedIssueIds: string[];
+  expects: 'update' | 'fixed' | 'reason' | 'reply' | 'confirmation';
+  status: IssueStatus | null;
+  message: string;
+}
+
+export interface SpokenUpdate {
+  issueId: string;
+  status: 'in_progress' | 'needs_info' | 'resolved' | 'confirmed' | null;
+  message: string;
+}
+
+export interface IssueConversationTurn {
+  reply: string;
+  languageCode: LanguageCode;
+  action: 'listen' | 'save' | 'stop';
+  state: IssueConversationState;
+  update: SpokenUpdate | null;
+}
+
 export interface IssueEvent {
   id: string;
   type: string;
@@ -136,6 +158,7 @@ export interface Issue {
   dueAt: string;
   isOverdue: boolean;
   reportCount: number;
+  confirmedAt: string | null;
   assignedResponderMembershipId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -146,6 +169,11 @@ export interface Issue {
 export function issueTitle(issue: Issue) {
   if (issue.title) return issue.title;
   return issue.description.length > 60 ? `${issue.description.slice(0, 57).trimEnd()}…` : issue.description;
+}
+
+// A resident answers the team's question or confirms that the repair worked.
+export function needsResident(issue: Issue) {
+  return issue.status === 'needs_info' || (issue.status === 'resolved' && !issue.confirmedAt);
 }
 
 export function formatDate(value: string) {

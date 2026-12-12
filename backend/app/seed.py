@@ -47,6 +47,15 @@ demo_issues = [
         ],
     },
     {
+        'reporter': 'neighbour', 'responder': 'responder', 'category': 'water_supply', 'language': 'English',
+        'title': 'Clubhouse tap is leaking', 'location': 'Clubhouse',
+        'description': 'The tap next to the clubhouse kitchen is leaking and the floor is getting wet.',
+        'updates': [
+            (4, 'neighbour', 'created', 'submitted', 'Issue shared with the community team.'),
+            (3, 'coordinator', 'assignment_changed', None, 'Issue assigned to a responder.'),
+        ],
+    },
+    {
         'reporter': 'neighbour', 'responder': None, 'category': 'lift_maintenance', 'language': 'Hindi',
         'title': 'A Block ki lift awaaz kar rahi hai', 'location': 'A Block lift',
         'description': 'A Block ki lift upar jaate waqt zor se awaaz karti hai.',

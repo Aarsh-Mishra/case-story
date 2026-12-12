@@ -64,6 +64,14 @@ Show assigned issues and their current status, with a direct open action.
 
 **API:** `GET /api/v1/voice/status`, `POST /api/v1/voice/transcriptions`, `POST /api/v1/voice/speech`, and `POST /api/v1/communities/:communityId/conversation`. The unfinished report stays in the browser. If the voice service fails, continue with browser speech or typing.
 
+## Voice page — Talk about issues
+
+**Who:** responder or resident, at `/issues/talk`. Opens from “Talk to Mitra”, “Answer by voice”, or “Update by voice” on one issue.
+
+**Content:** the same conversation panel as “Tell Mitra”. Mitra reads one waiting issue, listens, reads the note back, and moves to the next issue after a yes.
+
+**API:** `POST /api/v1/communities/:communityId/issue-conversation`, then the status, updates, or confirmation route.
+
 ## Page 5 — Review and share
 
 **Who:** resident. This page is optional and opens from “Edit details”.

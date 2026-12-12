@@ -196,6 +196,19 @@ def save_status(issue: dict, member: dict, status: IssueStatus, message: str | N
     return updated_issue
 
 
+def confirm_fixed(user_id: str, issue_id: str) -> dict:
+    """Let a resident of the issue confirm that the team's repair worked."""
+    access = issue_access(user_id, issue_id)
+    if not access or access[1]['role'] != 'resident':
+        raise ApiError('NOT_FOUND', 404, 'Issue not found.')
+
+    issue, member = access
+    if issue['status'] != IssueStatus.resolved.value:
+        raise ApiError('ISSUE_CHANGED', 409, 'Someone just updated this issue. Check the latest status and try again.')
+    issue_crud.confirm_fixed(issue_id, str(member['id']))
+    return issue_crud.get_issue_detail(issue_id)
+
+
 def add_update(user_id: str, issue_id: str, message: str) -> dict:
     access = issue_access(user_id, issue_id)
     if not access:

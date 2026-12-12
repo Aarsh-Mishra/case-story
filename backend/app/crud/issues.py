@@ -216,7 +216,8 @@ def change_issue_status(
         with connection.cursor() as cursor:
             cursor.execute(
                 '''
-                UPDATE issues SET status = %s, updated_at = now(), resolved_at = %s, due_at = %s
+                UPDATE issues
+                SET status = %s, updated_at = now(), resolved_at = %s, due_at = %s, confirmed_at = NULL
                 WHERE id = %s AND status = %s
                 ''',
                 (status, datetime_now() if status == 'resolved' else None, due_at, issue_id, old_status),
@@ -232,6 +233,28 @@ def change_issue_status(
                 (issue_id, actor_id, old_status, status, message),
             )
     return get_issue_detail(issue_id)
+
+
+def confirm_fixed(issue_id: str, membership_id: str) -> None:
+    with database_pool.connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                '''
+                UPDATE issues SET confirmed_at = now(), updated_at = now()
+                WHERE id = %s AND status = 'resolved' AND confirmed_at IS NULL
+                ''',
+                (issue_id,),
+            )
+            # A repeated request must not add a second confirmation to the timeline.
+            if cursor.rowcount == 0:
+                return
+            cursor.execute(
+                '''
+                INSERT INTO issue_events (issue_id, actor_membership_id, event_type)
+                VALUES (%s, %s, 'resident_confirmed')
+                ''',
+                (issue_id, membership_id),
+            )
 
 
 def add_issue_update(issue_id: str, actor_id: str, message: str) -> dict | None:

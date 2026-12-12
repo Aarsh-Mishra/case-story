@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import * as authCrud from '../crud/auth';
 import * as communityCrud from '../crud/communities';
 import * as issueCrud from '../crud/issues';
-import type { Community, InvitationPreview, Issue, IssueCategory, IssuePriority, IssueStatus, ReportCheck, ReportDraft, ReportStep, TeamMember, User } from '../models';
+import type { Community, InvitationPreview, Issue, IssueCategory, IssuePriority, IssueStatus, ReportCheck, ReportDraft, ReportStep, SpokenUpdate, TeamMember, User } from '../models';
 import { allowSound } from './speak';
 import { clearReportDraft, readReportDraft, saveReportDraft } from '../storage/reportDraftStorage';
 
@@ -279,6 +279,31 @@ export function useCaseStory() {
     });
   }
 
+  async function confirmFixed() {
+    if (!selectedIssue) return;
+    await act(async () => {
+      setSelectedIssue(await issueCrud.confirmIssueFixed(selectedIssue.id));
+      setNotice('Thank you. Your team knows the problem is fixed.');
+      await refreshIssues();
+    });
+  }
+
+  async function saveSpokenUpdate({ issueId, status, message }: SpokenUpdate) {
+    return act(async () => {
+      if (status === 'confirmed') await issueCrud.confirmIssueFixed(issueId);
+      else if (status) await issueCrud.updateIssueStatus(issueId, status, message);
+      else await issueCrud.addIssueUpdate(issueId, message);
+      await refreshIssues();
+    });
+  }
+
+  // Start with one issue when its page is open, or with the most important one.
+  function talkAboutIssues(issueId: string | null = null) {
+    allowSound();
+    setSelectedIssue(null);
+    navigate('/issues/talk', { state: { startTalking: true, issueId } });
+  }
+
   async function assignResponder(memberId: string) {
     if (!selectedIssue) return;
     await act(async () => {
@@ -361,6 +386,7 @@ export function useCaseStory() {
   return {
     user, communities, community, issues, selectedIssue, draft, setDraft, members, invitationPreview, sessionReady,
     busy, error, notice, signIn, signUp, signOut, switchCommunity, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
+    confirmFixed, saveSpokenUpdate, talkAboutIssues,
     assignResponder, changePriority, reportCheck, reviewReport, joinSimilarIssue, createCommunity, acceptInvite, previewInvite, createInvite, startReport, clearReport, goHome,
     dismissMessage, setReportStep,
     reportStep,

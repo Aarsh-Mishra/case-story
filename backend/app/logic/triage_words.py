@@ -133,14 +133,39 @@ DAY_NUMBERS = {
 }
 
 # Short answers used while Mitra is asking a question.
-YES_WORDS = [
-    'yes', 'yeah', 'yep', 'ok', 'okay', 'sure', 'correct', 'right', 'send', 'same', 'haan', 'han', 'haa', 'ha', 'ji', 'sahi',
-    'theek', 'thik', 'bhej*', 'wahi', 'bilkul',
-    'हां', 'हा', 'जी', 'सही', 'ठीक', 'भेज*', 'वही', 'बिल्कुल', 'ओके', 'यस',
+AGREE_WORDS = [
+    'yes', 'yeah', 'yep', 'ok', 'okay', 'sure', 'correct', 'right', 'haan', 'han', 'haa', 'ha', 'ji', 'sahi', 'theek', 'thik', 'bilkul',
+    'हां', 'हा', 'जी', 'सही', 'ठीक', 'बिल्कुल', 'ओके', 'यस',
 ]
+YES_WORDS = AGREE_WORDS + ['send', 'same', 'bhej*', 'wahi', 'भेज*', 'वही']
 NO_WORDS = [
     'no', 'nope', 'not', 'wrong', 'different', 'change', 'nahi', 'nahin', 'galat', 'alag', 'mat',
     'नहीं', 'ना', 'गलत', 'अलग', 'मत', 'नो',
 ]
+# These words only complete an answer, as in "bhej do" or "send it".
+ANSWER_ENDINGS = ['do', 'karo', 'kar', 'it', 'please', 'dijiye', 'दो', 'करो', 'कर', 'दीजिए', 'प्लीज']
 UNKNOWN_WORDS = ['dont know', 'don t know', 'not sure', 'skip', 'pata nahi', 'nahi pata', 'maloom nahi', 'पता नहीं', 'नहीं पता', 'मालूम नहीं']
 CANCEL_WORDS = ['cancel', 'forget it', 'stop it', 'rehne do', 'rahne do', 'chhodo', 'chodo', 'कैंसल', 'रहने दो', 'छोडो', 'cancel karo']
+
+# Words used while a worker or resident talks about an existing issue.
+FINISHED_WORDS = [
+    'done', 'fixed', 'finished', 'complete*', 'replaced', 'repaired', 'working now', 'ho gaya', 'ho gya', 'ho gayi', 'badal di*',
+    'theek kar*', 'thik kar*', 'kar diya', 'theek hai', 'aa raha hai',
+    'हो गया', 'हो गई', 'बदल दि*', 'बदल दी', 'ठीक कर*', 'कर दिया', 'ठीक है', 'आ रहा है', 'पूरा',
+]
+STILL_BROKEN_WORDS = ['still', 'again', 'abhi bhi', 'phir se kharab', 'thoda', 'अभी भी', 'फिर से खराब', 'थोडा']
+ASK_WORDS = ['ask', 'poochh*', 'pooch*', 'puch*', 'पूछ*']
+QUESTION_WORDS = ASK_WORDS + [
+    'which', 'where', 'when', 'kaunsa', 'kaunsi', 'kaun sa', 'kahan', 'kab',
+    'कौन सा', 'कौनसा', 'कौन सी', 'कहां', 'कब',
+]
+NEXT_WORDS = ['next', 'skip', 'later', 'agla', 'agli', 'aage', 'baad mein', 'अगला', 'अगली', 'आगे', 'बाद में', 'नेक्स्ट']
+REPEAT_WORDS = ['repeat', 'say again', 'phir se bol*', 'dobara', 'kya kaha', 'फिर से बोल*', 'दोबारा', 'क्या कहा']
+STOP_WORDS = ['stop', 'bye', 'bas', 'band karo', 'बस', 'बंद करो', 'स्टॉप']
+
+# A translation may write these words as digits.
+NUMBER_WORDS = [
+    'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'first', 'second', 'third', 'fourth', 'fifth',
+    'ek', 'do', 'teen', 'char', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'das', 'pehli', 'doosri', 'dusri', 'teesri',
+    'एक', 'दो', 'तीन', 'चार', 'पांच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 'पहली', 'दूसरी', 'तीसरी',
+]

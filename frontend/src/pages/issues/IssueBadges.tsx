@@ -23,5 +23,8 @@ export function IssueBadges({ issue }: { issue: Issue }) {
     {isActive && issue.priority === 'urgent' && <span className={`${badgeClassName} bg-orange-100 text-orange-900`}>{priorityLabel.urgent}</span>}
     {issue.isOverdue && <span className={`${badgeClassName} bg-red-50 text-red-800`}>Overdue</span>}
     <StatusBadge status={issue.status} />
+    {!isActive && (issue.confirmedAt
+      ? <span className={`${badgeClassName} bg-green-700 text-white`}>Confirmed by resident</span>
+      : <span className={`${badgeClassName} bg-amber-50 text-amber-800`}>Waiting for resident</span>)}
   </span>;
 }

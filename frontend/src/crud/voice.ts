@@ -1,6 +1,6 @@
 // Contains HTTP requests for speech and Mitra's conversation.
 import { api, request } from './api';
-import type { ConversationState, ConversationTurn, Heard, LanguageCode } from '../models';
+import type { ConversationState, ConversationTurn, Heard, IssueConversationState, IssueConversationTurn, LanguageCode } from '../models';
 
 export async function isVoiceServiceAvailable() {
   const result = await api<{ isAvailable: boolean }>('/api/v1/voice/status');
@@ -27,6 +27,16 @@ export async function createSpeech(text: string, languageCode: LanguageCode) {
 
 export async function takeTurn(communityId: string, text: string, languageCode: LanguageCode, state: ConversationState) {
   return api<ConversationTurn>(`/api/v1/communities/${communityId}/conversation`, {
+    method: 'POST',
+    body: JSON.stringify({ text, languageCode, state }),
+    signal: AbortSignal.timeout(15_000),
+  });
+}
+
+export async function talkAboutIssues(
+  communityId: string, text: string, languageCode: LanguageCode, state: IssueConversationState,
+) {
+  return api<IssueConversationTurn>(`/api/v1/communities/${communityId}/issue-conversation`, {
     method: 'POST',
     body: JSON.stringify({ text, languageCode, state }),
     signal: AbortSignal.timeout(15_000),

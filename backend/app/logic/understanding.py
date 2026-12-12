@@ -1,5 +1,6 @@
 """Combines AI understanding with the triage rules, which also work alone."""
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
@@ -112,11 +113,14 @@ def add_sentence(description: str, text: str) -> str:
 
 
 def is_simple_answer(text: str) -> bool:
-    """Find plain answers such as "haan" or "rehne do", which need no AI."""
+    """Find plain answers such as "haan, bhej do" or "rehne do", which need no AI."""
     normalized = triage.normalize(text)
     if len(normalized.split()) <= 4 and triage.contains(normalized, words.CANCEL_WORDS):
         return True
-    return all(triage.contains(word, words.YES_WORDS + words.NO_WORDS) for word in normalized.split())
+    answers = words.YES_WORDS + words.NO_WORDS
+    return triage.contains(normalized, answers) and all(
+        triage.contains(word, answers + words.ANSWER_ENDINGS) for word in normalized.split()
+    )
 
 
 def understand_turn_with_rules(text: str, draft: dict, expects: str, details: dict) -> dict:
@@ -167,16 +171,25 @@ def ask_ai(text: str, draft: dict, expects: str) -> Meaning | None:
 
 
 def translate(text: str, language: str) -> str:
-    """Translate Mitra's reply, or keep the original when translation is unavailable."""
+    """Translate spoken text, or keep the original when translation is unavailable or adds a number."""
     schema = {
         'type': 'object', 'properties': {'translation': {'type': 'string'}},
         'required': ['translation'], 'additionalProperties': False,
     }
-    instructions = f'Translate this spoken message into simple, polite {language}. Keep 112 and place names unchanged.'
+    instructions = (
+        f'Translate this message into simple, polite, spoken {language}. Keep names, numbers, and common English words. '
+        'Translate only what is written. Never add, explain, or answer anything.'
+    )
     try:
-        return sarvam.complete_json(instructions, text, schema)['translation'] or text
+        translation = sarvam.complete_json(instructions, text, schema)['translation']
     except (sarvam.SarvamError, KeyError, TypeError):
         return text
+    added_number = set(re.findall(r'\d+', translation)) - set(re.findall(r'\d+', text))
+    return text if not translation or (added_number and not has_number_word(text)) else translation
+
+
+def has_number_word(text: str) -> bool:
+    return any(word in words.NUMBER_WORDS for word in triage.normalize(text).split())
 
 
 def higher_priority(details: dict, meaning: Meaning) -> dict:

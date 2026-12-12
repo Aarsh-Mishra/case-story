@@ -63,3 +63,10 @@ export function ReopenAction({ busy, onStatus }: IssueActionProps) {
     <Button variant="secondary" className="w-full" disabled={busy || !reason.trim()} onClick={() => void send()}>Reopen issue</Button>
   </div>;
 }
+
+export function ConfirmFixed({ busy, onConfirm }: { busy: boolean; onConfirm: () => Promise<void> }) {
+  return <div className="mb-5 space-y-3 border-b border-case-line pb-5">
+    <h2 className="text-base font-semibold">Is the problem fixed?</h2>
+    <Button className="w-full" disabled={busy} onClick={() => void onConfirm()}>Yes, it’s fixed</Button>
+  </div>;
+}

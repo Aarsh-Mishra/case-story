@@ -1,14 +1,16 @@
 // Defines application routes and the shared navigation shell.
 import { useEffect, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router';
 import { AuthScreen } from '../pages/auth/AuthScreen';
 import { CommunitySetup } from '../pages/communities/CommunitySetup';
+import { IssueConversation } from '../pages/issues/IssueConversation';
 import { IssueDetail } from '../pages/issues/IssueDetail';
 import { Workspace } from '../pages/issues/Workspace';
 import { LandingPage } from '../pages/public/LandingPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ReportConversation } from '../pages/voice-intake/ReportConversation';
 import { ReportReview } from '../pages/voice-intake/ReportReview';
+import { BrandLink } from '../components/navigation/BrandLink';
 import { HomeLink } from '../components/navigation/HomeLink';
 import { ProfileLink } from '../components/navigation/ProfileLink';
 import { PageContainer } from '../components/ui/PageContainer';
@@ -65,6 +67,7 @@ function AppRoutes({ story }: { story: Story }) {
         onReport={story.startReport}
         onOpen={story.openIssue}
         onCreateInvite={story.createInvite}
+        onTalk={() => story.talkAboutIssues()}
       />} />
       <Route path="/issues/new" element={<ReportConversation
         communityId={story.community.id}
@@ -85,6 +88,13 @@ function AppRoutes({ story }: { story: Story }) {
         onShare={story.shareIssue}
         onJoin={story.joinSimilarIssue}
         onOpenIssue={story.openIssue}
+      />} />
+      <Route path="/issues/talk" element={story.community.role === 'coordinator' ? <Navigate to="/issues" replace /> : <IssueConversation
+        communityId={story.community.id}
+        role={story.community.role}
+        busy={story.busy}
+        onSave={story.saveSpokenUpdate}
+        onDone={story.goHome}
       />} />
       <Route path="/issues/:issueId" element={<IssueRoute story={story} role={story.community.role} />} />
       <Route path="*" element={<Navigate to="/issues" replace />} />
@@ -117,6 +127,8 @@ function IssueRoute({ story, role }: { story: Story; role: Role }) {
     onPriority={story.changePriority}
     onStatus={story.updateStatus}
     onMessage={story.postIssueUpdate}
+    onConfirm={story.confirmFixed}
+    onTalk={() => story.talkAboutIssues(issue.id)}
   />;
 }
 
@@ -131,10 +143,7 @@ function TopBar({ story }: { story: Story }) {
   return (
     <header className="border-b border-case-line bg-case-paper">
       <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between px-4 sm:min-h-16 sm:px-6">
-        <Link to="/issues" className="flex items-center gap-2.5 rounded-lg font-bold tracking-tight text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral">
-          <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
-          <span>apni baat</span>
-        </Link>
+        <BrandLink />
         <button type="button" className={`grid h-11 w-11 place-items-center rounded-lg sm:hidden ${interactiveRowClassName}`} aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d={menuOpen ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} />
