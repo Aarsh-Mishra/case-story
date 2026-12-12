@@ -20,18 +20,22 @@ export async function createIssue(communityId: string, draft: ReportDraft) {
   });
 }
 
-export async function checkReport(communityId: string, description: string) {
+export async function checkReport(communityId: string, draft: ReportDraft) {
   return api<ReportCheck>(`/api/v1/communities/${communityId}/issues/check`, {
     method: 'POST',
-    body: JSON.stringify({ description }),
+    body: JSON.stringify(matchDetails(draft)),
   });
 }
 
-export async function joinIssue(issueId: string, description: string) {
+export async function joinIssue(issueId: string, draft: ReportDraft) {
   return api<Issue>(`/api/v1/issues/${issueId}/join`, {
     method: 'POST',
-    body: JSON.stringify({ description, shareWithCommunityTeam: true }),
+    body: JSON.stringify({ ...matchDetails(draft), shareWithCommunityTeam: true }),
   });
+}
+
+function matchDetails({ description, category, location }: ReportDraft) {
+  return { description, category, location: location.trim() || null };
 }
 
 export async function changeIssuePriority(issueId: string, priority: IssuePriority) {

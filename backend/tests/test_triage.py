@@ -82,6 +82,8 @@ class DetailTests(unittest.TestCase):
             ('Water leak in tower 4 near the parking', 'Tower 4, Parking'),
             ('Light is broken on the 2nd floor', 'Floor 2'),
             ('C wing ground floor ki light kharab hai', 'C Wing, Ground floor'),
+            ('Nahi, B block nahi, C block', 'C Block'),
+            ('नहीं नहीं, B block नहीं, C block', 'C Block'),
             ('There is a block in the drain', None),
             ('Paani ka pressure kam hai', None),
         ]:
@@ -115,21 +117,21 @@ class SimilarIssueTests(unittest.TestCase):
         lift = self.issue('B Block ki lift band hai', 'lift_maintenance', 'B Block')
         water = self.issue('Paani ka pressure kam hai', 'water_supply', 'B Block')
 
-        self.assertEqual(find_similar_issue('बी ब्लॉक की लिफ्ट खराब है', [water, lift]), lift)
-        self.assertEqual(find_similar_issue('Low water in B block', [water, lift]), water)
+        self.assertEqual(find_similar_issue({'description': 'बी ब्लॉक की लिफ्ट खराब है'}, [water, lift]), lift)
+        self.assertEqual(find_similar_issue({'description': 'Low water in B block'}, [water, lift]), water)
 
     def test_ignores_other_places_and_topics(self):
         lift = self.issue('A Block ki lift band hai', 'lift_maintenance', 'A Block')
 
-        self.assertIsNone(find_similar_issue('B block ki lift band hai', [lift]))
-        self.assertIsNone(find_similar_issue('A block mein kachra hai', [lift]))
+        self.assertIsNone(find_similar_issue({'description': 'B block ki lift band hai'}, [lift]))
+        self.assertIsNone(find_similar_issue({'description': 'A block mein kachra hai'}, [lift]))
 
     def test_never_suggests_an_issue_from_inside_a_home(self):
         private = self.issue('Flat 302 B block mein paani leak', 'water_supply', 'B Block')
         shared = self.issue('B block mein paani leak', 'water_supply', 'B Block')
 
-        self.assertIsNone(find_similar_issue('B block mein paani leak', [private]))
-        self.assertIsNone(find_similar_issue('Mere ghar B block mein paani leak', [shared]))
+        self.assertIsNone(find_similar_issue({'description': 'B block mein paani leak'}, [private]))
+        self.assertIsNone(find_similar_issue({'description': 'Mere ghar B block mein paani leak'}, [shared]))
 
 
 if __name__ == '__main__':

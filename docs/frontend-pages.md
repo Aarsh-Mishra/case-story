@@ -56,17 +56,17 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** resident.
 
-**Content:** short prompt; language choice; one-sentence browser speech-processing disclosure; separate Start speaking and Stop speaking controls; transcript preview; and a Clear transcript action when text exists. The resident can retry after clearing a misheard transcript. No text-entry field on this step.
+**Content:** one microphone button, the conversation with Mitra, a language choice, yes/no buttons when Mitra asks to confirm, a text box, and the report so far with “Edit details” and “Start over”. “Tell Mitra” starts the conversation in one tap. Mitra stops listening when the resident stops speaking, or when they tap “Done speaking”.
 
 **Mobile:** one stacked conversation; keep the latest question and next action visible above the keyboard.
 
 **Laptop:** comfortable centered conversation column with Mitra beside the prompt, no large dashboard panel.
 
-**API:** none while the resident speaks. The browser holds unconfirmed text. If recognition is uncertain, ask the resident to repeat or correct it in review.
+**API:** `GET /api/v1/voice/status`, `POST /api/v1/voice/transcriptions`, `POST /api/v1/voice/speech`, and `POST /api/v1/communities/:communityId/conversation`. The unfinished report stays in the browser. If the voice service fails, continue with browser speech or typing.
 
 ## Page 5 — Review and share
 
-**Who:** resident.
+**Who:** resident. This page is optional and opens from “Edit details”.
 
 **Content:** description is required; issue type defaults to Other, while title, area/landmark, and the date the problem began are optional. Keep the problem-start date clearly separate from the automatic report submission time. Mitra reads back a concise summary. The resident can correct the description and optional details. A clear confirmation says the details will be shared with the named community team; the main action is “Share with my community team.”
 

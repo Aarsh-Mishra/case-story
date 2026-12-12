@@ -2,7 +2,7 @@
 
 **Read this first when picking up the project.** Update it in the same commit as each feature.
 
-Last updated: 12 December 2026, after Step 2.
+Last updated: 12 December 2026, after Step 3.
 
 ## Goal
 
@@ -20,8 +20,8 @@ Round 2 scoring (top 15), 25% each: market, competition and adoption, technical 
 | --- | --- | --- |
 | 1. Reliable issue flow, live refresh, demo data | Done | `feat/reliable-issue-flow` |
 | 2. Smart rules: priority, details, duplicates, best responder, overdue | Done | `feat/smart-triage` |
-| 3. Mitra conversation: follow-up questions and spoken corrections | Next | |
-| 4. Worker voice updates and resident voice confirmation | To do | |
+| 3. Mitra conversation: follow-up questions and spoken corrections | Done | `feat/mitra-conversation` |
+| 4. Worker voice updates and resident voice confirmation | Next | |
 | 5. Fallbacks and off-script testing | To do | |
 | 6. Demo script, pitch, and jury answers | To do | |
 
@@ -42,6 +42,14 @@ Each branch starts from the one before it. `main` has the Round 2 version; merge
 - Responders have a specialty, set in their invitation. The least busy match is suggested.
 - Coordinators can correct the priority.
 
+**Step 3**
+- `backend/app/infrastructure/sarvam.py` is the only file that calls Sarvam: speech-to-text (`saaras:v4`), speech (`bulbul:v4-flash`), and understanding (`sarvam-105b-conversations`).
+- `backend/app/logic/understanding.py` combines the AI answer with the Step 2 rules. The more serious priority always wins.
+- `backend/app/logic/conversation.py` chooses Mitra's next question. The AI only explains what the resident meant; it never decides to share.
+- `frontend/src/logic/useConversation.ts` runs the loop: listen, understand, speak, listen again. `listen.ts` records and detects the end of speech; `speak.ts` plays replies.
+- Fallbacks: speech service → browser speech → typing; AI → rules.
+- Mobile has a menu button, one-row filters, and the invite button beside the heading.
+
 ## Run and test
 
 ```sh
@@ -50,25 +58,30 @@ docker compose exec backend python -m backend.app.seed   # resets the demo commu
 cd frontend && npm ci && npm run test:e2e                # needs Docker running and Google Chrome
 ```
 
+Put `SARVAM_API_KEY` in `.env` for the full voice experience. To test the fallback, run `SARVAM_API_KEY= docker compose up -d backend`.
+
 Backend tests run from `backend/` with Python 3.12 and `requirements.txt` installed: `python -m unittest discover -s tests`.
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 39 backend tests and 2 browser journeys passed. The browser tests use simulated speech, so check a real microphone by hand.
+Last results: 52 backend tests passed. Both browser journeys passed with and without the key, using simulated speech. A separate run in Chrome used generated Hindi speech with background noise and completed a report, a correction, and a confirmation. A person speaking into a real microphone in a crowded room is still to be checked.
 
 ## Known gaps
 
-- Voice still uses browser speech recognition only, and the screens are in English.
+- The screens are in English; only the conversation uses the resident's language.
+- Without the key, Mitra asks questions in Hindi and English only, and a correction is added to the report instead of replacing the old words.
+- The voice request limit is counted inside one server process.
 - The rules know common words. Unusual wording falls back to "Other" and normal priority.
 - Suggestions disappear if the review page is reloaded. The server still sets the priority when the report is shared.
 - A signed-in user with a community cannot open the page to add another one.
 - Sign-in has no rate limit.
 
-## Next: Step 3
+## Next: Step 4
 
-- Add a conversation endpoint that uses the triage rules first and an AI service when a key is set.
-- Ask only for missing details, accept spoken corrections, and keep the resident's final confirmation.
-- Planned service: Sarvam for Indian-language speech. Put keys in `.env`, which Git ignores, and never in the frontend.
+- Mitra reads the responder's next job aloud, most important first.
+- The responder says "motor badal diya, ho gaya" and Mitra turns it into a status change and note, after a spoken yes.
+- When a job is resolved, Mitra asks the resident "Kya theek ho gaya?" A no reopens the issue.
+- Reuse `useConversation.ts`, `listen.ts`, and `speak.ts`, and keep the steps in server logic as in Step 3.
 
 ## Working rules
 

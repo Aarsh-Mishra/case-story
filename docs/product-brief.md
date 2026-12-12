@@ -27,9 +27,9 @@ The resident and the responsible community team work from the same issue record.
 ## Main workflow
 
 1. A person signs up or signs in, then creates a community or joins one using an invitation code.
-2. A resident tells Mitra what needs attention in Hindi, English, or naturally mixed Hindi-English. The resident chooses Hindi or English as the browser recognition locale; the browser creates a transcript that the resident can correct before sharing.
-3. The resident may add an issue type, building or area, landmark, or the date the problem began during review; these details are optional. The app separately records when the report was submitted.
-4. The resident reviews and corrects the transcript and details, hears a browser read-back of the report, then confirms sharing with the community's responsible team.
+2. A resident talks with Mitra in their own language, including naturally mixed Hindi-English. Mitra asks only for what is missing and accepts spoken corrections.
+3. Mitra fills in the issue type, place, start date, and priority. The app separately records when the report was submitted.
+4. Mitra reads the report back. It is shared with the community's responsible team only after the resident says or taps yes. The resident can also edit the details on screen first.
 5. The confirmed issue appears in that community's coordinator queue. A coordinator acknowledges it, assigns a responder or team, and updates its status.
 6. The resident opens the same issue record to see its status and text updates. Reading issue timeline updates aloud is a future capability; the prototype's read-back is limited to the report review screen.
 7. The responder or coordinator marks the issue resolved and adds a short note. The resident can see the resolution in the issue history.
@@ -41,11 +41,11 @@ The main voice-first task is how residents report and correct an issue. Coordina
 - Simple sign-up and login with a 24-hour JWT, PostgreSQL, and role membership per community.
 - One or more communities in the data model; a simple create-community or invitation-code join flow.
 - Three community roles: resident, coordinator, and responder.
-- A voice-only resident report with browser-generated transcript, clear/retry controls, read-back on review, correction, optional details, and explicit confirmation before sharing. It does not generate follow-up questions.
+- A spoken conversation with follow-up questions, corrections, read-back, and explicit confirmation before sharing. Typing is available at every step.
 - A coordinator issue queue with filtering by status, assignment to a community responder, and status updates.
 - A responder view of assigned issues with a short progress or completion update.
 - A resident issue detail page with the current status and chronological update history.
-- Hindi and English as the prototype recognition options. Residents may speak mixed Hindi-English, but the browser has no dedicated Hinglish locale. The report step is voice-only; unsupported browsers must explain the limitation.
+- Hindi, English, and nine more Indian languages through the voice service, with browser speech as the fallback.
 - A responsive resident experience for mobile and a clean queue/detail experience for laptop and mobile.
 - A fictional apartment community and one end-to-end demo issue, from spoken report through a manager update to resolution.
 

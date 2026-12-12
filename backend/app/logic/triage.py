@@ -77,28 +77,36 @@ def find_place(text: str) -> dict:
 
 
 def find_building(text: str) -> str | None:
+    """Return the last building said, so "B block nahi, C block" means C Block."""
+    # "There is a block in the drain" describes a blockage, not A Block.
+    text = re.sub(r'\b(is|was|have) a block\b|\ba block (in|of)\b', ' ', text)
     kinds = '|'.join(words.BUILDING_WORDS)
     name = rf"[a-z]|\d{{1,2}}|{'|'.join(words.HINDI_LETTERS)}"
-    match = re.search(rf'(?<!\S)(?P<name>{name}) (?P<kind>{kinds})(?!\S)', text)
-    # "There is a block in the drain" describes a blockage, not A Block.
-    if match and re.search(r'\b(is|was|have) a block\b|\ba block (in|of)\b', text):
-        match = None
-    match = match or re.search(rf'(?<!\S)(?P<kind>{kinds}) (?P<name>{name})(?!\S)', text)
-    if not match:
-        return None
-
-    label = words.HINDI_LETTERS.get(match['name'], match['name'].upper())
-    kind = words.BUILDING_WORDS[match['kind']]
-    return f'{kind} {label}' if label.isdigit() else f'{label} {kind}'
+    building = None
+    for pattern in (
+        rf'(?<!\S)(?P<name>{name}) (?P<kind>{kinds})(?P<wrong> nahi| nahin| नहीं)?(?!\S)',
+        rf'(?<!\S)(?P<kind>{kinds}) (?P<name>{name})(?P<wrong> nahi| nahin| नहीं)?(?!\S)',
+    ):
+        for match in re.finditer(pattern, text):
+            if building and match['wrong']:
+                continue
+            label = words.HINDI_LETTERS.get(match['name'], match['name'].upper())
+            kind = words.BUILDING_WORDS[match['kind']]
+            building = f'{kind} {label}' if label.isdigit() else f'{label} {kind}'
+        if building:
+            return building
+    return None
 
 
 def find_floor(text: str) -> int | None:
     floors = '|'.join(words.FLOOR_WORDS)
-    match = re.search(rf'(?<!\S)(\S+) ({floors})(?!\S)', text)
-    if not match:
-        return None
-    number = re.fullmatch(r'(\d{1,2})(st|nd|rd|th)?', match.group(1))
-    return int(number.group(1)) if number else words.FLOOR_NUMBERS.get(match.group(1))
+    for pattern in (rf'(?<!\S)(\S+) ({floors})(?!\S)', rf'(?<!\S)(?:{floors}) (\S+)(?!\S)'):
+        for match in re.finditer(pattern, text):
+            number = re.fullmatch(r'(\d{1,2})(st|nd|rd|th)?', match.group(1))
+            floor = int(number.group(1)) if number else words.FLOOR_NUMBERS.get(match.group(1))
+            if floor is not None:
+                return floor
+    return None
 
 
 def describe_place(place: dict) -> str | None:
@@ -124,27 +132,35 @@ def find_start_date(text: str, today: date) -> date | None:
     return today - timedelta(days=days) if days is not None else None
 
 
-def find_similar_issue(description: str, issues: list[dict]) -> dict | None:
+def find_similar_issue(report: dict, issues: list[dict]) -> dict | None:
     """Find an open issue about the same shared problem, ignoring reports from inside homes."""
-    text = normalize(description)
-    place = find_place(text)
+    text = normalize(report['description'])
+    place = find_report_place(report)
     if place['is_private']:
         return None
 
-    category = find_category(text)
+    category = report.get('category') or find_category(text)
     matches = []
     for issue in issues:
-        issue_text = normalize(' '.join([issue['title'] or '', issue['description'], issue['location'] or '']))
-        issue_place = find_place(issue_text)
+        issue_place = find_report_place(issue)
         if issue['category'] != category or issue_place['is_private'] or places_conflict(place, issue_place):
             continue
-        shared_words = word_overlap(text, issue_text)
+        shared_words = word_overlap(text, normalize(f"{issue['title'] or ''} {issue['description']}"))
         shared_place = places_match(place, issue_place)
         if category == 'lift_maintenance' or shared_words >= 0.5 or (shared_place and category != 'other'):
             matches.append((shared_place, shared_words, issue))
     if not matches:
         return None
     return max(matches, key=lambda match: match[:2])[2]
+
+
+def find_report_place(report: dict) -> dict:
+    """Trust the reviewed location first because the description may hold a corrected mistake."""
+    description_place = find_place(normalize(report['description']))
+    place = find_place(normalize(report.get('location') or ''))
+    if not describe_place(place):
+        return description_place
+    return {**place, 'is_private': place['is_private'] or description_place['is_private']}
 
 
 def places_conflict(first: dict, second: dict) -> bool:

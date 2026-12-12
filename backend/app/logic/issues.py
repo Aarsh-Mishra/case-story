@@ -5,10 +5,9 @@ from ..crud import communities as community_crud
 from ..crud import issues as issue_crud
 from ..infrastructure.errors import ApiError
 from ..models.issues import IssueStatus
-from .triage import analyze_report, find_similar_issue
+from .triage import find_similar_issue
+from .understanding import priorities, understand_report
 
-india_time = timezone(timedelta(hours=5, minutes=30))
-priorities = ['normal', 'urgent', 'emergency']
 hours_to_resolve = {'emergency': 1, 'urgent': 8, 'normal': 72}
 
 allowed_transitions = {
@@ -44,10 +43,6 @@ def due_time(priority: str) -> datetime:
     return datetime.now(timezone.utc) + timedelta(hours=hours_to_resolve[priority])
 
 
-def understand_report(description: str) -> dict:
-    return analyze_report(description, datetime.now(india_time).date())
-
-
 def find_resident(user_id: str, community_id: str) -> dict:
     member = community_crud.find_membership(user_id, community_id)
     if not member or member['role'] != 'resident':
@@ -55,21 +50,22 @@ def find_resident(user_id: str, community_id: str) -> dict:
     return member
 
 
-def check_report(user_id: str, community_id: str, description: str) -> dict:
+def check_report(user_id: str, community_id: str, report: dict) -> dict:
     """Suggest report details and any matching issue before the resident shares."""
     member = find_resident(user_id, community_id)
-    similar = find_similar_issue(description, issue_crud.list_open_issues(community_id))
-    if similar:
-        similar = {
-            'id': similar['id'],
-            'category': similar['category'],
-            'location': similar['location'],
-            'status': similar['status'],
-            'created_at': similar['created_at'],
-            'report_count': similar['report_count'],
-            'already_following': is_issue_resident(similar, member),
-        }
-    return {**understand_report(description), 'similar_issue': similar}
+    details = understand_report(report['description'])
+    category = report['category'] if report['category'] not in (None, 'other') else details['category']
+    report = {**report, 'category': category, 'location': report['location'] or details['location']}
+    return {**details, 'similar_issue': describe_similar_issue(community_id, member, report)}
+
+
+def describe_similar_issue(community_id: str, member: dict, report: dict) -> dict | None:
+    """Describe a matching issue without showing who reported it or what they said."""
+    issue = find_similar_issue(report, issue_crud.list_open_issues(community_id))
+    if not issue:
+        return None
+    shown_fields = ('id', 'category', 'location', 'status', 'created_at', 'report_count')
+    return {**{field: issue[field] for field in shown_fields}, 'already_following': is_issue_resident(issue, member)}
 
 
 def report_issue(user_id: str, community_id: str, report: dict) -> dict:
@@ -89,7 +85,7 @@ def report_issue(user_id: str, community_id: str, report: dict) -> dict:
     return {'issue': issue}
 
 
-def join_issue(user_id: str, issue_id: str, description: str) -> dict:
+def join_issue(user_id: str, issue_id: str, report: dict) -> dict:
     """Add a resident's matching report to an existing issue instead of creating a duplicate."""
     issue = issue_crud.find_issue(issue_id)
     member = community_crud.find_membership(user_id, str(issue['community_id'])) if issue else None
@@ -98,10 +94,10 @@ def join_issue(user_id: str, issue_id: str, description: str) -> dict:
 
     if not is_issue_resident(issue, member):
         # Check the match again so an issue ID alone never opens another resident's report.
-        if issue['status'] == IssueStatus.resolved.value or not find_similar_issue(description, [issue]):
+        if issue['status'] == IssueStatus.resolved.value or not find_similar_issue(report, [issue]):
             raise ApiError('NOT_FOUND', 404, 'Issue not found.')
-        issue_crud.join_issue(issue_id, str(member['id']), description)
-        raise_priority(issue, member, description)
+        issue_crud.join_issue(issue_id, str(member['id']), report['description'])
+        raise_priority(issue, member, report['description'])
     return issue_crud.get_issue_detail(issue_id)
 
 

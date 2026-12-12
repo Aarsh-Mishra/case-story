@@ -32,71 +32,51 @@ test('resident shares one issue and follows it through team resolution', async (
     await installSpeechRecognitionStub(residentPage);
     await createAccount(residentPage, residentEmail);
     await joinCommunity(residentPage, residentInvite, 'resident');
+    await residentPage.getByRole('button', { name: 'Menu' }).click();
     await residentPage.getByRole('link', { name: 'Profile' }).click();
     await expect(residentPage.getByRole('heading', { name: 'Profile' })).toBeVisible();
     await expect(residentPage.getByText('Resident', { exact: true })).toBeVisible();
+    await residentPage.getByRole('button', { name: 'Menu' }).click();
     await residentPage.getByRole('link', { name: 'Home' }).click();
 
+    const conversation = residentPage.getByRole('list', { name: 'Conversation' });
     await residentPage.getByRole('button', { name: 'Tell Mitra' }).click();
-    await expect(residentPage.getByRole('heading', { name: 'What needs attention?' })).toBeVisible();
-    await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
-    await expect(residentPage.getByRole('group', { name: 'Choose your language' })).toBeVisible();
-    await expect(residentPage.getByRole('group', { name: 'Choose your language' }).getByRole('button')).toHaveCount(2);
-    await expect(residentPage.getByRole('button', { name: 'Hinglish' })).toHaveCount(0);
-    await expect(residentPage.getByRole('button', { name: /Back to home/ })).toHaveCount(0);
-    await residentPage.getByRole('link', { name: 'Home' }).focus();
-    await residentPage.keyboard.press('Tab');
-    await residentPage.keyboard.press('Tab');
-    await residentPage.keyboard.press('Tab');
-    await expect(residentPage.getByRole('button', { name: 'Hindi' })).toBeFocused();
-    await expect(residentPage.getByRole('button', { name: 'Hindi' })).toHaveCSS('outline-style', 'solid');
-    await residentPage.keyboard.press('Tab');
-    await expect(residentPage.getByRole('button', { name: 'English' })).toBeFocused();
+    await expect(residentPage.getByRole('heading', { name: 'Talk to Mitra' })).toBeVisible();
+    await expect(residentPage.getByLabel('Choose your language').getByRole('option')).toHaveCount(11);
     await expectNoHorizontalOverflow(residentPage);
-    await residentPage.getByRole('button', { name: 'Start speaking' }).click();
-    await expect(residentPage.getByRole('button', { name: 'Stop speaking' })).toBeVisible();
-    await residentPage.getByRole('button', { name: 'Stop speaking' }).click();
-    await expect(residentPage.getByText('Water is leaking near the parking area.')).toBeVisible();
+    await residentPage.getByRole('button', { name: 'Done speaking' }).click();
+    await expect(conversation.getByText('Water is leaking near the parking area.').first()).toBeVisible();
+    await expect(residentPage.getByRole('button', { name: 'Yes, send it' })).toBeVisible();
 
-    await residentPage.getByRole('link', { name: 'Home' }).click();
-    await expect(residentPage.getByRole('button', { name: 'Continue report' })).toBeVisible();
-    await residentPage.getByRole('button', { name: 'Continue report' }).click();
-    await expect(residentPage.getByText('Water is leaking near the parking area.')).toBeVisible();
     await residentPage.reload();
-    await expect(residentPage.getByText('Water is leaking near the parking area.')).toBeVisible();
+    await expect(residentPage.getByLabel('Your report')).toContainText('Water is leaking near the parking area.');
+    await residentPage.getByRole('button', { name: 'Start over' }).click();
+    await expect(residentPage.getByLabel('Your report')).toHaveCount(0);
+    await residentPage.getByLabel('Type to Mitra').fill('Water is leaking near the parking area.');
+    await residentPage.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(residentPage.getByRole('button', { name: 'Yes, send it' })).toBeVisible();
 
-    await residentPage.getByRole('button', { name: /Continue to review/ }).click();
+    await residentPage.getByRole('button', { name: 'Edit details' }).click();
     await expect(residentPage.getByRole('heading', { name: 'Review and share' })).toBeVisible();
     await residentPage.reload();
     await expect(residentPage.getByRole('heading', { name: 'Review and share' })).toBeVisible();
-    await residentPage.getByRole('link', { name: 'Home' }).click();
+    await residentPage.getByRole('link', { name: 'apni baat' }).click();
     await residentPage.getByRole('button', { name: 'Continue report' }).click();
     await expect(residentPage.getByRole('heading', { name: 'Review and share' })).toBeVisible();
-
-    await residentPage.getByRole('button', { name: 'Back to report' }).click();
-    await residentPage.getByRole('button', { name: 'Clear transcript' }).click();
-    await expect(residentPage.getByText('Water is leaking near the parking area.')).toHaveCount(0);
-    await expect(residentPage.getByRole('status')).toContainText('Transcript cleared');
-    await residentPage.getByRole('button', { name: 'Start speaking' }).click();
-    await residentPage.getByRole('button', { name: 'Stop speaking' }).click();
-    await expect(residentPage.getByText('Water is leaking near the parking area.')).toHaveCount(1);
-
-    await residentPage.getByRole('button', { name: /Continue to review/ }).click();
-    await expect(residentPage.getByRole('heading', { name: 'Review and share' })).toBeVisible();
-    await expect(residentPage.getByRole('button', { name: 'Back to report' })).toHaveCount(1);
-    await expect(residentPage.getByRole('button', { name: '← Back' })).toHaveCount(0);
+    await expect(residentPage.getByRole('button', { name: 'Back to Mitra' })).toBeVisible();
     await expectNoHorizontalOverflow(residentPage);
+    await residentPage.getByLabel('Short title').fill('Water leak in parking');
 
     const startedOn = new Date();
     startedOn.setDate(startedOn.getDate() - 2);
     const startedOnValue = [startedOn.getFullYear(), String(startedOn.getMonth() + 1).padStart(2, '0'), String(startedOn.getDate()).padStart(2, '0')].join('-');
     await residentPage.locator('input[type="date"]').fill(startedOnValue);
     await residentPage.getByRole('button', { name: /Share with my community team/ }).click();
-    await expect(residentPage.getByRole('heading', { name: 'Water is leaking near the parking area.' })).toBeVisible();
+    await expect(residentPage.getByRole('heading', { name: 'Water leak in parking' })).toBeVisible();
     await expect(residentPage.getByText('⌖ Parking')).toBeVisible();
     await expect(residentPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     await expect(residentPage.getByText(/^Reported /)).toBeVisible();
-    await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('link', { name: 'apni baat' })).toBeVisible();
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(residentPage.getByText('Issue reported')).toBeVisible();
     expect(new URL(residentPage.url()).pathname).toMatch(/^\/issues\/[^/]+$/);
@@ -112,13 +92,13 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(coordinatorPage.getByRole('list')).toBeVisible();
     const search = coordinatorPage.getByRole('searchbox', { name: 'Search issues' });
     await search.fill('parking');
-    await expect(coordinatorPage.getByRole('button', { name: /Water is leaking/ })).toHaveCount(1);
+    await expect(coordinatorPage.getByRole('button', { name: /Water leak in parking/ })).toHaveCount(1);
     await search.fill('no matching report');
     await expect(coordinatorPage.getByText('No issues match your search.')).toBeVisible();
     await search.fill('');
     await coordinatorPage.getByRole('combobox', { name: 'Filter by status' }).selectOption('submitted');
-    await expect(coordinatorPage.getByRole('button', { name: /Water is leaking/ })).toHaveCount(1);
-    await coordinatorPage.getByRole('button', { name: /Water is leaking/ }).press('Enter');
+    await expect(coordinatorPage.getByRole('button', { name: /Water leak in parking/ })).toHaveCount(1);
+    await coordinatorPage.getByRole('button', { name: /Water leak in parking/ }).press('Enter');
     await expect(coordinatorPage.getByText('⌖ Parking')).toBeVisible();
     await expect(coordinatorPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     await expect(coordinatorPage.getByText(/^Reported /)).toBeVisible();
@@ -159,7 +139,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await responderPage.getByRole('link', { name: 'Profile' }).click();
     await expect(responderPage.getByText('Responder', { exact: true })).toBeVisible();
     await responderPage.getByRole('link', { name: 'Home' }).click();
-    await responderPage.getByRole('button', { name: /Water is leaking/ }).press('Enter');
+    await responderPage.getByRole('button', { name: /Water leak in parking/ }).press('Enter');
     await expect(responderPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(responderPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(responderPage.getByText('⌖ Parking')).toBeVisible();
@@ -179,8 +159,8 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(responderPage.getByText('Resolved', { exact: true }).first()).toBeVisible();
 
     await residentPage.goto('/issues');
-    await residentPage.getByRole('button', { name: /Water is leaking/ }).click();
-    await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
+    await residentPage.getByRole('button', { name: /Water leak in parking/ }).click();
+    await expect(residentPage.getByRole('link', { name: 'apni baat' })).toBeVisible();
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
     await expect(residentPage.getByText('Our maintenance team is on-site and inspecting.')).toBeVisible();
     await expect(residentPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
@@ -198,7 +178,7 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await residentPage.goto('/issues/unavailable');
     await expect(residentPage.getByRole('heading', { name: 'Issue not available' })).toBeVisible();
-    await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
+    await expect(residentPage.getByRole('link', { name: 'apni baat' })).toBeVisible();
     await expect(residentPage.getByRole('button', { name: 'Back to your issues' })).toHaveCount(0);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
@@ -208,18 +188,16 @@ test('resident shares one issue and follows it through team resolution', async (
 
 test('an emergency is raised and a matching report joins it', async ({ browser }) => {
   const contexts: BrowserContext[] = [];
-  const openPage = async (transcript?: string) => {
+  const openPage = async (...transcripts: string[]) => {
     const context = await browser.newContext();
     contexts.push(context);
     const page = await context.newPage();
-    if (transcript) await installSpeechRecognitionStub(page, transcript);
+    if (transcripts.length) await installSpeechRecognitionStub(page, transcripts);
     return page;
   };
   const report = async (page: Page) => {
     await page.getByRole('button', { name: 'Tell Mitra' }).click();
-    await page.getByRole('button', { name: 'Start speaking' }).click();
-    await page.getByRole('button', { name: 'Stop speaking' }).click();
-    await page.getByRole('button', { name: /Continue to review/ }).click();
+    await page.getByRole('button', { name: 'Done speaking' }).click();
   };
 
   try {
@@ -238,28 +216,28 @@ test('an emergency is raised and a matching report joins it', async ({ browser }
     await createAccount(responderPage, responderEmail);
     await joinCommunity(responderPage, responderInvite, 'responder');
 
-    const firstPage = await openPage('B block ki lift band hai');
+    const firstPage = await openPage('B block ki lift band hai', 'haan bhej do');
     await createAccount(firstPage, `${testPrefix}first@example.test`);
     await joinCommunity(firstPage, firstInvite, 'resident');
     await report(firstPage);
-    await expect(firstPage.getByLabel('Where is it?')).toHaveValue('B Block');
-    await expect(firstPage.getByLabel('Issue type')).toHaveValue('lift_maintenance');
-    await firstPage.getByRole('button', { name: /Share with my community team/ }).click();
+    await expect(firstPage.getByLabel('Your report')).toContainText('Lift · B Block');
+    await firstPage.getByRole('button', { name: 'Done speaking' }).click();
     await expect(firstPage.getByText('Urgent', { exact: true })).toBeVisible();
 
-    const secondPage = await openPage('बी ब्लॉक की लिफ्ट में कोई फंसा है');
+    const secondPage = await openPage('बी ब्लॉक की लिफ्ट में कोई फंसा है', 'haan wahi hai');
     await createAccount(secondPage, `${testPrefix}second@example.test`);
     await joinCommunity(secondPage, secondInvite, 'resident');
     await report(secondPage);
     await expect(secondPage.getByText('Someone may be trapped in a lift')).toBeVisible();
     await expect(secondPage.getByRole('link', { name: '112' })).toBeVisible();
-    await expect(secondPage.getByRole('heading', { name: 'Is this the same problem?' })).toBeVisible();
-    await secondPage.getByRole('button', { name: 'Yes, add my report to it' }).click();
+    await expect(secondPage.getByText(/Existing issue: Lift/)).toBeVisible();
+    await expect(secondPage.getByRole('button', { name: 'Yes, same problem' })).toBeVisible();
+    await secondPage.getByRole('button', { name: 'Done speaking' }).click();
     await expect(secondPage.getByText('Reported by 2 residents')).toBeVisible();
 
-    await expect(coordinatorPage.getByRole('button', { name: /lift band hai/ })).toHaveCount(1, { timeout: 15_000 });
+    await expect(coordinatorPage.getByRole('button', { name: /lift/i })).toHaveCount(1, { timeout: 15_000 });
     await expect(coordinatorPage.getByText('Emergency', { exact: true })).toBeVisible({ timeout: 15_000 });
-    await coordinatorPage.getByRole('button', { name: /lift band hai/ }).click();
+    await coordinatorPage.getByRole('button', { name: /lift/i }).click();
     await coordinatorPage.getByRole('button', { name: 'Assign best match' }).click();
     await expect(coordinatorPage.getByText(`Assigned to ${responderEmail}`)).toBeVisible();
 
@@ -267,8 +245,8 @@ test('an emergency is raised and a matching report joins it', async ({ browser }
     await createAccount(unclearPage, `${testPrefix}unclear@example.test`);
     await joinCommunity(unclearPage, unclearInvite, 'resident');
     await report(unclearPage);
-    await expect(unclearPage.getByRole('alert')).toContainText('I didn’t understand that');
-    await expect(unclearPage.getByRole('button', { name: 'Start speaking' })).toBeVisible();
+    await expect(unclearPage.getByText(/समझ नहीं पाई/)).toBeVisible();
+    await expect(unclearPage.getByLabel('Your report')).toHaveCount(0);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     cleanTestData();
@@ -314,21 +292,22 @@ async function joinCommunity(page: Page, code: string, role: 'resident' | 'respo
   await expect(page.getByRole('heading', { name: role === 'resident' ? 'What needs attention?' : 'Assigned issues' })).toBeVisible();
 }
 
-async function installSpeechRecognitionStub(page: Page, transcript = 'Water is leaking near the parking area.') {
-  await page.addInitScript((spokenText: string) => {
+// Uses the browser voice path with one prepared transcript for each turn.
+async function installSpeechRecognitionStub(page: Page, transcripts = ['Water is leaking near the parking area.']) {
+  await page.route('**/api/v1/voice/status', (route) => route.fulfill({
+    json: { isAvailable: false },
+    headers: { 'access-control-allow-origin': 'http://localhost:5173', 'access-control-allow-credentials': 'true' },
+  }));
+  await page.addInitScript((spokenTexts: string[]) => {
+    let turn = 0;
     class TestSpeechRecognition {
-      lang = '';
-      interimResults = false;
-      maxAlternatives = 1;
       onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null = null;
-      onerror: (() => void) | null = null;
       onend: (() => void) | null = null;
 
       start() {}
 
       stop() {
-        this.onresult?.({ results: [[{ transcript: spokenText.split(' ').slice(0, 3).join(' ') }]] });
-        this.onresult?.({ results: [[{ transcript: spokenText }]] });
+        this.onresult?.({ results: [[{ transcript: spokenTexts[turn++] ?? '' }]] });
         this.onend?.();
       }
 
@@ -336,9 +315,9 @@ async function installSpeechRecognitionStub(page: Page, transcript = 'Water is l
         this.onend?.();
       }
     }
-
     Object.defineProperty(window, 'SpeechRecognition', { value: TestSpeechRecognition });
-  }, transcript);
+    window.speechSynthesis.speak = (utterance) => window.setTimeout(() => utterance.onend?.(new Event('end') as SpeechSynthesisEvent), 50);
+  }, transcripts);
 }
 
 async function expectNoHorizontalOverflow(page: Page) {

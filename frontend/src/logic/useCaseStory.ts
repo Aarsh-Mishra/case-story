@@ -5,6 +5,7 @@ import * as authCrud from '../crud/auth';
 import * as communityCrud from '../crud/communities';
 import * as issueCrud from '../crud/issues';
 import type { Community, InvitationPreview, Issue, IssueCategory, IssuePriority, IssueStatus, ReportCheck, ReportDraft, ReportStep, TeamMember, User } from '../models';
+import { allowSound } from './speak';
 import { clearReportDraft, readReportDraft, saveReportDraft } from '../storage/reportDraftStorage';
 
 const refreshIntervalMs = 4000;
@@ -15,7 +16,7 @@ const emptyDraft: ReportDraft = {
   description: '',
   location: '',
   startedOn: '',
-  language: 'English',
+  language: 'Hindi',
 };
 
 export function useCaseStory() {
@@ -216,7 +217,7 @@ export function useCaseStory() {
     if (!community) return;
     await act(async () => {
       // Review still works when suggestions are unavailable.
-      const check = await issueCrud.checkReport(community.id, draft.description).catch(() => null);
+      const check = await issueCrud.checkReport(community.id, draft).catch(() => null);
       if (check && !check.isClear) {
         throw new Error('I didn’t understand that. Please say what is wrong and where it is.');
       }
@@ -226,10 +227,10 @@ export function useCaseStory() {
     });
   }
 
-  async function joinSimilarIssue(issueId: string) {
+  async function joinSimilarIssue(issueId: string, report = draft) {
     await act(async () => {
-      const issue = await issueCrud.joinIssue(issueId, draft.description);
-      finishReport(issue, 'Your report was added. You will see every update here.');
+      const issue = await issueCrud.joinIssue(issueId, report);
+      finishReport(issue, 'You will see every update to this issue here.');
       await refreshIssues();
     });
   }
@@ -244,16 +245,16 @@ export function useCaseStory() {
     navigate(`/issues/${issue.id}`);
   }
 
-  async function shareIssue() {
+  async function shareIssue(report = draft) {
     if (!community) return;
     await act(async () => {
-      const result = await issueCrud.createIssue(community.id, draft);
+      const result = await issueCrud.createIssue(community.id, report);
       finishReport(result.issue, 'Your issue was shared with the community team.');
       await refreshIssues();
     });
   }
 
-  function clearTranscript() {
+  function clearReport() {
     setDraft((current) => ({ ...emptyDraft, language: current.language }));
     setReportCheck(null);
     setReportStepState('report');
@@ -332,13 +333,14 @@ export function useCaseStory() {
   }
 
   function startReport() {
+    allowSound();
     if (isEmptyDraft(draft)) {
       setDraft(emptyDraft);
       setReportStepState('report');
-      navigate('/issues/new');
+      navigate('/issues/new', { state: { startTalking: true } });
       return;
     }
-    navigate(reportStep === 'review' ? '/issues/new/review' : '/issues/new');
+    navigate(reportStep === 'review' ? '/issues/new/review' : '/issues/new', { state: { startTalking: true } });
   }
 
   function goHome() {
@@ -359,7 +361,7 @@ export function useCaseStory() {
   return {
     user, communities, community, issues, selectedIssue, draft, setDraft, members, invitationPreview, sessionReady,
     busy, error, notice, signIn, signUp, signOut, switchCommunity, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
-    assignResponder, changePriority, reportCheck, reviewReport, joinSimilarIssue, createCommunity, acceptInvite, previewInvite, createInvite, startReport, clearTranscript, goHome,
+    assignResponder, changePriority, reportCheck, reviewReport, joinSimilarIssue, createCommunity, acceptInvite, previewInvite, createInvite, startReport, clearReport, goHome,
     dismissMessage, setReportStep,
     reportStep,
     reportInProgress: !isEmptyDraft(draft),
@@ -384,8 +386,7 @@ function isEmptyDraft(draft: ReportDraft) {
     && !draft.title.trim()
     && !draft.location.trim()
     && !draft.startedOn
-    && draft.category === 'other'
-    && draft.language === 'English';
+    && draft.category === 'other';
 }
 
 export type CaseStory = ReturnType<typeof useCaseStory>;

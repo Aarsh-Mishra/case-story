@@ -131,3 +131,16 @@ DAY_NUMBERS = {
     'ek': 1, 'do': 2, 'teen': 3, 'char': 4, 'chaar': 4, 'paanch': 5, 'panch': 5, 'chhe': 6, 'saat': 7,
     'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'छह': 6, 'सात': 7,
 }
+
+# Short answers used while Mitra is asking a question.
+YES_WORDS = [
+    'yes', 'yeah', 'yep', 'ok', 'okay', 'sure', 'correct', 'right', 'send', 'same', 'haan', 'han', 'haa', 'ha', 'ji', 'sahi',
+    'theek', 'thik', 'bhej*', 'wahi', 'bilkul',
+    'हां', 'हा', 'जी', 'सही', 'ठीक', 'भेज*', 'वही', 'बिल्कुल', 'ओके', 'यस',
+]
+NO_WORDS = [
+    'no', 'nope', 'not', 'wrong', 'different', 'change', 'nahi', 'nahin', 'galat', 'alag', 'mat',
+    'नहीं', 'ना', 'गलत', 'अलग', 'मत', 'नो',
+]
+UNKNOWN_WORDS = ['dont know', 'don t know', 'not sure', 'skip', 'pata nahi', 'nahi pata', 'maloom nahi', 'पता नहीं', 'नहीं पता', 'मालूम नहीं']
+CANCEL_WORDS = ['cancel', 'forget it', 'stop it', 'rehne do', 'rahne do', 'chhodo', 'chodo', 'कैंसल', 'रहने दो', 'छोडो', 'cancel karo']

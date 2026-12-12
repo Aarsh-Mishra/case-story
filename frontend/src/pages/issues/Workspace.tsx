@@ -37,25 +37,25 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
       .some((value) => value.toLocaleLowerCase().includes(query));
     return matchesStatus && matchesSearch;
   });
-  return <PageContainer className="py-8 font-sans sm:py-10">
-    <div className="mb-7 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
+  return <PageContainer className="py-5 font-sans sm:py-10">
+    <div className={`mb-5 flex items-center justify-between gap-3 sm:mb-8 ${role === 'resident' ? 'flex-wrap' : ''}`}>
       {role === 'resident'
-        ? <div className="flex items-center gap-3"><img className="h-12 w-12 rounded-full object-cover object-top" src="/mitra.webp" alt="" /><div><p className="text-sm font-semibold text-case-muted">Hi, I’m Mitra.</p><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What needs attention?</h1><p className="mt-1 text-sm text-case-muted">Speak in Hindi or English.</p></div></div>
-        : <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{role === 'coordinator' ? 'Community issues' : 'Assigned issues'}</h1>}
-      {role === 'resident' && <Button size="large" onClick={onReport}>{reportInProgress ? 'Continue report' : 'Tell Mitra'}</Button>}
-      {role === 'coordinator' && <details className="relative text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-4 py-3 font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none">Invite members</summary><div className="absolute left-0 z-10 sm:left-auto sm:right-0 mt-2 w-60 rounded-xl border border-case-line bg-case-paper p-1.5 shadow-lg"><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button>
+        ? <div className="flex items-center gap-3"><img className="h-12 w-12 rounded-full object-cover object-top" src="/mitra.webp" alt="" /><div><p className="text-sm font-semibold text-case-muted">Hi, I’m Mitra.</p><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What needs attention?</h1><p className="mt-1 text-sm text-case-muted">Speak in your own language.</p></div></div>
+        : <h1 className="text-xl font-semibold tracking-tight sm:text-3xl">{role === 'coordinator' ? 'Community issues' : 'Assigned issues'}</h1>}
+      {role === 'resident' && <Button size="large" className="w-full sm:w-auto" onClick={onReport}>{reportInProgress ? 'Continue report' : 'Tell Mitra'}</Button>}
+      {role === 'coordinator' && <details className="relative shrink-0 text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-3 py-2.5 font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-60 rounded-xl border border-case-line bg-case-paper p-1.5 shadow-lg"><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button>
         <label className="mt-1 block border-t border-case-line px-3 pt-3 text-xs font-semibold">Responder’s work<select className={`${inputClassName} mt-1.5 font-normal`} value={specialty} onChange={(event) => setSpecialty(event.target.value as IssueCategory | '')}><option value="">Any work</option>{Object.entries(issueCategoryLabel).filter(([key]) => key !== 'other').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('responder', specialty || null)} disabled={busy}>Invite responder</button></div></details>}
     </div>
 
-    {issues.length > 0 && <div role="group" className="mb-4 flex flex-col gap-2 sm:flex-row" aria-label="Filter issues">
+    {issues.length > 0 && <div role="group" className="mb-4 flex gap-2" aria-label="Filter issues">
       <label className="min-w-0 flex-1">
         <span className="sr-only">Search issues</span>
         <input className={inputClassName} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search issue or area" />
       </label>
-      <label>
+      <label className="w-32 shrink-0 sm:w-56">
         <span className="sr-only">Filter by status</span>
-        <select className={`${inputClassName} sm:w-56`} value={filter} onChange={(event) => setFilter(event.target.value as IssueFilter)}>
+        <select className={inputClassName} value={filter} onChange={(event) => setFilter(event.target.value as IssueFilter)}>
           {filters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>

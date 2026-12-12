@@ -105,7 +105,7 @@ Return issues visible to the current role. Residents receive their own reports; 
 
 ### `POST /api/v1/communities/:communityId/issues/check`
 
-Resident-only. Suggest details for a description before it is shared; nothing is saved. The rules run on the server without an AI service. Request: `{ "description": "B block ki lift mein koi phasa hai" }`.
+Resident-only. Suggest details for a description before it is shared; nothing is saved. AI understanding is used when available; the server rules work alone. Request: `{ "description": "B block ki lift mein koi phasa hai" }`. Optional `category` and `location` improve matching after the resident corrects them.
 
 ```json
 {
@@ -124,9 +124,29 @@ Resident-only. Suggest details for a description before it is shared; nothing is
 
 `similarIssue` never includes the other resident's words or identity. Reports that mention a flat or home are never matched.
 
+### `POST /api/v1/communities/:communityId/conversation`
+
+Resident-only. Take one turn in the conversation with Mitra. Nothing is saved: the browser sends back the `state` from the last reply. Send empty `text` to hear the next question.
+
+```json
+{ "text": "nahi, C block", "languageCode": "hi-IN", "state": { "draft": {}, "expects": "confirmation" } }
+```
+
+The response has Mitra's `reply`, `languageCode`, the new `state`, a `similarIssue` or `null`, and an `action`: `listen`, `share`, `join`, or `cancel`. The browser then calls the normal create or join route, which checks access again.
+
+### Voice routes
+
+All need a signed-in user. A user can make 60 voice and conversation requests a minute, then receives `429 TOO_MANY_REQUESTS`.
+
+- `GET /api/v1/voice/status` returns `{ "isAvailable": true }` when a voice key is set.
+- `POST /api/v1/voice/transcriptions` takes a recording as the request body, up to 5 MB and 30 seconds, and returns `{ "text": "...", "languageCode": "hi-IN" }`.
+- `POST /api/v1/voice/speech` takes `{ "text": "...", "languageCode": "hi-IN" }` and returns MP3 audio.
+
+Transcription and speech return `503 VOICE_UNAVAILABLE` when the service fails, so the browser can use its fallback.
+
 ### `POST /api/v1/communities/:communityId/issues`
 
-Create a report after resident read-back and explicit confirmation. The confirmed description is required; category is worked out from the description when omitted, and title, location, and start date are optional. Missing title/location are stored as null and returned as empty strings in v1 to preserve its response shape. Only reviewed text is sent; microphone audio and raw interim transcripts stay out of the API.
+Create a report after resident read-back and explicit confirmation. The confirmed description is required; category is worked out from the description when omitted, and title, location, and start date are optional. Missing title/location are stored as null and returned as empty strings in v1 to preserve its response shape. Only confirmed text is stored; audio is never stored.
 
 ```json
 {
@@ -142,7 +162,7 @@ The server sets `priority` (`normal`, `urgent`, or `emergency`), its reason, and
 
 ### `POST /api/v1/issues/:issueId/join`
 
-Resident-only. Add a matching report to an existing issue instead of creating a duplicate. Request: `{ "description": "...", "shareWithCommunityTeam": true }`. The server checks the match again and returns `404` if it does not match, so an ID alone never opens a report. The resident can then read the issue, reply, and reopen it. A more serious report raises the priority. Repeating the request changes nothing.
+Resident-only. Add a matching report to an existing issue instead of creating a duplicate. Request: `{ "description": "...", "shareWithCommunityTeam": true }`, with optional `category` and `location`. The server checks the match again and returns `404` if it does not match, so an ID alone never opens a report. The resident can then read the issue, reply, and reopen it. A more serious report raises the priority. Repeating the request changes nothing.
 
 ### `PATCH /api/v1/issues/:issueId/priority`
 
@@ -209,7 +229,7 @@ Every issue query must include community membership and role checks. Every assig
 | Assign issue | `PATCH /api/v1/issues/:id/assignment` | Coordinator | Set responder and record event. |
 | Update status | `PATCH /api/v1/issues/:id/status` | Coordinator/assigned responder | Change status and add visible update. |
 | Add a reply/update | `POST /api/v1/issues/:id/updates` | Reporter/team | Append visible timeline entry. |
-| Voice capture/read-back | No API while the resident is speaking | Resident browser | Keep audio and unconfirmed speech local. |
+| Talk with Mitra | `POST /api/v1/communities/:id/conversation` | Resident | Choose the next question without saving anything. |
 
 ## Safe defaults
 

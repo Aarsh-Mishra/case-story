@@ -285,7 +285,7 @@ class IssueWorkflowTests(unittest.TestCase):
 
     def test_matching_report_joins_and_raises_the_priority(self):
         self.act_as('neighbour-id', 'resident')
-        join_issue('user-id', 'issue-id', 'B block mein paani nahi aa raha')
+        join_issue('user-id', 'issue-id', {'description': 'B block mein paani nahi aa raha'})
 
         self.mocks['join'].assert_called_once()
         self.assertEqual(self.mocks['priority'].call_args.args[2], 'urgent')
@@ -294,7 +294,7 @@ class IssueWorkflowTests(unittest.TestCase):
     def test_resident_cannot_open_an_issue_that_does_not_match(self):
         self.act_as('neighbour-id', 'resident')
         with self.assertRaises(ApiError) as result:
-            join_issue('user-id', 'issue-id', 'Garden mein kachra hai')
+            join_issue('user-id', 'issue-id', {'description': 'Garden mein kachra hai'})
         self.assertEqual(result.exception.code, 'NOT_FOUND')
         self.mocks['join'].assert_not_called()
 

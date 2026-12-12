@@ -1,16 +1,18 @@
 // Defines application routes and the shared navigation shell.
-import { useEffect } from 'react';
-import { Navigate, Route, Routes, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router';
 import { AuthScreen } from '../pages/auth/AuthScreen';
 import { CommunitySetup } from '../pages/communities/CommunitySetup';
 import { IssueDetail } from '../pages/issues/IssueDetail';
 import { Workspace } from '../pages/issues/Workspace';
 import { LandingPage } from '../pages/public/LandingPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
-import { ResidentReportFlow } from '../pages/voice-intake/ResidentReportFlow';
+import { ReportConversation } from '../pages/voice-intake/ReportConversation';
+import { ReportReview } from '../pages/voice-intake/ReportReview';
 import { HomeLink } from '../components/navigation/HomeLink';
 import { ProfileLink } from '../components/navigation/ProfileLink';
 import { PageContainer } from '../components/ui/PageContainer';
+import { interactiveRowClassName } from '../components/ui/Surface';
 import { useCaseStory } from '../logic/useCaseStory';
 import type { Role } from '../models';
 
@@ -64,31 +66,25 @@ function AppRoutes({ story }: { story: Story }) {
         onOpen={story.openIssue}
         onCreateInvite={story.createInvite}
       />} />
-      <Route path="/issues/new" element={<ResidentReportFlow
+      <Route path="/issues/new" element={<ReportConversation
+        communityId={story.community.id}
         draft={story.draft}
         setDraft={story.setDraft}
-        step="report"
-        setStep={story.setReportStep}
-        onShare={story.shareIssue}
-        onClearTranscript={story.clearTranscript}
-        check={story.reportCheck}
-        onReview={story.reviewReport}
-        onJoin={story.joinSimilarIssue}
-        onOpenIssue={story.openIssue}
         busy={story.busy}
+        onShare={story.shareIssue}
+        onJoin={story.joinSimilarIssue}
+        onReview={story.reviewReport}
+        onClear={story.clearReport}
       />} />
-      <Route path="/issues/new/review" element={<ResidentReportFlow
+      <Route path="/issues/new/review" element={<ReportReview
         draft={story.draft}
         setDraft={story.setDraft}
-        step="review"
-        setStep={story.setReportStep}
-        onShare={story.shareIssue}
-        onClearTranscript={story.clearTranscript}
         check={story.reportCheck}
-        onReview={story.reviewReport}
+        busy={story.busy}
+        onBack={() => story.setReportStep('report')}
+        onShare={story.shareIssue}
         onJoin={story.joinSimilarIssue}
         onOpenIssue={story.openIssue}
-        busy={story.busy}
       />} />
       <Route path="/issues/:issueId" element={<IssueRoute story={story} role={story.community.role} />} />
       <Route path="*" element={<Navigate to="/issues" replace />} />
@@ -126,29 +122,38 @@ function IssueRoute({ story, role }: { story: Story; role: Role }) {
 
 function TopBar({ story }: { story: Story }) {
   const email = story.user?.email;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => setMenuOpen(false), [pathname]);
   if (!email) return null;
 
   return (
     <header className="border-b border-case-line bg-case-paper">
-      <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2.5 font-bold tracking-tight text-case-ink">
+      <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between px-4 sm:min-h-16 sm:px-6">
+        <Link to="/issues" className="flex items-center gap-2.5 rounded-lg font-bold tracking-tight text-case-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral">
           <span className="grid h-8 w-8 place-items-center rounded-xl rounded-bl-sm bg-case-coral text-xs text-white">ab</span>
           <span>apni baat</span>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-5">
+        </Link>
+        <button type="button" className={`grid h-11 w-11 place-items-center rounded-lg sm:hidden ${interactiveRowClassName}`} aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d={menuOpen ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+          </svg>
+        </button>
+        <nav className={`${menuOpen ? 'flex' : 'hidden'} w-full items-center gap-2 border-t border-case-line py-3 sm:flex sm:w-auto sm:gap-5 sm:border-0 sm:py-0`} aria-label="Main">
           <HomeLink to="/issues" />
           <ProfileLink email={email} />
           {story.community && (story.communities.length > 1
             ? <label className="flex items-center rounded-full bg-orange-50 px-2 py-2 text-xs text-case-ink"><span className="mr-2 h-2 w-2 rounded-full bg-case-sage" /><select
-              className="max-w-16 rounded bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-case-coral sm:max-w-48"
+              className="max-w-32 rounded bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-case-coral sm:max-w-48"
               aria-label="Switch community"
               value={story.community.id}
               onChange={(event) => void story.switchCommunity(event.target.value)}
               disabled={story.busy}
             >{story.communities.map((community) => <option key={community.id} value={community.id}>{community.name}</option>)}</select></label>
-            : <span className="max-w-20 truncate rounded-full bg-orange-50 px-2 py-2 text-[11px] sm:max-w-none sm:px-3 sm:text-xs">{story.community.name}</span>)}
-          <button className="rounded-lg px-2 py-2 text-xs font-semibold text-case-muted transition duration-150 hover:bg-case-canvas hover:text-case-ink active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transform-none motion-reduce:transition-none sm:px-3 sm:text-sm" onClick={() => void story.signOut()}>Sign out</button>
-        </div>
+            : <span className="min-w-0 truncate rounded-full bg-orange-50 px-3 py-2 text-xs sm:max-w-none">{story.community.name}</span>)}
+          <button className="ml-auto shrink-0 rounded-lg px-2 py-2 text-sm font-semibold text-case-muted transition duration-150 hover:bg-case-canvas hover:text-case-ink active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transform-none motion-reduce:transition-none sm:ml-0 sm:px-3" onClick={() => void story.signOut()}>Sign out</button>
+        </nav>
       </div>
     </header>
   );

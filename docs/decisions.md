@@ -10,12 +10,14 @@ This file records the settled product scope and implementation choices. Optional
 | Value | A voice report becomes a clear, correctable issue with a responsible owner and visible progress, helping residents and the community team stay on the same page. |
 | Roles | Resident, coordinator, and responder. Roles belong to a community membership, so a user can have different roles in different communities. |
 | Community joining | A coordinator creates a community and invites residents/responders with an invitation code. A user may belong to multiple communities. |
-| Product direction | The envisioned issue flow may include guided follow-ups. The current prototype captures a browser transcript, lets the resident review/correct, and requires confirmation; it does not generate questions. A coordinator assigns, the team posts progress, and the resident sees the update history. |
+| Product direction | Mitra holds a short spoken conversation: it asks for missing details, accepts corrections, reads the report back, and shares it only after a clear yes. A coordinator assigns, the team posts progress, and the resident sees the update history. |
 | Issue types | Shared community services and maintenance, including water supply, cleaning/waste, lighting, lifts, and repairs. No single issue defines the product. |
 | Report triage | Server rules in `backend/app/logic/triage.py` find the category, place, start date, priority, and matching issue in Hindi, Hinglish, and English. They work without an AI key. Suggestions stay editable: the resident reviews them and a coordinator can correct the priority. Emergency rules prefer a false alarm over a missed one, and the app tells residents to call 112 or security because it does not call for them. |
 | Matching reports | A resident may join a matching issue instead of creating a duplicate. Before joining they see only its type, place, status, and number of reports. After joining they see its history. Reports about a flat or home are never matched. |
 | Issue visibility | Residents see issues they reported or joined; coordinators see the community queue; responders see issues assigned to them. No resident-wide public feed by default. All issue updates shown in the prototype are visible to the reporter and responsible team. |
-| Languages | The report step offers Hindi (`hi-IN`) and English (`en-IN`) recognition settings. Residents may speak naturally with Hindi-English code-switching, but the browser has no dedicated Hinglish setting and recognition quality varies. The report step is voice-only; transcript correction happens during review. |
+| Languages | Sarvam understands and speaks 11 languages, including mixed Hindi-English. Mitra follows the language used to describe the problem, and the resident can change it. Without the service, the browser recognizes the selected language. |
+| Voice service | Sarvam provides speech-to-text, understanding, and speech. The key stays on the server. Each part has a fallback: browser speech, the triage rules, then typing. The conversation's steps are decided by `backend/app/logic/conversation.py`, not by the AI, so the AI can never share a report by itself. |
+| Voice privacy | Audio goes through the API to Sarvam and is not stored or logged by Apni Baat. The screen tells residents that a voice service is used. |
 | Integrations | Apni Baat is a standalone product. It does not depend on government or municipal systems, and the prototype does not submit issues to them. |
 | Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report through team assignment/update to a visible resolution. The demo issue is illustrative only. |
 | Simplicity | Keep the prototype to the complete resident-to-team loop. No public feed, analytics dashboard, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
@@ -50,7 +52,7 @@ This file records the settled product scope and implementation choices. Optional
 
 Canva files remain draft visual references; their copy and layouts are not approved screen specifications. Hindi and English real-microphone voice have been confirmed by the user in their local browser. Recognition quality and availability differ by browser; code-switched voice reliability has not been verified across environments. The demo video and PDF pitch deck are handled separately from this codebase status.
 
-Browser speech recognition is the prototype approach. The report step is voice-only, with transcript and detail correction in review; unsupported browsers explain the limitation. Browser speech synthesis reads back the report on review. Pipecat and generated follow-up questions are not implemented.
+Sarvam is the main voice service and browser speech is the fallback. Pipecat is not used. See [Progress and handoff](progress.md) for the current behavior.
 
 ## Explicitly out of scope for this prototype
 

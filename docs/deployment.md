@@ -10,7 +10,7 @@ The Render Blueprint generates `JWT_SECRET` for the service and asks for `DATABA
 
 1. Create a free Neon project and database. Copy its PostgreSQL connection string into a password manager temporarily.
 2. In Render, create a Blueprint from the `main` branch of `Aarsh-Mishra/case-story` and select the checked-in `render.yaml`.
-3. When prompted, provide the Neon connection string for `DATABASE_URL`. Keep the generated `JWT_SECRET`; do not replace it with a committed value.
+3. When prompted, provide the Neon connection string for `DATABASE_URL` and your `SARVAM_API_KEY`. Keep the generated `JWT_SECRET`; do not replace it with a committed value.
 4. Review the Blueprint so it creates only the one free web service, then create it. `autoDeployTrigger: off` prevents later pushes from automatically publishing; deploy manually when you choose.
 5. Wait for the service health check to pass, then open its `onrender.com` URL and try sign-up, community setup, and a voice report.
 

@@ -52,7 +52,7 @@ def check_report(
     body: IssueCheckRequest,
     user_id: str = Depends(signed_in_user_id),
 ):
-    return issue_logic.check_report(user_id, str(community_id), body.description)
+    return issue_logic.check_report(user_id, str(community_id), body.model_dump())
 
 
 @router.get('/api/v1/issues/{issue_id}', response_model=IssueRead)
@@ -79,7 +79,7 @@ def join_issue(
     body: IssueJoinRequest,
     user_id: str = Depends(signed_in_user_id),
 ):
-    return issue_logic.join_issue(user_id, str(issue_id), body.description)
+    return issue_logic.join_issue(user_id, str(issue_id), body.model_dump())
 
 
 @router.patch('/api/v1/issues/{issue_id}/priority', response_model=IssueRead)

@@ -1,5 +1,5 @@
 // Stores and restores the unfinished report draft for this tab.
-import type { IssueCategory, ReportDraft, ReportLanguage, ReportStep } from '../models';
+import { languages, type IssueCategory, type ReportDraft, type ReportStep } from '../models';
 
 interface SavedReportDraft {
   communityId: string;
@@ -11,7 +11,6 @@ const storagePrefix = 'apni-baat-report-draft:';
 const categories: IssueCategory[] = [
   'water_supply', 'cleaning_waste', 'electrical_lighting', 'lift_maintenance', 'general_repair', 'other',
 ];
-const languages: ReportLanguage[] = ['Hindi', 'English'];
 
 export function readReportDraft(userId: string, communityId: string): SavedReportDraft | null {
   // Scope the tab-local draft to its owner; never restore it in another community.
@@ -21,8 +20,6 @@ export function readReportDraft(userId: string, communityId: string): SavedRepor
     if (!value) return null;
 
     const saved = JSON.parse(value) as SavedReportDraft;
-    const savedLanguage = (saved?.draft as unknown as { language?: string } | undefined)?.language;
-    if (saved?.draft && savedLanguage === 'Hinglish') saved.draft.language = 'English';
     if (saved.communityId !== communityId || !isSavedDraft(saved)) {
       sessionStorage.removeItem(key);
       return null;
@@ -58,6 +55,6 @@ function isSavedDraft(value: SavedReportDraft): boolean {
     && typeof value.draft?.location === 'string'
     && typeof value.draft?.startedOn === 'string'
     && categories.includes(value.draft?.category)
-    && languages.includes(value.draft?.language)
+    && Object.values(languages).some((language) => language.name === value.draft?.language)
     && (value.step === 'report' || value.step === 'review');
 }

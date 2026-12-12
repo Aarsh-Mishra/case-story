@@ -19,6 +19,7 @@ from .models.common import HealthResponse
 from .router.auth import router as auth_router
 from .router.communities import router as communities_router
 from .router.issues import router as issues_router
+from .router.voice import router as voice_router
 
 
 configure_logging()
@@ -63,6 +64,7 @@ add_error_handlers(app)
 app.include_router(auth_router)
 app.include_router(communities_router)
 app.include_router(issues_router)
+app.include_router(voice_router)
 
 
 @app.middleware('http')

@@ -33,6 +33,8 @@ class IssuePriority(str, Enum):
 
 class IssueCheckRequest(ApiModel):
     description: str = Field(min_length=1, max_length=1200)
+    category: IssueCategory | None = None
+    location: str | None = Field(default=None, max_length=180)
 
 
 class SimilarIssue(ApiModel):
@@ -58,7 +60,15 @@ class IssueCheckResponse(ApiModel):
 
 class IssueJoinRequest(ApiModel):
     description: str = Field(min_length=4, max_length=1200)
+    category: IssueCategory | None = None
+    location: str | None = Field(default=None, max_length=180)
     share_with_community_team: Literal[True]
+
+
+ReportLanguage = Literal[
+    'Hindi', 'Hinglish', 'English', 'Bengali', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Odia', 'Punjabi',
+    'Tamil', 'Telugu',
+]
 
 
 class IssueReportRequest(ApiModel):
@@ -67,7 +77,7 @@ class IssueReportRequest(ApiModel):
     description: str = Field(min_length=4, max_length=1200)
     location: str | None = Field(default=None, min_length=2, max_length=180)
     started_on: date | None = None
-    language: Literal['Hindi', 'Hinglish', 'English']
+    language: ReportLanguage
     share_with_community_team: Literal[True]
 
 
