@@ -4,7 +4,9 @@ One problem, from report to confirmed repair, in about 2 minutes 15 seconds. The
 
 ## Before the demo
 
-1. Start the app: `docker compose up -d --build`
+The demo runs on one laptop. Build it the night before with `docker compose up -d --build`, because a build needs good internet.
+
+1. At the venue, open Docker Desktop, then start the app: `docker compose up -d`
 2. Reset the demo data: `docker compose exec backend python -m backend.app.seed`
 3. Open `http://localhost:5173` in three separate browser profiles or windows that do not share a sign-in. The password is `case-story-demo`.
 
@@ -40,6 +42,7 @@ Mitra moves to the next waiting issue after each one. Tap **Back to issues** to 
 - **Mitra mishears a yes:** tap the **Yes** button.
 - **The room is too loud:** use a headset microphone, or type the same sentence.
 - **“Try again” appears:** tap it. The recording is kept.
+- **The Wi-Fi is slow:** switch the laptop to a phone hotspot. Mitra's voice needs internet; the rest of the app runs on the laptop.
 - **The voice service is down:** the app uses the browser's speech, then typing. The story still works.
 
 ## Let people try it

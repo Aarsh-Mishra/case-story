@@ -106,7 +106,7 @@ Last results: 73 backend tests passed. All three browser journeys passed with an
 
 - Try a real microphone and phone in a noisy place.
 - Practise the demo script with a person speaking.
-- Decide how mentors will open the app on their own phones. A microphone needs HTTPS outside `localhost`.
+- Judges use Aarsh's laptop, so the app does not need hosting. Their own phones would need HTTPS for the microphone.
 - Write fixed Mitra phrases for the demo languages, checked by a native speaker, if the demo goes beyond Hindi and English.
 
 ## Working rules
