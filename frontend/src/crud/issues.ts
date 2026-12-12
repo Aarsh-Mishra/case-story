@@ -1,6 +1,6 @@
 // Contains HTTP requests for issue lists, details, and updates.
 import { api } from './api';
-import type { Issue, IssueStatus, ReportDraft } from '../models';
+import type { Issue, IssuePriority, IssueStatus, ReportCheck, ReportDraft } from '../models';
 
 export async function listIssues(communityId: string) {
   const result = await api<{ issues: Issue[] }>(`/api/v1/communities/${communityId}/issues`);
@@ -17,6 +17,27 @@ export async function createIssue(communityId: string, draft: ReportDraft) {
       startedOn: draft.startedOn || null,
       shareWithCommunityTeam: true,
     }),
+  });
+}
+
+export async function checkReport(communityId: string, description: string) {
+  return api<ReportCheck>(`/api/v1/communities/${communityId}/issues/check`, {
+    method: 'POST',
+    body: JSON.stringify({ description }),
+  });
+}
+
+export async function joinIssue(issueId: string, description: string) {
+  return api<Issue>(`/api/v1/issues/${issueId}/join`, {
+    method: 'POST',
+    body: JSON.stringify({ description, shareWithCommunityTeam: true }),
+  });
+}
+
+export async function changeIssuePriority(issueId: string, priority: IssuePriority) {
+  return api<Issue>(`/api/v1/issues/${issueId}/priority`, {
+    method: 'PATCH',
+    body: JSON.stringify({ priority }),
   });
 }
 

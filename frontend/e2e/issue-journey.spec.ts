@@ -93,12 +93,12 @@ test('resident shares one issue and follows it through team resolution', async (
     await residentPage.locator('input[type="date"]').fill(startedOnValue);
     await residentPage.getByRole('button', { name: /Share with my community team/ }).click();
     await expect(residentPage.getByRole('heading', { name: 'Water is leaking near the parking area.' })).toBeVisible();
-    await expect(residentPage.getByText('Location not provided')).toBeVisible();
+    await expect(residentPage.getByText('⌖ Parking')).toBeVisible();
     await expect(residentPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     await expect(residentPage.getByText(/^Reported /)).toBeVisible();
     await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
-    await expect(residentPage.getByText('You shared this issue')).toBeVisible();
+    await expect(residentPage.getByText('Issue reported')).toBeVisible();
     expect(new URL(residentPage.url()).pathname).toMatch(/^\/issues\/[^/]+$/);
 
     const responderContext = await browser.newContext();
@@ -119,13 +119,13 @@ test('resident shares one issue and follows it through team resolution', async (
     await coordinatorPage.getByRole('combobox', { name: 'Filter by status' }).selectOption('submitted');
     await expect(coordinatorPage.getByRole('button', { name: /Water is leaking/ })).toHaveCount(1);
     await coordinatorPage.getByRole('button', { name: /Water is leaking/ }).press('Enter');
-    await expect(coordinatorPage.getByText('Location not provided')).toBeVisible();
+    await expect(coordinatorPage.getByText('⌖ Parking')).toBeVisible();
     await expect(coordinatorPage.getByText(/Problem began \d{1,2} [A-Za-z]{3} \d{4}/)).toBeVisible();
     await expect(coordinatorPage.getByText(/^Reported /)).toBeVisible();
     await expect(coordinatorPage.getByRole('list', { name: 'Issue updates' })).toBeVisible();
     await expect(coordinatorPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     const responderSelect = coordinatorPage.getByLabel('Assign to');
-    await responderSelect.selectOption({ label: responderEmail });
+    await responderSelect.selectOption({ label: `${responderEmail} · Any work, 0 open` });
     await expect(coordinatorPage.getByText(`Assigned to ${responderEmail}`)).toBeVisible();
 
     const coordinatorUpdate = coordinatorPage.getByLabel('Update for resident');
@@ -162,7 +162,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await responderPage.getByRole('button', { name: /Water is leaking/ }).press('Enter');
     await expect(responderPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(responderPage.getByRole('button', { name: /Your issues|Issue queue/ })).toHaveCount(0);
-    await expect(responderPage.getByText('Location not provided')).toBeVisible();
+    await expect(responderPage.getByText('⌖ Parking')).toBeVisible();
     const responderUpdate = responderPage.getByLabel('Update for resident');
     await responderUpdate.focus();
     await responderUpdate.fill('Pump replaced. Monitoring for 30 minutes.');
@@ -189,7 +189,7 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(residentPage.getByText('Pump replaced. Monitoring for 30 minutes.')).toBeVisible();
     await expect(residentPage.getByText('Leak stopped. Area dry and clear.')).toBeVisible();
     await expect(residentPage.getByText('Responder marked this resolved')).toBeVisible();
-    await expect(residentPage.getByText('Location not provided')).toBeVisible();
+    await expect(residentPage.getByText('⌖ Parking')).toBeVisible();
 
     await residentPage.getByLabel('What is still wrong?').fill('Water is leaking again.');
     await residentPage.getByRole('button', { name: 'Reopen issue' }).click();
@@ -200,6 +200,75 @@ test('resident shares one issue and follows it through team resolution', async (
     await expect(residentPage.getByRole('heading', { name: 'Issue not available' })).toBeVisible();
     await expect(residentPage.getByRole('link', { name: 'Home' })).toHaveCount(1);
     await expect(residentPage.getByRole('button', { name: 'Back to your issues' })).toHaveCount(0);
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    cleanTestData();
+  }
+});
+
+test('an emergency is raised and a matching report joins it', async ({ browser }) => {
+  const contexts: BrowserContext[] = [];
+  const openPage = async (transcript?: string) => {
+    const context = await browser.newContext();
+    contexts.push(context);
+    const page = await context.newPage();
+    if (transcript) await installSpeechRecognitionStub(page, transcript);
+    return page;
+  };
+  const report = async (page: Page) => {
+    await page.getByRole('button', { name: 'Tell Mitra' }).click();
+    await page.getByRole('button', { name: 'Start speaking' }).click();
+    await page.getByRole('button', { name: 'Stop speaking' }).click();
+    await page.getByRole('button', { name: /Continue to review/ }).click();
+  };
+
+  try {
+    const coordinatorPage = await openPage();
+    await createAccount(coordinatorPage, `${testPrefix}triage-coordinator@example.test`);
+    await coordinatorPage.getByLabel('Community name').fill(`Temporary ${testPrefix} triage`);
+    await coordinatorPage.getByRole('button', { name: /Create workspace/ }).click();
+    const firstInvite = await createInvitation(coordinatorPage, 'resident');
+    const secondInvite = await createInvitation(coordinatorPage, 'resident');
+    const unclearInvite = await createInvitation(coordinatorPage, 'resident');
+    await coordinatorPage.getByLabel('Responder’s work').selectOption('lift_maintenance');
+    const responderInvite = await createInvitation(coordinatorPage, 'responder');
+
+    const responderPage = await openPage();
+    const responderEmail = `${testPrefix}lift-responder@example.test`;
+    await createAccount(responderPage, responderEmail);
+    await joinCommunity(responderPage, responderInvite, 'responder');
+
+    const firstPage = await openPage('B block ki lift band hai');
+    await createAccount(firstPage, `${testPrefix}first@example.test`);
+    await joinCommunity(firstPage, firstInvite, 'resident');
+    await report(firstPage);
+    await expect(firstPage.getByLabel('Where is it?')).toHaveValue('B Block');
+    await expect(firstPage.getByLabel('Issue type')).toHaveValue('lift_maintenance');
+    await firstPage.getByRole('button', { name: /Share with my community team/ }).click();
+    await expect(firstPage.getByText('Urgent', { exact: true })).toBeVisible();
+
+    const secondPage = await openPage('बी ब्लॉक की लिफ्ट में कोई फंसा है');
+    await createAccount(secondPage, `${testPrefix}second@example.test`);
+    await joinCommunity(secondPage, secondInvite, 'resident');
+    await report(secondPage);
+    await expect(secondPage.getByText('Someone may be trapped in a lift')).toBeVisible();
+    await expect(secondPage.getByRole('link', { name: '112' })).toBeVisible();
+    await expect(secondPage.getByRole('heading', { name: 'Is this the same problem?' })).toBeVisible();
+    await secondPage.getByRole('button', { name: 'Yes, add my report to it' }).click();
+    await expect(secondPage.getByText('Reported by 2 residents')).toBeVisible();
+
+    await expect(coordinatorPage.getByRole('button', { name: /lift band hai/ })).toHaveCount(1, { timeout: 15_000 });
+    await expect(coordinatorPage.getByText('Emergency', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await coordinatorPage.getByRole('button', { name: /lift band hai/ }).click();
+    await coordinatorPage.getByRole('button', { name: 'Assign best match' }).click();
+    await expect(coordinatorPage.getByText(`Assigned to ${responderEmail}`)).toBeVisible();
+
+    const unclearPage = await openPage('asdf asdf');
+    await createAccount(unclearPage, `${testPrefix}unclear@example.test`);
+    await joinCommunity(unclearPage, unclearInvite, 'resident');
+    await report(unclearPage);
+    await expect(unclearPage.getByRole('alert')).toContainText('I didn’t understand that');
+    await expect(unclearPage.getByRole('button', { name: 'Start speaking' })).toBeVisible();
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     cleanTestData();
@@ -245,8 +314,8 @@ async function joinCommunity(page: Page, code: string, role: 'resident' | 'respo
   await expect(page.getByRole('heading', { name: role === 'resident' ? 'What needs attention?' : 'Assigned issues' })).toBeVisible();
 }
 
-async function installSpeechRecognitionStub(page: Page) {
-  await page.addInitScript((transcript: string) => {
+async function installSpeechRecognitionStub(page: Page, transcript = 'Water is leaking near the parking area.') {
+  await page.addInitScript((spokenText: string) => {
     class TestSpeechRecognition {
       lang = '';
       interimResults = false;
@@ -258,8 +327,8 @@ async function installSpeechRecognitionStub(page: Page) {
       start() {}
 
       stop() {
-        this.onresult?.({ results: [[{ transcript: 'Water is leaking' }]] });
-        this.onresult?.({ results: [[{ transcript }]] });
+        this.onresult?.({ results: [[{ transcript: spokenText.split(' ').slice(0, 3).join(' ') }]] });
+        this.onresult?.({ results: [[{ transcript: spokenText }]] });
         this.onend?.();
       }
 
@@ -269,7 +338,7 @@ async function installSpeechRecognitionStub(page: Page) {
     }
 
     Object.defineProperty(window, 'SpeechRecognition', { value: TestSpeechRecognition });
-  }, 'Water is leaking near the parking area.');
+  }, transcript);
 }
 
 async function expectNoHorizontalOverflow(page: Page) {

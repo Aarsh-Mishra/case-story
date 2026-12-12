@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from uuid import UUID
 from ..infrastructure.auth import signed_in_user_id
 from ..logic import communities as community_logic
+from ..models.issues import IssueCategory
 from ..models.communities import (
     CommunityCreateRequest,
     CommunityCreateResponse,
@@ -34,7 +35,7 @@ def create_invitation(
     body: InvitationCreateRequest,
     user_id: str = Depends(signed_in_user_id),
 ):
-    return community_logic.create_invitation(user_id, str(community_id), body.role, body.expires_in_hours)
+    return community_logic.create_invitation(user_id, str(community_id), body.role, body.specialty, body.expires_in_hours)
 
 
 @router.post('/api/v1/invitations/accept', response_model=InvitationAcceptedResponse, status_code=201)
@@ -48,5 +49,9 @@ def preview_invitation(body: InvitationCodeRequest, _user_id: str = Depends(sign
 
 
 @router.get('/api/v1/communities/{community_id}/members', response_model=TeamMemberListResponse)
-def list_team_members(community_id: UUID, user_id: str = Depends(signed_in_user_id)):
-    return community_logic.list_team_members(user_id, str(community_id))
+def list_team_members(
+    community_id: UUID,
+    category: IssueCategory | None = None,
+    user_id: str = Depends(signed_in_user_id),
+):
+    return community_logic.list_team_members(user_id, str(community_id), category)

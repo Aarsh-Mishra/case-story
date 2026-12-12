@@ -71,6 +71,10 @@ function AppRoutes({ story }: { story: Story }) {
         setStep={story.setReportStep}
         onShare={story.shareIssue}
         onClearTranscript={story.clearTranscript}
+        check={story.reportCheck}
+        onReview={story.reviewReport}
+        onJoin={story.joinSimilarIssue}
+        onOpenIssue={story.openIssue}
         busy={story.busy}
       />} />
       <Route path="/issues/new/review" element={<ResidentReportFlow
@@ -80,6 +84,10 @@ function AppRoutes({ story }: { story: Story }) {
         setStep={story.setReportStep}
         onShare={story.shareIssue}
         onClearTranscript={story.clearTranscript}
+        check={story.reportCheck}
+        onReview={story.reviewReport}
+        onJoin={story.joinSimilarIssue}
+        onOpenIssue={story.openIssue}
         busy={story.busy}
       />} />
       <Route path="/issues/:issueId" element={<IssueRoute story={story} role={story.community.role} />} />
@@ -110,6 +118,7 @@ function IssueRoute({ story, role }: { story: Story; role: Role }) {
     members={story.members}
     busy={story.busy}
     onAssign={story.assignResponder}
+    onPriority={story.changePriority}
     onStatus={story.updateStatus}
     onMessage={story.postIssueUpdate}
   />;

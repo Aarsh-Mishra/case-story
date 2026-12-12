@@ -17,6 +17,10 @@ The implemented prototype demonstrates one complete resident-to-team workflow in
 
 The demo uses an illustrative apartment maintenance issue. It does not define the product's full range of community issues. Apni Baat works as a standalone community product; it has no government or municipal integration. The prototype does not include a public feed of residents' reports.
 
+## Current work
+
+The finale build is in progress. See [Progress and handoff](docs/progress.md) for what is finished and what comes next.
+
 ## Planning documents
 
 Start with [the product and implementation planning pack](docs/README.md). It describes the broader product, the implemented prototype, API contracts, page flows, architecture, voice limitations, and draft Canva references. Application routes use `/api/v1`; breaking API changes require a new major path such as `/api/v2`.

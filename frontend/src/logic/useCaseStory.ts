@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import * as authCrud from '../crud/auth';
 import * as communityCrud from '../crud/communities';
 import * as issueCrud from '../crud/issues';
-import type { Community, InvitationPreview, Issue, IssueStatus, ReportDraft, ReportStep, TeamMember, User } from '../models';
+import type { Community, InvitationPreview, Issue, IssueCategory, IssuePriority, IssueStatus, ReportCheck, ReportDraft, ReportStep, TeamMember, User } from '../models';
 import { clearReportDraft, readReportDraft, saveReportDraft } from '../storage/reportDraftStorage';
 
 const refreshIntervalMs = 4000;
@@ -27,6 +27,7 @@ export function useCaseStory() {
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [draft, setDraft] = useState<ReportDraft>(emptyDraft);
   const [reportStep, setReportStepState] = useState<ReportStep>('report');
+  const [reportCheck, setReportCheck] = useState<ReportCheck | null>(null);
   const [draftStorageReady, setDraftStorageReady] = useState(false);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [invitationPreview, setInvitationPreview] = useState<InvitationPreview | null>(null);
@@ -161,6 +162,7 @@ export function useCaseStory() {
       if (user) clearReportDraft(user.id);
       setUser(null);
       setCommunity(null);
+      setReportCheck(null);
       setDraft(emptyDraft);
       setReportStepState('report');
       setDraftStorageReady(false);
@@ -185,6 +187,7 @@ export function useCaseStory() {
       if (user) clearReportDraft(user.id);
       setDraft(emptyDraft);
       setReportStepState('report');
+      setReportCheck(null);
       setCommunity(nextCommunity);
       setSelectedIssue(null);
       setIssues(nextIssues);
@@ -204,27 +207,55 @@ export function useCaseStory() {
       const issue = await issueCrud.getIssue(id);
       setSelectedIssue(issue);
       setMembers(community?.role === 'coordinator'
-        ? await communityCrud.listTeamMembers(issue.communityId)
+        ? await communityCrud.listTeamMembers(issue.communityId, issue.category)
         : []);
     });
+  }
+
+  async function reviewReport() {
+    if (!community) return;
+    await act(async () => {
+      // Review still works when suggestions are unavailable.
+      const check = await issueCrud.checkReport(community.id, draft.description).catch(() => null);
+      if (check && !check.isClear) {
+        throw new Error('I didn’t understand that. Please say what is wrong and where it is.');
+      }
+      if (check) setDraft(fillDraft(draft, reportCheck, check));
+      setReportCheck(check);
+      setReportStep('review');
+    });
+  }
+
+  async function joinSimilarIssue(issueId: string) {
+    await act(async () => {
+      const issue = await issueCrud.joinIssue(issueId, draft.description);
+      finishReport(issue, 'Your report was added. You will see every update here.');
+      await refreshIssues();
+    });
+  }
+
+  function finishReport(issue: Issue, message: string) {
+    if (user) clearReportDraft(user.id);
+    setDraft(emptyDraft);
+    setReportStepState('report');
+    setReportCheck(null);
+    setSelectedIssue(issue);
+    setNotice(message);
+    navigate(`/issues/${issue.id}`);
   }
 
   async function shareIssue() {
     if (!community) return;
     await act(async () => {
       const result = await issueCrud.createIssue(community.id, draft);
-      if (user) clearReportDraft(user.id);
-      setDraft(emptyDraft);
-      setReportStepState('report');
-      setNotice('Your issue was shared with the community team.');
-      setSelectedIssue(await issueCrud.getIssue(result.issue.id));
-      navigate(`/issues/${result.issue.id}`);
+      finishReport(result.issue, 'Your issue was shared with the community team.');
       await refreshIssues();
     });
   }
 
   function clearTranscript() {
-    setDraft((current) => ({ ...current, description: '' }));
+    setDraft((current) => ({ ...emptyDraft, language: current.language }));
+    setReportCheck(null);
     setReportStepState('report');
     navigate('/issues/new');
   }
@@ -251,7 +282,17 @@ export function useCaseStory() {
     if (!selectedIssue) return;
     await act(async () => {
       setSelectedIssue(await issueCrud.assignIssue(selectedIssue.id, memberId || null));
+      setMembers(await communityCrud.listTeamMembers(selectedIssue.communityId, selectedIssue.category));
       setNotice('Responder assignment saved.');
+      await refreshIssues();
+    });
+  }
+
+  async function changePriority(priority: IssuePriority) {
+    if (!selectedIssue) return;
+    await act(async () => {
+      setSelectedIssue(await issueCrud.changeIssuePriority(selectedIssue.id, priority));
+      setNotice('Issue priority saved.');
       await refreshIssues();
     });
   }
@@ -281,10 +322,10 @@ export function useCaseStory() {
     });
   }
 
-  async function createInvite(role: 'resident' | 'responder') {
+  async function createInvite(role: 'resident' | 'responder', specialty: IssueCategory | null = null) {
     if (!community) return;
     await act(async () => {
-      const result = await communityCrud.createInvitation(community.id, role);
+      const result = await communityCrud.createInvitation(community.id, role, specialty);
       await navigator.clipboard?.writeText(result.invitationCode).catch(() => undefined);
       setNotice(`Invite code: ${result.invitationCode} — copy it before leaving this screen.`);
     });
@@ -318,10 +359,23 @@ export function useCaseStory() {
   return {
     user, communities, community, issues, selectedIssue, draft, setDraft, members, invitationPreview, sessionReady,
     busy, error, notice, signIn, signUp, signOut, switchCommunity, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
-    assignResponder, createCommunity, acceptInvite, previewInvite, createInvite, startReport, clearTranscript, goHome,
+    assignResponder, changePriority, reportCheck, reviewReport, joinSimilarIssue, createCommunity, acceptInvite, previewInvite, createInvite, startReport, clearTranscript, goHome,
     dismissMessage, setReportStep,
     reportStep,
     reportInProgress: !isEmptyDraft(draft),
+  };
+}
+
+// Fill gaps from the latest speech, but keep anything the resident wrote or chose.
+function fillDraft(draft: ReportDraft, previous: ReportCheck | null, next: ReportCheck): ReportDraft {
+  const categoryUntouched = draft.category === 'other' || draft.category === previous?.category;
+  const locationUntouched = !draft.location.trim() || draft.location === previous?.location;
+  const dateUntouched = !draft.startedOn || draft.startedOn === previous?.startedOn;
+  return {
+    ...draft,
+    category: categoryUntouched ? next.category : draft.category,
+    location: locationUntouched ? next.location ?? '' : draft.location,
+    startedOn: dateUntouched ? next.startedOn ?? '' : draft.startedOn,
   };
 }
 

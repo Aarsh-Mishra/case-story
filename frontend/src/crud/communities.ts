@@ -1,6 +1,6 @@
 // Contains HTTP requests for communities and invitations.
 import { api } from './api';
-import type { InvitationPreview, TeamMember } from '../models';
+import type { InvitationPreview, IssueCategory, TeamMember } from '../models';
 
 export async function createCommunity(name: string, type: string) {
   return api('/api/v1/communities', {
@@ -24,14 +24,15 @@ export async function previewInvitation(code: string) {
   return { communityName: result.community.name, role: result.role };
 }
 
-export async function listTeamMembers(communityId: string) {
-  const result = await api<{ members: TeamMember[] }>(`/api/v1/communities/${communityId}/members`);
+export async function listTeamMembers(communityId: string, category?: IssueCategory) {
+  const query = category ? `?category=${category}` : '';
+  const result = await api<{ members: TeamMember[] }>(`/api/v1/communities/${communityId}/members${query}`);
   return result.members;
 }
 
-export async function createInvitation(communityId: string, role: 'resident' | 'responder') {
+export async function createInvitation(communityId: string, role: 'resident' | 'responder', specialty: IssueCategory | null) {
   return api<{ invitationCode: string }>(`/api/v1/communities/${communityId}/invitations`, {
     method: 'POST',
-    body: JSON.stringify({ role, expiresInHours: 72 }),
+    body: JSON.stringify({ role, specialty, expiresInHours: 72 }),
   });
 }

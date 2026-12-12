@@ -25,8 +25,44 @@ class IssueStatus(str, Enum):
     resolved = 'resolved'
 
 
+class IssuePriority(str, Enum):
+    normal = 'normal'
+    urgent = 'urgent'
+    emergency = 'emergency'
+
+
+class IssueCheckRequest(ApiModel):
+    description: str = Field(min_length=1, max_length=1200)
+
+
+class SimilarIssue(ApiModel):
+    """Describes another report without showing who sent it or what they said."""
+    id: UUID
+    category: IssueCategory
+    location: str | None
+    status: IssueStatus
+    created_at: datetime
+    report_count: int
+    already_following: bool
+
+
+class IssueCheckResponse(ApiModel):
+    is_clear: bool
+    category: IssueCategory
+    priority: IssuePriority
+    priority_reason: str | None
+    location: str | None
+    started_on: date | None
+    similar_issue: SimilarIssue | None
+
+
+class IssueJoinRequest(ApiModel):
+    description: str = Field(min_length=4, max_length=1200)
+    share_with_community_team: Literal[True]
+
+
 class IssueReportRequest(ApiModel):
-    category: IssueCategory = IssueCategory.other
+    category: IssueCategory | None = None
     title: str | None = Field(default=None, min_length=4, max_length=120)
     description: str = Field(min_length=4, max_length=1200)
     location: str | None = Field(default=None, min_length=2, max_length=180)
@@ -42,6 +78,10 @@ class IssueStatusRequest(ApiModel):
 
 class IssueAssignmentRequest(ApiModel):
     responder_membership_id: UUID | None
+
+
+class IssuePriorityRequest(ApiModel):
+    priority: IssuePriority
 
 
 class IssueMessageRequest(ApiModel):
@@ -70,6 +110,11 @@ class IssueRead(ApiModel):
     started_on: date | None
     language: str
     status: IssueStatus
+    priority: IssuePriority
+    priority_reason: str | None
+    due_at: datetime
+    is_overdue: bool
+    report_count: int
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None

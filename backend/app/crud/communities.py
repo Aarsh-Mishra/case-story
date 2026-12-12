@@ -57,15 +57,17 @@ def create_community(user_id: str, name: str, community_type: str, area: str | N
             return {'community': community, 'membership': membership}
 
 
-def save_invitation(community_id: str, code_hash: str, role: str, user_id: str, expires_at: datetime) -> None:
+def save_invitation(
+    community_id: str, code_hash: str, role: str, specialty: str | None, user_id: str, expires_at: datetime,
+) -> None:
     with database_pool.connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
                 '''
-                INSERT INTO invitations (community_id, code_hash, role, created_by, expires_at)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO invitations (community_id, code_hash, role, specialty, created_by, expires_at)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 ''',
-                (community_id, code_hash, role, user_id, expires_at),
+                (community_id, code_hash, role, specialty, user_id, expires_at),
             )
 
 
@@ -96,7 +98,7 @@ def accept_invitation(user_id: str, code_hash: str) -> dict | None:
         with connection.cursor() as cursor:
             cursor.execute(
                 '''
-                SELECT id, community_id, role
+                SELECT id, community_id, role, specialty
                 FROM invitations
                 WHERE code_hash = %s AND accepted_at IS NULL AND expires_at > now()
                 FOR UPDATE
@@ -116,11 +118,11 @@ def accept_invitation(user_id: str, code_hash: str) -> dict | None:
 
             cursor.execute(
                 '''
-                INSERT INTO memberships (user_id, community_id, role)
-                VALUES (%s, %s, %s)
+                INSERT INTO memberships (user_id, community_id, role, specialty)
+                VALUES (%s, %s, %s, %s)
                 RETURNING id, user_id, community_id, role, state, joined_at
                 ''',
-                (user_id, invitation['community_id'], invitation['role']),
+                (user_id, invitation['community_id'], invitation['role'], invitation['specialty']),
             )
             membership = cursor.fetchone()
             cursor.execute(
@@ -140,7 +142,9 @@ def list_responders(community_id: str) -> list[dict]:
         with connection.cursor() as cursor:
             cursor.execute(
                 '''
-                SELECT m.id, m.role, u.email AS label
+                SELECT m.id, m.role, u.email AS label, m.specialty,
+                       (SELECT count(*) FROM issues AS i
+                        WHERE i.assigned_responder_membership_id = m.id AND i.status <> 'resolved') AS open_issues
                 FROM memberships AS m
                 JOIN users AS u ON u.id = m.user_id
                 WHERE m.community_id = %s AND m.role = 'responder' AND m.state = 'active'

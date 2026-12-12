@@ -7,6 +7,8 @@ import structlog
 from .infrastructure.database import pool
 from .infrastructure.logging import configure_logging
 from .infrastructure.security import hash_password
+from .logic.issues import hours_to_resolve
+from .logic.triage import analyze_report
 
 
 configure_logging()
@@ -14,11 +16,11 @@ logger = structlog.get_logger(__name__)
 demo_password = os.getenv('DEMO_PASSWORD', 'case-story-demo')
 community_name = 'Shanti Apartments'
 demo_users = [
-    ('resident@case-story.local', 'resident'),
-    ('neighbour@case-story.local', 'resident'),
-    ('coordinator@case-story.local', 'coordinator'),
-    ('responder@case-story.local', 'responder'),
-    ('electrician@case-story.local', 'responder'),
+    ('resident@case-story.local', 'resident', None),
+    ('neighbour@case-story.local', 'resident', None),
+    ('coordinator@case-story.local', 'coordinator', None),
+    ('responder@case-story.local', 'responder', 'water_supply'),
+    ('electrician@case-story.local', 'responder', 'electrical_lighting'),
 ]
 
 # Each update is (hours ago, actor, event type, new status, message).
@@ -55,8 +57,8 @@ demo_issues = [
         'title': 'Gate ke paas kachra', 'location': 'Main gate',
         'description': 'Main gate ke paas do din se kachra nahi uthaya gaya.',
         'updates': [
-            (26, 'neighbour', 'created', 'submitted', 'Issue shared with the community team.'),
-            (24, 'coordinator', 'status_changed', 'acknowledged', 'The cleaning team has been informed.'),
+            (80, 'neighbour', 'created', 'submitted', 'Issue shared with the community team.'),
+            (76, 'coordinator', 'status_changed', 'acknowledged', 'The cleaning team has been informed.'),
         ],
     },
     {
@@ -79,11 +81,11 @@ def main() -> None:
     try:
         with pool.connection() as connection:
             with connection.cursor() as cursor:
-                users = {email.split('@')[0]: save_user(cursor, email, password_hash) for email, _role in demo_users}
+                users = {email.split('@')[0]: save_user(cursor, email, password_hash) for email, _role, _specialty in demo_users}
                 community_id = save_community(cursor, users['coordinator'])
                 members = {
-                    email.split('@')[0]: save_membership(cursor, community_id, users[email.split('@')[0]], role)
-                    for email, role in demo_users
+                    email.split('@')[0]: save_membership(cursor, community_id, users[email.split('@')[0]], role, specialty)
+                    for email, role, specialty in demo_users
                 }
                 # Deleting an issue also deletes its timeline, so each run starts the demo fresh.
                 cursor.execute('DELETE FROM issues WHERE community_id = %s', (community_id,))
@@ -127,16 +129,16 @@ def save_community(cursor, coordinator_id):
     return cursor.fetchone()['id']
 
 
-def save_membership(cursor, community_id, user_id, role: str):
+def save_membership(cursor, community_id, user_id, role: str, specialty: str | None):
     cursor.execute(
         '''
-        INSERT INTO memberships (community_id, user_id, role)
-        VALUES (%s, %s, %s)
+        INSERT INTO memberships (community_id, user_id, role, specialty)
+        VALUES (%s, %s, %s, %s)
         ON CONFLICT (community_id, user_id)
-        DO UPDATE SET role = EXCLUDED.role, state = 'active'
+        DO UPDATE SET role = EXCLUDED.role, specialty = EXCLUDED.specialty, state = 'active'
         RETURNING id
         ''',
-        (community_id, user_id, role),
+        (community_id, user_id, role, specialty),
     )
     return cursor.fetchone()['id']
 
@@ -145,18 +147,22 @@ def save_issue(cursor, community_id, members: dict, issue: dict) -> None:
     now = datetime.now(timezone.utc)
     updates = [(now - timedelta(hours=hours), *rest) for hours, *rest in issue['updates']]
     status = [new_status for _time, _actor, _type, new_status, _message in updates if new_status][-1]
+    details = analyze_report(issue['description'], now.date())
+    due_at = updates[0][0] + timedelta(hours=hours_to_resolve[details['priority']])
     cursor.execute(
         '''
         INSERT INTO issues (
             community_id, reporter_membership_id, assigned_responder_membership_id, category, title,
-            description, location, language, status, created_at, updated_at, resolved_at
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            description, location, language, status, created_at, updated_at, resolved_at,
+            priority, priority_reason, due_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING id
         ''',
         (
             community_id, members[issue['reporter']], members.get(issue['responder']), issue['category'],
             issue['title'], issue['description'], issue['location'], issue['language'], status,
             updates[0][0], updates[-1][0], updates[-1][0] if status == 'resolved' else None,
+            details['priority'], details['priority_reason'], due_at,
         ),
     )
     issue_id = cursor.fetchone()['id']

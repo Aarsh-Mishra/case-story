@@ -3,6 +3,7 @@ export type Role = 'resident' | 'coordinator' | 'responder';
 export type ReportLanguage = 'Hindi' | 'English';
 export type ReportStep = 'report' | 'review';
 export type IssueStatus = 'submitted' | 'acknowledged' | 'in_progress' | 'needs_info' | 'resolved';
+export type IssuePriority = 'normal' | 'urgent' | 'emergency';
 export type IssueCategory = 'water_supply' | 'cleaning_waste' | 'electrical_lighting' | 'lift_maintenance' | 'general_repair' | 'other';
 
 export interface User {
@@ -33,6 +34,9 @@ export interface TeamMember {
   id: string;
   role: Role;
   label: string;
+  specialty: IssueCategory | null;
+  openIssues: number;
+  isSuggested: boolean;
 }
 
 export interface ReportDraft {
@@ -42,6 +46,26 @@ export interface ReportDraft {
   location: string;
   startedOn: string;
   language: ReportLanguage;
+}
+
+export interface SimilarIssue {
+  id: string;
+  category: IssueCategory;
+  location: string | null;
+  status: IssueStatus;
+  createdAt: string;
+  reportCount: number;
+  alreadyFollowing: boolean;
+}
+
+export interface ReportCheck {
+  isClear: boolean;
+  category: IssueCategory;
+  priority: IssuePriority;
+  priorityReason: string | null;
+  location: string | null;
+  startedOn: string | null;
+  similarIssue: SimilarIssue | null;
 }
 
 export interface IssueEvent {
@@ -64,6 +88,11 @@ export interface Issue {
   startedOn: string | null;
   language: string;
   status: IssueStatus;
+  priority: IssuePriority;
+  priorityReason: string | null;
+  dueAt: string;
+  isOverdue: boolean;
+  reportCount: number;
   assignedResponderMembershipId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -82,6 +111,21 @@ export const statusLabel: Record<IssueStatus, string> = {
   in_progress: 'In progress',
   needs_info: 'Needs info',
   resolved: 'Resolved',
+};
+
+export const priorityLabel: Record<IssuePriority, string> = {
+  normal: 'Normal',
+  urgent: 'Urgent',
+  emergency: 'Emergency',
+};
+
+export const issueCategorySymbol: Record<IssueCategory, string> = {
+  water_supply: '≈',
+  cleaning_waste: '♲',
+  electrical_lighting: '⌁',
+  lift_maintenance: '⇅',
+  general_repair: '⚒',
+  other: '•',
 };
 
 export const issueCategoryLabel: Record<IssueCategory, string> = {

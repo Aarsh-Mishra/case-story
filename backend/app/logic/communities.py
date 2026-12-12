@@ -14,15 +14,20 @@ def create_community(user_id: str, name: str, community_type: str, area: str | N
     return community_crud.create_community(user_id, name.strip(), community_type, area)
 
 
-def create_invitation(user_id: str, community_id: str, role: str, expires_in_hours: int) -> dict:
+def create_invitation(
+    user_id: str, community_id: str, role: str, specialty: str | None, expires_in_hours: int,
+) -> dict:
     membership = community_crud.find_membership(user_id, community_id)
     if not membership or membership['role'] != 'coordinator':
         raise ApiError('FORBIDDEN', 403, 'Only a community coordinator can invite members.')
 
+    if specialty and role != 'responder':
+        raise ApiError('VALIDATION_ERROR', 400, 'Only a responder can have a specialty.')
+
     code = token_urlsafe(18)
     expires_at = datetime.now(timezone.utc) + timedelta(hours=expires_in_hours)
     code_hash = sha256(code.encode()).hexdigest()
-    community_crud.save_invitation(str(membership['community_id']), code_hash, role, user_id, expires_at)
+    community_crud.save_invitation(str(membership['community_id']), code_hash, role, specialty, user_id, expires_at)
     return {'invitation_code': code, 'role': role, 'expires_at': expires_at}
 
 
@@ -42,9 +47,17 @@ def accept_invitation(user_id: str, code: str) -> dict:
     return result
 
 
-def list_team_members(user_id: str, community_id: str) -> dict:
+def list_team_members(user_id: str, community_id: str, category: str | None = None) -> dict:
     membership = community_crud.find_membership(user_id, community_id)
     if not membership or membership['role'] != 'coordinator':
         raise ApiError('FORBIDDEN', 403, 'Only coordinators can view the team list.')
 
-    return {'members': community_crud.list_responders(community_id)}
+    members = suggest_responder(community_crud.list_responders(community_id), category)
+    return {'members': members}
+
+
+def suggest_responder(members: list[dict], category: str | None) -> list[dict]:
+    """Suggest the matching specialist with the fewest open issues."""
+    specialists = [member for member in members if category and member['specialty'] == category]
+    suggested = min(specialists, key=lambda member: member['open_issues'], default=None)
+    return [{**member, 'is_suggested': member is suggested} for member in members]

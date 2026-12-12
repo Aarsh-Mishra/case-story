@@ -51,7 +51,7 @@ The main voice-first task is how residents report and correct an issue. Coordina
 
 ## Privacy and visibility
 
-- A resident sees their own reports. Community coordinators can see reports in their community. Responders can see issues assigned to them.
+- A resident sees reports they made or joined. A matching issue shows only its type, place, status, and number of reports until they join. Community coordinators can see reports in their community. Responders can see issues assigned to them.
 - Other residents do not see a community-wide complaint feed by default. A future public issue board would need separate visibility controls and privacy review.
 - A report is shared with the community team only after the resident reviews and confirms it.
 - Store the confirmed issue and its update history. Do not store microphone audio or unconfirmed recognition text.

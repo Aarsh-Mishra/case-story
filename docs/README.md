@@ -4,6 +4,8 @@ This folder explains the broad product vision and the narrower, implemented Roun
 
 ## Documents
 
+Start with [Progress and handoff](progress.md) for the current finale build, what is finished, and what comes next.
+
 1. [Prototype recovery plan](prototype-recovery-plan.md) — completed implementation, verification evidence, and remaining submission tasks.
 2. [Canva-to-prototype map](canva-design-map.md) — draft visual context and mapping to implemented screens.
 3. [Product brief](product-brief.md) — community users, resident-to-team workflow, privacy, prototype scope, and demo.

@@ -1,10 +1,11 @@
 // Implements the resident voice capture and report review flow.
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
-import { issueCategoryLabel, type IssueCategory, type ReportDraft, type ReportStep } from '../../models';
+import { issueCategoryLabel, type IssueCategory, type ReportCheck, type ReportDraft, type ReportStep } from '../../models';
 import { Button } from '../../components/ui/Button';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { inputClassName, Surface } from '../../components/ui/Surface';
+import { ReportSuggestions } from './ReportSuggestions';
 
 const issueCategories: Array<[IssueCategory, string]> = Object.entries(issueCategoryLabel) as Array<[IssueCategory, string]>;
 
@@ -40,10 +41,14 @@ interface ResidentReportFlowProps {
   setStep: (step: ReportStep) => void;
   onShare: () => void;
   onClearTranscript: () => void;
+  check: ReportCheck | null;
+  onReview: () => Promise<void>;
+  onJoin: (issueId: string) => void;
+  onOpenIssue: (issueId: string) => void;
   busy: boolean;
 }
 
-export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, onClearTranscript, busy }: ResidentReportFlowProps) {
+export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, onClearTranscript, check, onReview, onJoin, onOpenIssue, busy }: ResidentReportFlowProps) {
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const [transcriptNotice, setTranscriptNotice] = useState('');
@@ -135,7 +140,8 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const startedOn = draft.startedOn ? ` The problem began on ${formatDate(draft.startedOn)}.` : '';
-    const summary = `${draft.title || 'Community issue'}. ${draft.description}. Location: ${draft.location}.${startedOn}`;
+    const location = draft.location ? ` Location: ${draft.location}.` : '';
+    const summary = `${draft.title ? `${draft.title}. ` : ''}${draft.description}.${location}${startedOn}`;
     const utterance = new SpeechSynthesisUtterance(summary);
     utterance.lang = draft.language === 'Hindi' ? 'hi-IN' : 'en-IN';
     window.speechSynthesis.speak(utterance);
@@ -148,7 +154,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
       return;
     }
     setVoiceError('');
-    setStep('review');
+    void onReview();
   };
 
   return <PageContainer width="narrow" className="py-4 sm:py-8">
@@ -201,6 +207,7 @@ export function ResidentReportFlow({ draft, setDraft, step, setStep, onShare, on
         <div className="mb-3 sm:mb-5">
           <h1 className="text-3xl font-semibold tracking-tight">Review and share</h1>
         </div>
+        {check && <ReportSuggestions check={check} busy={busy} onJoin={onJoin} onOpen={onOpenIssue} />}
         <Surface as="section" className="space-y-3 p-4 sm:space-y-4 sm:p-7" aria-label="Review your issue">
           <label className="block text-sm font-semibold">What happened?<textarea className={`${inputClassName} mt-1.5 min-h-24 py-2.5 font-normal leading-6 sm:mt-2`} rows={2} maxLength={1200} value={draft.description} onChange={(event) => update('description', event.target.value)} required /></label>
           <label className="block text-sm font-semibold">Short title <span className="font-normal text-case-muted">Optional</span><input className={`${inputClassName} mt-1.5 font-normal sm:mt-2`} value={draft.title} onChange={(event) => update('title', event.target.value)} minLength={4} maxLength={120} placeholder="e.g. Water leak in parking" /></label>

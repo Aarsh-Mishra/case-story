@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import Field
 from .base import ApiModel
 from .common import Role
+from .issues import IssueCategory
 
 
 CommunityType = Literal['apartment_society', 'housing_group', 'village_community']
@@ -53,6 +54,7 @@ class CommunityCreateResponse(ApiModel):
 
 class InvitationCreateRequest(ApiModel):
     role: InviteRole
+    specialty: IssueCategory | None = None
     expires_in_hours: int = Field(default=72, ge=1, le=720)
 
 
@@ -91,6 +93,9 @@ class TeamMember(ApiModel):
     id: UUID
     role: Role
     label: str
+    specialty: IssueCategory | None
+    open_issues: int
+    is_suggested: bool
 
 
 class TeamMemberListResponse(ApiModel):

@@ -83,11 +83,11 @@ Return only the signed-in user's community memberships, with community name, typ
 
 ### `GET /api/v1/communities/:communityId/members`
 
-Coordinator-only. Return active responder memberships in the community with the member email as the assignment label. The response is `{ "members": [{ "id": "uuid", "role": "responder", "label": "responder@example.com" }] }`.
+Coordinator-only. Return active responder memberships with the member email as the assignment label, their specialty, and their number of open issues. With the optional `category` query, the matching specialist with the fewest open issues has `isSuggested: true`. The response is `{ "members": [{ "id": "uuid", "role": "responder", "label": "responder@example.com", "specialty": "water_supply", "openIssues": 1, "isSuggested": true }] }`.
 
 ### `POST /api/v1/communities/:communityId/invitations`
 
-Coordinator-only. Create a one-time or expiring invitation code for a `resident` or `responder`. Request: `{ "role": "resident", "expiresInHours": 72 }`. Response `201`: `{ "invitationCode": "one-time-code", "role": "resident", "expiresAt": "..." }`. Return the code once; store only its hash. Coordinators cannot grant another coordinator role through this basic invite flow.
+Coordinator-only. Create a one-time or expiring invitation code for a `resident` or `responder`. Request: `{ "role": "resident", "expiresInHours": 72 }`. A responder invitation may include `specialty`, which uses the issue category keys. Response `201`: `{ "invitationCode": "one-time-code", "role": "resident", "expiresAt": "..." }`. Return the code once; store only its hash. Coordinators cannot grant another coordinator role through this basic invite flow.
 
 ### `POST /api/v1/invitations/preview`
 
@@ -101,11 +101,32 @@ Accept an invitation code and create a membership for the signed-in user. Reques
 
 ### `GET /api/v1/communities/:communityId/issues`
 
-Return issues visible to the current role. Residents receive their own reports; coordinators receive all issues in the community; responders receive issues assigned to them. Optional query parameters are `status` and `limit` (1–100). Results are ordered by most recently updated and shaped as the issue response, including confirmed report details needed by the responsible team. No unrelated resident email or public feed is exposed. The response is `{ "issues": [ ... ], "nextCursor": null }`.
+Return issues visible to the current role. Residents receive their own reports; coordinators receive all issues in the community; responders receive issues assigned to them. Optional query parameters are `status` and `limit` (1–100). Residents see their latest updates first. Teams see emergencies, then urgent and overdue issues, with resolved issues last. Results are shaped as the issue response, including confirmed report details needed by the responsible team. No unrelated resident email or public feed is exposed. The response is `{ "issues": [ ... ], "nextCursor": null }`.
+
+### `POST /api/v1/communities/:communityId/issues/check`
+
+Resident-only. Suggest details for a description before it is shared; nothing is saved. The rules run on the server without an AI service. Request: `{ "description": "B block ki lift mein koi phasa hai" }`.
+
+```json
+{
+  "isClear": true,
+  "category": "lift_maintenance",
+  "priority": "emergency",
+  "priorityReason": "Someone may be trapped in a lift",
+  "location": "B Block",
+  "startedOn": null,
+  "similarIssue": {
+    "id": "uuid", "category": "lift_maintenance", "location": "B Block", "status": "submitted",
+    "createdAt": "...", "reportCount": 2, "alreadyFollowing": false
+  }
+}
+```
+
+`similarIssue` never includes the other resident's words or identity. Reports that mention a flat or home are never matched.
 
 ### `POST /api/v1/communities/:communityId/issues`
 
-Create a report after resident read-back and explicit confirmation. The confirmed description is required; category defaults to `other`, and title, location, and start date are optional. Missing title/location are stored as null and returned as empty strings in v1 to preserve its response shape. Only reviewed text is sent; microphone audio and raw interim transcripts stay out of the API.
+Create a report after resident read-back and explicit confirmation. The confirmed description is required; category is worked out from the description when omitted, and title, location, and start date are optional. Missing title/location are stored as null and returned as empty strings in v1 to preserve its response shape. Only reviewed text is sent; microphone audio and raw interim transcripts stay out of the API.
 
 ```json
 {
@@ -117,9 +138,19 @@ Create a report after resident read-back and explicit confirmation. The confirme
 
 The server sets `reporterMembershipId`, `communityId`, and initial status `submitted` from the authenticated session and route. It creates a matching `issue_events` row in the same database transaction. Initial category keys are `water_supply`, `cleaning_waste`, `electrical_lighting`, `lift_maintenance`, `general_repair`, and `other`; coordinators can configure categories in a later version.
 
+The server sets `priority` (`normal`, `urgent`, or `emergency`), its reason, and `dueAt` (72, 8, or 1 hours). A short report with no recognizable words returns `400 UNCLEAR_REPORT`.
+
+### `POST /api/v1/issues/:issueId/join`
+
+Resident-only. Add a matching report to an existing issue instead of creating a duplicate. Request: `{ "description": "...", "shareWithCommunityTeam": true }`. The server checks the match again and returns `404` if it does not match, so an ID alone never opens a report. The resident can then read the issue, reply, and reopen it. A more serious report raises the priority. Repeating the request changes nothing.
+
+### `PATCH /api/v1/issues/:issueId/priority`
+
+Coordinator-only. Correct the priority and restart its deadline. Request: `{ "priority": "urgent" }`.
+
 ### `GET /api/v1/issues/:issueId`
 
-Return the issue and its chronological, reporter-visible update history only if the caller is the reporter, a coordinator in the community, or the assigned responder. Return `404` for an unknown or unauthorized issue. The response includes the issue fields, assigned responder when present, and `events: [{ id, type, actorRole, message, oldStatus, newStatus, createdAt }]`.
+Return the issue and its chronological, reporter-visible update history only if the caller is the reporter, a resident who joined it, a coordinator in the community, or the assigned responder. Return `404` for an unknown or unauthorized issue. The response includes the issue fields, assigned responder when present, and `events: [{ id, type, actorRole, message, oldStatus, newStatus, createdAt }]`.
 
 ### `PATCH /api/v1/issues/:issueId/assignment`
 
@@ -140,7 +171,7 @@ Coordinator or assigned responder, plus the reporter for reopening only. Accept 
 }
 ```
 
-Allowed transitions are `submitted -> acknowledged | in_progress | needs_info | resolved`, `acknowledged -> in_progress | needs_info | resolved`, `in_progress -> needs_info | resolved`, `needs_info -> acknowledged | in_progress | resolved`, and `resolved -> in_progress` (reopen). Only the reporter or a coordinator can reopen. Asking for details and reopening need a message (`400 MESSAGE_REQUIRED`). Invalid transitions return `409 INVALID_STATUS_TRANSITION`; a change made after someone else's update returns `409 ISSUE_CHANGED`. The API must not claim that a service is resolved without an explicit authorized update. Return the updated issue and created event.
+Allowed transitions are `submitted -> acknowledged | in_progress | needs_info | resolved`, `acknowledged -> in_progress | needs_info | resolved`, `in_progress -> needs_info | resolved`, `needs_info -> acknowledged | in_progress | resolved`, and `resolved -> in_progress` (reopen). Only the issue's residents or a coordinator can reopen. Asking for details and reopening need a message (`400 MESSAGE_REQUIRED`). Invalid transitions return `409 INVALID_STATUS_TRANSITION`; a change made after someone else's update returns `409 ISSUE_CHANGED`. The API must not claim that a service is resolved without an explicit authorized update. Return the updated issue and created event.
 
 ### `POST /api/v1/issues/:issueId/updates`
 
@@ -157,7 +188,8 @@ The reporter, community coordinator, or assigned responder can add a short visib
 - `memberships`: unique `(community_id, user_id)`, role (`resident`, `coordinator`, `responder`), join date, and membership state.
 - `invitations`: hashed code, community, invited role, expiry, creator, and accepted time.
 - `issues`: community, reporter, assigned responder (nullable), category, optional title/location/start date, confirmed description, language, status, timestamps.
-- `issue_events`: issue, actor, event type (`created`, `assignment_changed`, `status_changed`, `message_added`), safe visible message, previous/new values when relevant, timestamp.
+- `issue_followers`: residents who added a matching report to an existing issue.
+- `issue_events`: issue, actor, event type (`created`, `assignment_changed`, `status_changed`, `message_added`, `priority_changed`, `report_joined`), safe visible message, previous/new values when relevant, timestamp.
 
 Every issue query must include community membership and role checks. Every assignment must reference a responder membership for that same community. Use a transaction for issue creation plus its first event, and for status/assignment changes plus their event.
 

@@ -5,9 +5,13 @@ from ..infrastructure.auth import signed_in_user_id
 from ..logic import issues as issue_logic
 from ..models.issues import (
     IssueAssignmentRequest,
+    IssueCheckRequest,
+    IssueCheckResponse,
     IssueCreateResponse,
+    IssueJoinRequest,
     IssueListResponse,
     IssueMessageRequest,
+    IssuePriorityRequest,
     IssueRead,
     IssueReportRequest,
     IssueStatus,
@@ -42,6 +46,15 @@ def report_issue(
     return issue_logic.report_issue(user_id, str(community_id), report)
 
 
+@router.post('/api/v1/communities/{community_id}/issues/check', response_model=IssueCheckResponse)
+def check_report(
+    community_id: UUID,
+    body: IssueCheckRequest,
+    user_id: str = Depends(signed_in_user_id),
+):
+    return issue_logic.check_report(user_id, str(community_id), body.description)
+
+
 @router.get('/api/v1/issues/{issue_id}', response_model=IssueRead)
 def get_issue(issue_id: UUID, user_id: str = Depends(signed_in_user_id)):
     return issue_logic.get_issue(user_id, str(issue_id))
@@ -58,6 +71,24 @@ def assign_responder(
         str(issue_id),
         str(body.responder_membership_id) if body.responder_membership_id else None,
     )
+
+
+@router.post('/api/v1/issues/{issue_id}/join', response_model=IssueRead, status_code=201)
+def join_issue(
+    issue_id: UUID,
+    body: IssueJoinRequest,
+    user_id: str = Depends(signed_in_user_id),
+):
+    return issue_logic.join_issue(user_id, str(issue_id), body.description)
+
+
+@router.patch('/api/v1/issues/{issue_id}/priority', response_model=IssueRead)
+def change_priority(
+    issue_id: UUID,
+    body: IssuePriorityRequest,
+    user_id: str = Depends(signed_in_user_id),
+):
+    return issue_logic.change_priority(user_id, str(issue_id), body.priority.value)
 
 
 @router.patch('/api/v1/issues/{issue_id}/status', response_model=IssueRead)

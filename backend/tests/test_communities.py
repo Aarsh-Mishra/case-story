@@ -5,7 +5,7 @@ from hashlib import sha256
 from unittest.mock import patch
 
 from app.infrastructure.errors import ApiError
-from app.logic.communities import preview_invitation
+from app.logic.communities import preview_invitation, suggest_responder
 from app.main import app
 
 
@@ -46,6 +46,20 @@ class InvitationPreviewTests(unittest.TestCase):
         self.assertEqual(response_schema, '#/components/schemas/InvitationPreviewResponse')
         self.assertIn('community', schemas['InvitationPreviewResponse']['properties'])
         self.assertIn('role', schemas['InvitationPreviewResponse']['properties'])
+
+
+class ResponderSuggestionTests(unittest.TestCase):
+    def test_suggests_the_matching_specialist_with_the_fewest_open_issues(self):
+        members = [
+            {'id': 'plumber', 'specialty': 'water_supply', 'open_issues': 0},
+            {'id': 'busy-electrician', 'specialty': 'electrical_lighting', 'open_issues': 4},
+            {'id': 'free-electrician', 'specialty': 'electrical_lighting', 'open_issues': 1},
+        ]
+
+        suggested = [member['id'] for member in suggest_responder(members, 'electrical_lighting') if member['is_suggested']]
+
+        self.assertEqual(suggested, ['free-electrician'])
+        self.assertFalse(any(member['is_suggested'] for member in suggest_responder(members, 'other')))
 
 
 if __name__ == '__main__':

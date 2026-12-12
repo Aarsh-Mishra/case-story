@@ -1,9 +1,10 @@
 // Renders role-specific issue workspaces and filters.
 import { useState } from 'react';
-import { issueTitle, statusLabel, type Community, type Issue, type IssueStatus } from '../../models';
+import { issueCategoryLabel, issueCategorySymbol, issueTitle, statusLabel, type Community, type Issue, type IssueCategory, type IssueStatus } from '../../models';
 import { Button } from '../../components/ui/Button';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { inputClassName, interactiveRowClassName, Surface } from '../../components/ui/Surface';
+import { IssueBadges } from './IssueBadges';
 
 type IssueFilter = 'all' | 'active' | IssueStatus;
 
@@ -14,12 +15,13 @@ type WorkspaceProps = {
   reportInProgress: boolean;
   onReport: () => void;
   onOpen: (id: string) => void;
-  onCreateInvite: (role: 'resident' | 'responder') => void;
+  onCreateInvite: (role: 'resident' | 'responder', specialty?: IssueCategory | null) => void;
 };
 
 export function Workspace({ community, issues, busy, reportInProgress, onReport, onOpen, onCreateInvite }: WorkspaceProps) {
   const [filter, setFilter] = useState<IssueFilter>('all');
   const [search, setSearch] = useState('');
+  const [specialty, setSpecialty] = useState<IssueCategory | ''>('');
   const role = community.role;
   const filters: Array<[IssueFilter, string]> = role === 'resident'
     ? [['all', 'All'], ['active', 'Active'], ['resolved', 'Resolved']]
@@ -41,7 +43,9 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
         ? <div className="flex items-center gap-3"><img className="h-12 w-12 rounded-full object-cover object-top" src="/mitra.webp" alt="" /><div><p className="text-sm font-semibold text-case-muted">Hi, I’m Mitra.</p><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What needs attention?</h1><p className="mt-1 text-sm text-case-muted">Speak in Hindi or English.</p></div></div>
         : <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{role === 'coordinator' ? 'Community issues' : 'Assigned issues'}</h1>}
       {role === 'resident' && <Button size="large" onClick={onReport}>{reportInProgress ? 'Continue report' : 'Tell Mitra'}</Button>}
-      {role === 'coordinator' && <details className="relative text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-4 py-3 font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none">Invite members</summary><div className="absolute right-0 z-10 mt-2 w-44 rounded-xl border border-case-line bg-case-paper p-1.5 shadow-lg"><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('responder')} disabled={busy}>Invite responder</button></div></details>}
+      {role === 'coordinator' && <details className="relative text-sm"><summary className="cursor-pointer list-none rounded-lg border border-case-line bg-case-paper px-4 py-3 font-semibold transition duration-150 hover:bg-case-canvas active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-case-coral motion-reduce:transition-none">Invite members</summary><div className="absolute left-0 z-10 sm:left-auto sm:right-0 mt-2 w-60 rounded-xl border border-case-line bg-case-paper p-1.5 shadow-lg"><button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('resident')} disabled={busy}>Invite resident</button>
+        <label className="mt-1 block border-t border-case-line px-3 pt-3 text-xs font-semibold">Responder’s work<select className={`${inputClassName} mt-1.5 font-normal`} value={specialty} onChange={(event) => setSpecialty(event.target.value as IssueCategory | '')}><option value="">Any work</option>{Object.entries(issueCategoryLabel).filter(([key]) => key !== 'other').map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <button className="block w-full rounded-lg px-3 py-2.5 text-left transition duration-150 hover:bg-case-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-case-coral motion-reduce:transition-none" onClick={() => onCreateInvite('responder', specialty || null)} disabled={busy}>Invite responder</button></div></details>}
     </div>
 
     {issues.length > 0 && <div role="group" className="mb-4 flex flex-col gap-2 sm:flex-row" aria-label="Filter issues">
@@ -58,22 +62,14 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
     </div>}
 
     {visibleIssues.length
-      ? <Surface className="overflow-hidden"><ul className="divide-y divide-case-line">{visibleIssues.map((issue) => <li key={issue.id}><button className={`flex min-h-20 w-full items-center gap-3 px-3 py-4 text-left sm:px-5 ${interactiveRowClassName}`} onClick={() => onOpen(issue.id)}>
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issue.category === 'water_supply' ? '≈' : '⌁'}</span>
-        <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issueTitle(issue)}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'} · Updated {formatRelative(issue.updatedAt)}</small></span>
-        <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${statusColor[issue.status]}`}>{statusLabel[issue.status]}</span>
+      ? <Surface className="overflow-hidden"><ul className="divide-y divide-case-line">{visibleIssues.map((issue) => <li key={issue.id}><button className={`flex min-h-20 w-full flex-wrap items-center gap-x-3 gap-y-2 px-3 py-4 text-left sm:px-5 ${interactiveRowClassName}`} onClick={() => onOpen(issue.id)}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issueCategorySymbol[issue.category]}</span>
+        <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issueTitle(issue)}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'}{issue.reportCount > 1 && ` · ${issue.reportCount} residents`} · Updated {formatRelative(issue.updatedAt)}</small></span>
+        <span className="w-full pl-12 sm:w-auto sm:pl-0"><IssueBadges issue={issue} /></span>
       </button></li>)}</ul></Surface>
       : <p className="py-10 text-center text-sm text-case-muted">{issues.length === 0 ? role === 'resident' ? 'Your reports will appear here.' : 'No issues yet.' : search ? 'No issues match your search.' : filter === 'active' ? 'No active issues.' : filter === 'all' ? 'No issues yet.' : `No ${statusLabel[filter]} issues.`}</p>}
   </PageContainer>;
 }
-
-const statusColor = {
-  submitted: 'bg-amber-50 text-amber-800',
-  acknowledged: 'bg-green-50 text-green-800',
-  in_progress: 'bg-sky-50 text-sky-800',
-  needs_info: 'bg-amber-50 text-amber-800',
-  resolved: 'bg-emerald-50 text-emerald-800',
-};
 
 function formatRelative(value: string) {
   const hours = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 3600000));

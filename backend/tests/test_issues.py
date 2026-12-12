@@ -1,5 +1,6 @@
 """Tests issue access, updates, and status transition rules."""
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from pydantic import ValidationError
@@ -7,7 +8,9 @@ from pydantic import ValidationError
 from app.main import app
 from app.router.auth import sign_out
 from app.infrastructure.errors import ApiError
-from app.logic.issues import add_update, allowed_transitions, update_status
+from app.logic.issues import (
+    add_update, allowed_transitions, change_priority, join_issue, report_issue, update_status,
+)
 from app.models.issues import IssueMessageRequest, IssueReportRequest, IssueStatus
 from fastapi import Response
 
@@ -69,7 +72,7 @@ class IssueModelTests(unittest.TestCase):
             'shareWithCommunityTeam': True,
         })
 
-        self.assertEqual(report.category.value, 'other')
+        self.assertIsNone(report.category)
         self.assertIsNone(report.title)
         self.assertIsNone(report.location)
         self.assertIsNone(report.started_on)
@@ -89,6 +92,11 @@ class IssueModelTests(unittest.TestCase):
             'startedOn': None,
             'language': 'Hinglish',
             'status': 'submitted',
+            'priority': 'normal',
+            'priorityReason': None,
+            'dueAt': '2026-12-02T12:00:00Z',
+            'isOverdue': False,
+            'reportCount': 1,
             'createdAt': '2026-11-29T12:00:00Z',
             'updatedAt': '2026-11-29T12:00:00Z',
             'resolvedAt': None,
@@ -109,10 +117,12 @@ class IssueModelTests(unittest.TestCase):
             if status != IssueStatus.resolved:
                 self.assertIn(IssueStatus.resolved, allowed_transitions[status])
 
+    @patch('app.logic.issues.issue_crud.is_follower', return_value=False)
     @patch('app.logic.issues.community_crud.find_membership')
     @patch('app.logic.issues.issue_crud.find_issue')
-    def test_resident_can_only_read_their_own_issue(self, find_issue, find_membership):
+    def test_resident_can_only_read_their_own_or_joined_issue(self, find_issue, find_membership, is_follower):
         find_issue.return_value = {
+            'id': 'issue-id',
             'community_id': 'community-id',
             'reporter_membership_id': 'reporter-id',
             'assigned_responder_membership_id': None,
@@ -122,6 +132,9 @@ class IssueModelTests(unittest.TestCase):
         from app.logic.issues import issue_access
 
         self.assertIsNone(issue_access('other-user', 'issue-id'))
+        is_follower.return_value = True
+        self.assertIsNotNone(issue_access('other-user', 'issue-id'))
+        is_follower.return_value = False
         find_membership.return_value = {'id': 'reporter-id', 'role': 'resident'}
         self.assertIsNotNone(issue_access('reporter', 'issue-id'))
 
@@ -172,7 +185,14 @@ class IssueWorkflowTests(unittest.TestCase):
 
     def setUp(self):
         self.issue = {
+            'id': 'issue-id',
             'community_id': 'community-id',
+            'category': 'water_supply',
+            'title': None,
+            'description': 'B block mein paani ka pressure kam hai',
+            'location': 'B Block',
+            'priority': 'normal',
+            'due_at': datetime(2026, 12, 1, tzinfo=timezone.utc),
             'reporter_membership_id': 'reporter-id',
             'assigned_responder_membership_id': 'responder-id',
             'status': 'in_progress',
@@ -181,6 +201,11 @@ class IssueWorkflowTests(unittest.TestCase):
             'find_issue': patch('app.logic.issues.issue_crud.find_issue', return_value=self.issue),
             'member': patch('app.logic.issues.community_crud.find_membership'),
             'change': patch('app.logic.issues.issue_crud.change_issue_status', return_value={'id': 'issue-id'}),
+            'follower': patch('app.logic.issues.issue_crud.is_follower', return_value=False),
+            'join': patch('app.logic.issues.issue_crud.join_issue'),
+            'detail': patch('app.logic.issues.issue_crud.get_issue_detail', return_value={'id': 'issue-id'}),
+            'priority': patch('app.logic.issues.issue_crud.change_priority'),
+            'create': patch('app.logic.issues.issue_crud.create_issue', return_value={'id': 'issue-id'}),
             'add': patch('app.logic.issues.issue_crud.add_issue_update', return_value={'id': 'issue-id'}),
         }
         self.mocks = {}
@@ -204,9 +229,11 @@ class IssueWorkflowTests(unittest.TestCase):
         self.assert_rejected('MESSAGE_REQUIRED', IssueStatus.in_progress)
         update_status('user-id', 'issue-id', IssueStatus.in_progress, 'It is still leaking.')
 
-        self.mocks['change'].assert_called_once_with(
-            'issue-id', 'reporter-id', 'resolved', 'in_progress', 'It is still leaking.',
+        self.assertEqual(
+            self.mocks['change'].call_args.args[:5],
+            ('issue-id', 'reporter-id', 'resolved', 'in_progress', 'It is still leaking.'),
         )
+        self.assertGreater(self.mocks['change'].call_args.args[5], datetime.now(timezone.utc))
 
     def test_reporter_cannot_move_active_work(self):
         self.act_as('reporter-id', 'resident')
@@ -240,6 +267,44 @@ class IssueWorkflowTests(unittest.TestCase):
         with self.assertRaises(ApiError) as result:
             update_status('user-id', 'issue-id', IssueStatus.resolved, 'Done')
         self.assertEqual(result.exception.code, 'ISSUE_CHANGED')
+
+    def test_report_gets_a_category_priority_and_deadline(self):
+        self.act_as('reporter-id', 'resident')
+        report_issue('user-id', 'community-id', {'description': 'Lift mein koi phasa hai', 'category': None})
+
+        saved = self.mocks['create'].call_args.args[0]
+        self.assertEqual((saved['category'], saved['priority']), ('lift_maintenance', 'emergency'))
+        self.assertLess(saved['due_at'], datetime.now(timezone.utc) + timedelta(hours=2))
+
+    def test_unclear_report_is_not_saved(self):
+        self.act_as('reporter-id', 'resident')
+        with self.assertRaises(ApiError) as result:
+            report_issue('user-id', 'community-id', {'description': 'asdf asdf', 'category': None})
+        self.assertEqual(result.exception.code, 'UNCLEAR_REPORT')
+        self.mocks['create'].assert_not_called()
+
+    def test_matching_report_joins_and_raises_the_priority(self):
+        self.act_as('neighbour-id', 'resident')
+        join_issue('user-id', 'issue-id', 'B block mein paani nahi aa raha')
+
+        self.mocks['join'].assert_called_once()
+        self.assertEqual(self.mocks['priority'].call_args.args[2], 'urgent')
+        self.assertEqual(self.mocks['priority'].call_args.args[4], self.issue['due_at'])
+
+    def test_resident_cannot_open_an_issue_that_does_not_match(self):
+        self.act_as('neighbour-id', 'resident')
+        with self.assertRaises(ApiError) as result:
+            join_issue('user-id', 'issue-id', 'Garden mein kachra hai')
+        self.assertEqual(result.exception.code, 'NOT_FOUND')
+        self.mocks['join'].assert_not_called()
+
+    def test_only_a_coordinator_can_change_priority(self):
+        self.act_as('responder-id', 'responder')
+        with self.assertRaises(ApiError):
+            change_priority('user-id', 'issue-id', 'emergency')
+        self.act_as('coordinator-id', 'coordinator')
+        change_priority('user-id', 'issue-id', 'emergency')
+        self.mocks['priority'].assert_called_once()
 
 
 if __name__ == '__main__':
