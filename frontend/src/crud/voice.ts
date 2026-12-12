@@ -1,5 +1,5 @@
 // Contains HTTP requests for speech and Mitra's conversation.
-import { api, request } from './api';
+import { api, repeatIfLost, request } from './api';
 import type { ConversationState, ConversationTurn, Heard, IssueConversationState, IssueConversationTurn, LanguageCode } from '../models';
 
 export async function isVoiceServiceAvailable() {
@@ -10,12 +10,12 @@ export async function isVoiceServiceAvailable() {
 // Detects the language when none is given.
 export async function transcribe(audio: Blob, languageCode: LanguageCode | null) {
   const query = languageCode ? `?languageCode=${languageCode}` : '';
-  return api<Heard>(`/api/v1/voice/transcriptions${query}`, {
+  return repeatIfLost(() => api<Heard>(`/api/v1/voice/transcriptions${query}`, {
     method: 'POST',
     headers: { 'content-type': audio.type },
     body: audio,
     signal: AbortSignal.timeout(15_000),
-  });
+  }));
 }
 
 export async function createSpeech(text: string, languageCode: LanguageCode) {
@@ -28,19 +28,19 @@ export async function createSpeech(text: string, languageCode: LanguageCode) {
 }
 
 export async function takeTurn(communityId: string, text: string, languageCode: LanguageCode, state: ConversationState) {
-  return api<ConversationTurn>(`/api/v1/communities/${communityId}/conversation`, {
+  return repeatIfLost(() => api<ConversationTurn>(`/api/v1/communities/${communityId}/conversation`, {
     method: 'POST',
     body: JSON.stringify({ text, languageCode, state }),
     signal: AbortSignal.timeout(15_000),
-  });
+  }));
 }
 
 export async function talkAboutIssues(
   communityId: string, text: string, languageCode: LanguageCode, state: IssueConversationState,
 ) {
-  return api<IssueConversationTurn>(`/api/v1/communities/${communityId}/issue-conversation`, {
+  return repeatIfLost(() => api<IssueConversationTurn>(`/api/v1/communities/${communityId}/issue-conversation`, {
     method: 'POST',
     body: JSON.stringify({ text, languageCode, state }),
     signal: AbortSignal.timeout(15_000),
-  });
+  }));
 }

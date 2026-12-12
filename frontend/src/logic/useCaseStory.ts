@@ -6,18 +6,21 @@ import * as communityCrud from '../crud/communities';
 import * as issueCrud from '../crud/issues';
 import type { Community, InvitationPreview, Issue, IssueCategory, IssuePriority, IssueStatus, ReportCheck, ReportDraft, ReportStep, SpokenUpdate, TeamMember, User } from '../models';
 import { allowSound } from './speak';
+import { readLanguage, saveLanguage } from '../storage/languageStorage';
 import { clearReportDraft, readReportDraft, saveReportDraft } from '../storage/reportDraftStorage';
 
 const refreshIntervalMs = 4000;
 
-const emptyDraft: ReportDraft = {
-  category: 'other',
-  title: '',
-  description: '',
-  location: '',
-  startedOn: '',
-  language: 'Hindi',
-};
+function createDraft(): ReportDraft {
+  return {
+    category: 'other',
+    title: '',
+    description: '',
+    location: '',
+    startedOn: '',
+    language: readLanguage(),
+  };
+}
 
 export function useCaseStory() {
   const navigate = useNavigate();
@@ -26,7 +29,7 @@ export function useCaseStory() {
   const [community, setCommunity] = useState<Community | null>(null);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
-  const [draft, setDraft] = useState<ReportDraft>(emptyDraft);
+  const [draft, setDraft] = useState<ReportDraft>(createDraft);
   const [reportStep, setReportStepState] = useState<ReportStep>('report');
   const [reportCheck, setReportCheck] = useState<ReportCheck | null>(null);
   const [draftStorageReady, setDraftStorageReady] = useState(false);
@@ -37,6 +40,9 @@ export function useCaseStory() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const actionVersion = useRef(0);
+
+  // Use the same language the next time this person talks with Mitra.
+  useEffect(() => saveLanguage(draft.language), [draft.language]);
 
   useEffect(() => {
     if (!draftStorageReady || !user || !community) return;
@@ -66,7 +72,7 @@ export function useCaseStory() {
     if (!activeCommunity) {
       setIssues([]);
       setMembers([]);
-      setDraft(emptyDraft);
+      setDraft(createDraft());
       setReportStepState('report');
       return null;
     }
@@ -76,7 +82,7 @@ export function useCaseStory() {
       ? await communityCrud.listTeamMembers(activeCommunity.id)
       : []);
     const savedDraft = readReportDraft(activeUser.id, activeCommunity.id);
-    setDraft(savedDraft?.draft ?? emptyDraft);
+    setDraft(savedDraft?.draft ?? createDraft());
     setReportStepState(savedDraft?.step ?? 'report');
     setDraftStorageReady(true);
     return activeCommunity;
@@ -164,7 +170,7 @@ export function useCaseStory() {
       setUser(null);
       setCommunity(null);
       setReportCheck(null);
-      setDraft(emptyDraft);
+      setDraft(createDraft());
       setReportStepState('report');
       setDraftStorageReady(false);
       navigate('/', { replace: true });
@@ -186,7 +192,7 @@ export function useCaseStory() {
         : [];
 
       if (user) clearReportDraft(user.id);
-      setDraft(emptyDraft);
+      setDraft(createDraft());
       setReportStepState('report');
       setReportCheck(null);
       setCommunity(nextCommunity);
@@ -237,7 +243,7 @@ export function useCaseStory() {
 
   function finishReport(issue: Issue, message: string) {
     if (user) clearReportDraft(user.id);
-    setDraft(emptyDraft);
+    setDraft(createDraft());
     setReportStepState('report');
     setReportCheck(null);
     setSelectedIssue(issue);
@@ -255,7 +261,7 @@ export function useCaseStory() {
   }
 
   function clearReport() {
-    setDraft((current) => ({ ...emptyDraft, language: current.language }));
+    setDraft(createDraft());
     setReportCheck(null);
     setReportStepState('report');
     navigate('/issues/new');
@@ -360,7 +366,7 @@ export function useCaseStory() {
   function startReport() {
     allowSound();
     if (isEmptyDraft(draft)) {
-      setDraft(emptyDraft);
+      setDraft(createDraft());
       setReportStepState('report');
       navigate('/issues/new', { state: { startTalking: true } });
       return;

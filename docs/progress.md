@@ -2,7 +2,7 @@
 
 **Read this first when picking up the project.** Update it in the same commit as each feature.
 
-Last updated: 12 December 2026, after Step 5.
+Last updated: 12 December 2026, during Step 6.
 
 ## Goal
 
@@ -23,7 +23,7 @@ Round 2 scoring (top 15), 25% each: market, competition and adoption, technical 
 | 3. Mitra conversation: follow-up questions and spoken corrections | Done | `feat/mitra-conversation` |
 | 4. Worker voice updates and resident voice confirmation | Done | `feat/worker-voice` |
 | 5. Fallbacks and off-script testing | Done, except real microphones | `feat/tough-testing` |
-| 6. Demo script, pitch, and jury answers | Next | |
+| 6. Demo script, pitch, and jury answers | Demo script done and rehearsed; pitch in progress | `feat/demo-ready` |
 
 Each branch starts from the one before it. `main` has the Round 2 version; merge only when Aarsh approves.
 
@@ -67,6 +67,13 @@ Each branch starts from the one before it. `main` has the Round 2 version; merge
 - `translate_reply()` translates Mitra's own sentences apart from the person's words. `translate()` rejects added sentences, added numbers, and the wrong script, and then keeps the original words.
 - Mitra reads the short title instead of the full report. Saying “repeat” reads the full report.
 
+**Step 6**
+- [Demo script](demo-script.md): one story, resident in English and worker in Hindi. It ran four times in a row in Chrome with generated speech.
+- `translate()` keeps text that is already English, and rejects Hinglish when English was asked for.
+- `repeatIfLost()` in `crud/api.ts` repeats a lost request once. Only requests that save nothing use it.
+- Reporting and existing issues now share the remembered language, so the greeting is in the right language.
+- Pitch notes are kept outside the public repository.
+
 ## Run and test
 
 ```sh
@@ -81,7 +88,7 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 72 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. A person speaking into a real microphone is still to be checked.
+Last results: 73 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. A person speaking into a real microphone is still to be checked.
 
 ## Known gaps
 
@@ -98,7 +105,7 @@ Last results: 72 backend tests passed. All three browser journeys passed with an
 ## Next: Step 6
 
 - Try a real microphone and phone in a noisy place.
-- Write the demo script and the answers to likely jury questions.
+- Practise the demo script with a person speaking.
 - Decide how mentors will open the app on their own phones. A microphone needs HTTPS outside `localhost`.
 - Write fixed Mitra phrases for the demo languages, checked by a native speaker, if the demo goes beyond Hindi and English.
 

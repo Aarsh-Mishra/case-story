@@ -28,11 +28,17 @@ CATEGORY_WORDS = {
 }
 
 # Common words that show a report is real speech even when its topic is unfamiliar.
-COMMON_WORDS = [
-    'the', 'is', 'are', 'was', 'not', 'no', 'in', 'on', 'at', 'of', 'my', 'our', 'there', 'near', 'please', 'has',
-    'have', 'it', 'this', 'that', 'working', 'problem', 'issue', 'help', 'since', 'and', 'too', 'very',
+ENGLISH_WORDS = [
+    'the', 'is', 'are', 'was', 'not', 'in', 'on', 'at', 'of', 'my', 'our', 'there', 'near', 'has', 'have', 'it',
+    'this', 'that', 'since', 'and', 'too', 'very',
+]
+# Hindi typed in English letters.
+HINGLISH_WORDS = [
     'hai', 'hain', 'nahi', 'nahin', 'mein', 'mai', 'ka', 'ki', 'ke', 'ko', 'se', 'aur', 'bahut', 'kharab', 'band',
     'raha', 'rahi', 'rahe', 'gaya', 'gayi', 'gaye', 'ho', 'hua', 'hui', 'kar', 'karo', 'wala', 'paas', 'yahan',
+]
+COMMON_WORDS = ENGLISH_WORDS + HINGLISH_WORDS + [
+    'no', 'please', 'working', 'problem', 'issue', 'help',
     'है', 'हैं', 'नहीं', 'में', 'का', 'की', 'के', 'को', 'से', 'और', 'बहुत', 'खराब', 'बंद', 'रहा', 'रही', 'रहे',
     'गया', 'गई', 'गए', 'हो', 'हुआ', 'हुई', 'हुए', 'पास', 'यहां', 'समस्या', 'मदद',
 ]

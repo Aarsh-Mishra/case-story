@@ -53,6 +53,15 @@ class SarvamTests(unittest.TestCase):
         with patch.object(sarvam, 'complete_json', side_effect=[promise, {'translation': 'Pressure कम है।'}]):
             self.assertEqual(understanding.translate('Pressure is low', 'Hindi'), 'Pressure कम है।')
 
+    def test_english_never_becomes_hinglish(self):
+        understanding.request_translation.cache_clear()
+        hinglish = {'translation': 'Parking light lagatar flicker kar rahi hai.'}
+        with patch.object(sarvam, 'complete_json', return_value=hinglish) as ask_ai:
+            self.assertEqual(understanding.translate('Water leak in D Block', 'English'), 'Water leak in D Block')
+            ask_ai.assert_not_called()
+            title = 'Parking light keeps flickering'
+            self.assertEqual(understanding.translate(title, 'English'), title)
+
     def test_one_bad_recording_does_not_pause_the_service(self):
         self.post.side_effect = [respond(400), respond(200, {'transcript': ' paani ', 'language_code': 'hi-IN'})]
         with self.assertRaises(sarvam.SarvamError):

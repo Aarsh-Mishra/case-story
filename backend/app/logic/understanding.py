@@ -192,6 +192,8 @@ def translate_reply(reply: str, language: str, **values) -> str:
 
 def translate(text: str, language: str) -> str:
     """Translate spoken text, or keep the original when no safe translation is available."""
+    if language == 'English' and is_english(text):
+        return text
     original = text
     if text.isascii() and language not in ('English', 'Hindi'):
         # Hindi typed in English letters reaches other languages more reliably through English.
@@ -213,7 +215,10 @@ class UnsafeTranslation(Exception):
 @lru_cache(maxsize=512)
 def request_translation(text: str, language: str) -> str:
     """Remember translations because the same issue is read many times. Failures are not remembered."""
-    script = 'It may be Hindi typed in English letters.' if language == 'English' else 'Write it in its own script.'
+    script = (
+        'If it is Hindi typed in English letters, change it to English.' if language == 'English'
+        else 'Write it in its own script.'
+    )
     instructions = (
         f'Translate this message into simple, polite, spoken {language}. {script} '
         'Write every sentence in that language, even when part of the message already is. '
@@ -231,10 +236,18 @@ def request_translation(text: str, language: str) -> str:
         'required': ['translation'], 'additionalProperties': False,
     }
     translation = sarvam.complete_json(instructions, text, schema)['translation'].strip()
-    is_wrong_script = language != 'English' and translation.isascii()
-    if is_wrong_script or not is_safe_translation(text, translation):
+    is_wrong_language = is_hinglish(translation) if language == 'English' else translation.isascii()
+    if is_wrong_language or not is_safe_translation(text, translation):
         raise UnsafeTranslation
     return translation
+
+
+def is_english(text: str) -> bool:
+    return text.isascii() and not is_hinglish(text) and triage.contains(triage.normalize(text), words.ENGLISH_WORDS)
+
+
+def is_hinglish(text: str) -> bool:
+    return triage.contains(triage.normalize(text), words.HINGLISH_WORDS)
 
 
 def is_safe_translation(text: str, translation: str) -> bool:
