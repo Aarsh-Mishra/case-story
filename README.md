@@ -1,25 +1,30 @@
 # Apni Baat
 
-Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities. Residents can report everyday community problems by speaking in Hindi, English, or naturally mixed Hindi-English. They choose Hindi or English as the browser's recognition language. The responsible coordinator and responder manage that same issue record, assign ownership, and post updates residents can follow.
+**Report a repair by speaking. The worker updates it by speaking. It counts as confirmed only when the resident says it is fixed.**
 
-The product is designed around one clear loop: **report → review and correct → share with the community team → track progress → see resolution**. Voice is central to how residents explain and correct an issue. Team members use simple queue and status controls so the whole workflow stays easy to follow.
+Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities. Mitra, its voice helper, talks with residents and repair workers in their own languages.
 
-## Product vision and Round 2 prototype
+## What it does
 
-The long-term product supports apartment societies, housing groups, and village communities. This Round 2 prototype demonstrates one focused workflow in a fictional community; it is not a full community-management platform.
+1. **A resident tells Mitra what is wrong**, in Hindi, English, mixed Hindi-English, or nine more Indian languages. Mitra asks for a missing place, accepts spoken corrections, and reads the report back. Nothing is shared without a yes.
+2. **The coordinator sees one queue** with emergencies first, and assigns the suggested worker in one tap.
+3. **The worker hears each job and updates it by speaking.** Mitra translates between the resident and the worker.
+4. **Mitra asks the resident if it is really fixed.** A yes confirms the repair. A no reopens it, and the worker hears why.
 
-The implemented prototype demonstrates one complete resident-to-team workflow in a fictional community:
+Every voice step also works by tapping and typing.
 
-1. A resident creates an account and joins or creates a community.
-2. The resident tells Mitra about an issue by voice, reviews the summary, corrects a detail, and confirms sharing it with the community team.
-3. A coordinator sees the issue in the team queue, assigns it, and posts a progress update.
-4. A responder updates the issue, and the resident sees the same record marked resolved with a short completion note.
+## How it works
 
-The demo uses an illustrative apartment maintenance issue. It does not define the product's full range of community issues. Apni Baat works as a standalone community product; it has no government or municipal integration. The prototype does not include a public feed of residents' reports.
+**The AI listens, and the code decides.** The speech and AI service turns speech into words and explains what the person meant. The server chooses each next step, checks access, and saves nothing without a clear yes.
 
-## Current work
+- **Rules that need no AI** find the priority, place, start date, duplicates, deadline, and best worker from Hindi, Hinglish, and English words.
+- **Checks on the AI** reject translations that add a sentence or a number, and never treat a question or a doubt as a yes.
+- **Fallbacks** cover each service: a second AI model, then word rules; browser speech, then typing; and a retry that keeps the recording when the connection drops.
+- **Privacy:** the app does not store recordings or write speech to its logs. With a voice key set, Sarvam processes the speech.
 
-The finale build is in progress. See [Progress and handoff](docs/progress.md) for what is finished and what comes next.
+This is a working prototype with a fictional demo community. It has no government integration, does not contact emergency services, and has no public feed of reports.
+
+See the [demo script](docs/demo-script.md) to try the full story, and [Progress and handoff](docs/progress.md) for the current state and known gaps.
 
 ## Planning documents
 
@@ -29,7 +34,7 @@ The stack is React, TypeScript, Vite, Tailwind, and React Router in `frontend/`;
 
 ## Local prototype
 
-The Round 2 implementation is complete. From the repository root, run:
+From the repository root, run:
 
 ```sh
 docker compose up --build
@@ -45,8 +50,6 @@ Hindi and English real-microphone transcription have been confirmed by the user 
 
 For the optional free hosted demo, see the [deployment guide](docs/deployment.md). The checked-in Render setup generates a production JWT secret and uses Neon for PostgreSQL; hosted deployment is separate from local Docker Compose.
 
-## Hackathon submission
+## Hackathon
 
-Round 2 requires a public GitHub repository that starts with Docker Compose and no secret AI key, a public or unlisted demo video of up to three minutes, and a PDF pitch deck. A live link is optional. The participant dashboard lists the submission deadline as **30 November at 11:59 pm** and allows one final submission. Check the dashboard for submission steps.
-
-This repository is public under Aarsh Mishra's personal GitHub account. GitHub Actions are intentionally not used. The hosted demo setup is optional and separate from the local Compose workflow. Canva designs remain drafts and are not this submission's screen specification.
+Built for Scaler × Wispr "India Runs on Voice" by Aarsh Mishra. The repository starts with Docker Compose and needs no secret AI key. GitHub Actions are intentionally not used. Canva designs are drafts, not screen specifications.

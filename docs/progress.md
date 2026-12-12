@@ -25,7 +25,7 @@ Round 2 scoring (top 15), 25% each: market, competition and adoption, technical 
 | 5. Fallbacks and off-script testing | Done, except real microphones | `feat/tough-testing` |
 | 6. Demo script, pitch, and jury answers | Demo script done and rehearsed; pitch in progress | `feat/demo-ready` |
 
-Each branch starts from the one before it. `main` has the Round 2 version; merge only when Aarsh approves.
+Each branch started from the one before it, and all of them are merged into `main`. Start new work on a new branch, and merge only when Aarsh approves.
 
 ## What was built
 
