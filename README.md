@@ -1,8 +1,10 @@
 # Apni Baat
 
-**Apartment repairs, finished by voice. The resident reports by speaking, the worker updates by speaking, and a repair counts as confirmed only when the resident says it is fixed.**
+**Apartment society complaints, handled by voice. The resident reports by speaking, the worker updates by speaking, and a complaint counts as solved only when the resident says it is fixed.**
 
-You report a leaking pipe. Two days later the app says "Resolved". The pipe is still leaking, and the plumber never opened the app: someone in the office closed the job. Apni Baat closes that gap. Mitra, its voice helper, talks with both sides, each in their own language.
+It covers shared problems such as water, lights, lifts, garbage, and broken gates or benches.
+
+For example, you report a leaking pipe. Two days later the app says "Resolved". The pipe is still leaking, and the plumber never opened the app: someone in the office closed the job. Apni Baat closes that gap. Mitra, its voice helper, talks with both sides, each in their own language.
 
 ## Try it in two minutes
 
@@ -19,11 +21,11 @@ Open [http://localhost:5173](http://localhost:5173) and sign in with the passwor
 | --- | --- |
 | Resident | `resident@case-story.local` |
 | Coordinator | `coordinator@case-story.local` |
-| Repair worker | `responder@case-story.local` |
+| Worker (plumber) | `responder@case-story.local` |
 
 For Indian-language voice and AI understanding, copy `.env.example` to `.env`, set `SARVAM_API_KEY`, and run `docker compose up -d` again. Without a key, the app uses browser speech and its own rules. Follow the [demo script](docs/demo-script.md) for the full story.
 
-## One repair, from start to finish
+## One complaint, from start to finish
 
 ```mermaid
 flowchart LR
@@ -38,7 +40,7 @@ flowchart LR
 1. **The resident tells Mitra what is wrong.** Mitra asks for a missing place, accepts spoken corrections, and reads the report back. Nothing is shared without a yes.
 2. **The coordinator sees one queue**, with emergencies first, and assigns the suggested worker in one tap.
 3. **The worker hears the job and updates it by speaking.** Mitra translates between the worker and the resident.
-4. **The resident decides.** A yes confirms the repair. A no reopens it, and the worker hears why.
+4. **The resident decides.** A yes confirms that it is fixed. A no reopens it, and the worker hears why.
 
 ## Why voice
 

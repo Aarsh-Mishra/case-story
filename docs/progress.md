@@ -129,7 +129,7 @@ Each branch started from the one before it, and all of them are merged into `mai
 - Mitra greets once at the start of every conversation.
 - A worker's or resident's note now stays in the language they spoke. English answers used to come back in Hinglish.
 - The home page shows a few numbers for each role. `frontend/src/logic/issueNumbers.ts` counts them and `pages/issues/IssueNumbers.tsx` shows them. They come from the issues already loaded, so each person counts only what they may see.
-- The [README](../README.md) now starts with a two-minute setup, then shows the voice journey, what we built around the AI, and the fallbacks, with links to the code. Keep its test counts and file links current.
+- The [README](../README.md) now starts with a two-minute setup, then shows the voice journey, what we built around the AI, and the fallbacks, with links to the code. It says "complaints", not "repairs", because the app also covers cleaning, garbage, and lights. Keep its test counts and file links current.
 
 ## Run and test
 
