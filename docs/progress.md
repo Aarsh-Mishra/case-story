@@ -116,7 +116,6 @@ Each branch started from the one before it, and all of them are merged into `mai
 - `repeatIfLost()` in `crud/api.ts` repeats a lost request once. Only requests that save nothing use it.
 - Reporting and existing issues now share the remembered language, so the greeting is in the right language.
 - Pitch notes are kept outside the public repository.
-- The landing page now scrolls and explains the whole app (`LandingStory.tsx` and `LandingSections.tsx` in `frontend/src/pages/public/`). If a rule, language, or target time changes, update its text there too.
 - “No, this is a different problem” now counts as a no. Before, Mitra asked about the same issue again (`says_different()` in `understanding.py`).
 
 **Finale day, after mentor feedback**
