@@ -128,6 +128,7 @@ Each branch started from the one before it, and all of them are merged into `mai
 - The log shows `mitra_check_completed` with the check's name, never the person's words.
 - Mitra greets once at the start of every conversation.
 - A worker's or resident's note now stays in the language they spoke. English answers used to come back in Hinglish.
+- The home page shows a few numbers for each role. `frontend/src/logic/issueNumbers.ts` counts them and `pages/issues/IssueNumbers.tsx` shows them. They come from the issues already loaded, so each person counts only what they may see.
 
 ## Run and test
 
@@ -155,6 +156,7 @@ Last results: 79 backend tests passed. All five browser tests passed with and wi
 - The rules know common words. Unusual wording falls back to "Other" and normal priority.
 - Suggestions disappear if the review page is reloaded. The server still sets the priority when the report is shared.
 - A signed-in user with a community cannot open the page to add another one.
+- The home page numbers count up to 100 issues, the most that one request returns.
 - Sign-in has no rate limit.
 
 ## Finale day

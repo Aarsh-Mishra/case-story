@@ -3,7 +3,7 @@ import { api } from './api';
 import type { Issue, IssuePriority, IssueStatus, ReportCheck, ReportDraft } from '../models';
 
 export async function listIssues(communityId: string) {
-  const result = await api<{ issues: Issue[] }>(`/api/v1/communities/${communityId}/issues`);
+  const result = await api<{ issues: Issue[] }>(`/api/v1/communities/${communityId}/issues?limit=100`);
   return result.issues;
 }
 

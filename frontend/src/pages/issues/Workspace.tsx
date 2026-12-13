@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { PageContainer } from '../../components/ui/PageContainer';
 import { inputClassName, interactiveRowClassName, Surface } from '../../components/ui/Surface';
 import { IssueBadges } from './IssueBadges';
+import { IssueNumbers } from './IssueNumbers';
 
 type IssueFilter = 'all' | 'active' | IssueStatus;
 
@@ -63,6 +64,8 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
       <Button className="shrink-0" onClick={onTalk}>Answer by voice</Button>
     </section>}
 
+    {issues.length > 0 && <IssueNumbers role={role} issues={issues} />}
+
     {issues.length > 0 && <div role="group" className="mb-4 flex gap-2" aria-label="Filter issues">
       <label className="min-w-0 flex-1">
         <span className="sr-only">Search issues</span>
@@ -77,7 +80,7 @@ export function Workspace({ community, issues, busy, reportInProgress, onReport,
     </div>}
 
     {visibleIssues.length
-      ? <Surface className="overflow-hidden"><ul className="divide-y divide-case-line">{visibleIssues.map((issue) => <li key={issue.id}><button className={`flex min-h-20 w-full flex-wrap items-center gap-x-3 gap-y-2 px-3 py-4 text-left sm:px-5 ${interactiveRowClassName}`} onClick={() => onOpen(issue.id)}>
+      ? <Surface className="overflow-hidden"><ul className="divide-y divide-case-line" aria-label="Issues">{visibleIssues.map((issue) => <li key={issue.id}><button className={`flex min-h-20 w-full flex-wrap items-center gap-x-3 gap-y-2 px-3 py-4 text-left sm:px-5 ${interactiveRowClassName}`} onClick={() => onOpen(issue.id)}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green-50 text-xl text-green-800">{issueCategorySymbol[issue.category]}</span>
         <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{issueTitle(issue)}</strong><small className="mt-1 block truncate text-xs text-case-muted">{issue.location || 'Location not provided'}{issue.reportCount > 1 && ` · ${issue.reportCount} residents`} · Updated {formatRelative(issue.updatedAt)}</small></span>
         <span className="w-full pl-12 sm:w-auto sm:pl-0"><IssueBadges issue={issue} /></span>

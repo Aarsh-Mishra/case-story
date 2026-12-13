@@ -89,7 +89,7 @@ test('resident shares one issue and follows it through team resolution', async (
 
     await coordinatorPage.reload();
     await expect(coordinatorPage.getByRole('group', { name: 'Filter issues' })).toBeVisible();
-    await expect(coordinatorPage.getByRole('list')).toBeVisible();
+    await expect(coordinatorPage.getByRole('list', { name: 'Issues' })).toBeVisible();
     const search = coordinatorPage.getByRole('searchbox', { name: 'Search issues' });
     await search.fill('parking');
     await expect(coordinatorPage.getByRole('button', { name: /Water leak in parking/ })).toHaveCount(1);
@@ -322,6 +322,13 @@ test('a worker finishes a job by voice and the resident confirms it', async ({ b
     await expect(coordinatorPage.getByText('Resident reopened this issue')).toBeVisible({ timeout: 15_000 });
     await expect(coordinatorPage.getByText('Resident confirmed it is fixed')).toBeVisible({ timeout: 15_000 });
     await expect(coordinatorPage.getByText('Confirmed by resident')).toBeVisible();
+
+    await workerPage.getByRole('button', { name: 'Done', exact: true }).click();
+    await expectNumber(workerPage, 'To do', '0');
+    await expectNumber(workerPage, 'Confirmed fixed', '1');
+    await residentPage.getByRole('button', { name: 'Done', exact: true }).click();
+    await expectNumber(residentPage, 'Needs your answer', '0');
+    await expectNumber(residentPage, 'Confirmed fixed', '1');
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     cleanTestData();
@@ -359,6 +366,11 @@ test('landing page sections stack up, or stay plain for people who prefer less m
   expect(await heroTop()).toBe(-500);
   await expect(page.locator('[data-reveal]').last()).toHaveCSS('opacity', '1');
 });
+
+async function expectNumber(page: Page, label: string, count: string) {
+  const tile = page.getByRole('region', { name: 'Your numbers' }).locator('dl > div').filter({ hasText: label });
+  await expect(tile.locator('dd')).toHaveText(count, { timeout: 15_000 });
+}
 
 async function createAccount(page: Page, email: string) {
   await page.goto('/');

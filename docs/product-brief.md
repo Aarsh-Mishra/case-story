@@ -61,7 +61,7 @@ Residents report, answer, and confirm by voice. Responders hear and update their
 
 - It is not a government or municipal complaint portal, and it does not need a government account, API, or integration to work.
 - It does not claim that an issue has been filed with a city or public authority.
-- It is not a public social feed, building access-control tool, payment system, emergency-response service, legal case tracker, or analytics dashboard.
+- It is not a public social feed, building access-control tool, payment system, emergency-response service, legal case tracker, or analytics product. The home page shows only a few numbers for each role.
 - The prototype has no push notifications, live audio streaming, photos, or maps. It works without an AI key, using browser speech and its own rules; a Sarvam key adds the full voice experience.
 
 ## Demo story

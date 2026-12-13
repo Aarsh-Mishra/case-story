@@ -24,7 +24,7 @@ This file records the settled product scope and implementation choices.
 | Voice privacy | Audio goes through the API to Sarvam and is not stored or logged by Apni Baat. The screen tells residents that a voice service is used. |
 | Integrations | Apni Baat is a standalone product. It does not depend on government or municipal systems, and the prototype does not submit issues to them. |
 | Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report, through the worker's voice update, to the resident's confirmation. The demo issue is illustrative only. |
-| Simplicity | Keep the prototype to the complete resident-to-team loop. No public feed, analytics dashboard, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
+| Simplicity | Keep the prototype to the complete resident-to-team loop. The home page shows a few numbers for each role. No public feed, separate analytics page, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
 | Code approval | Aarsh approved local app code, migrations, and Docker Compose on 28 November 2026. The app was first hosted on Render on 29 November 2026; see [Deployment](deployment.md). |
 
 ## Confirmed technical requirements
@@ -62,5 +62,5 @@ Sarvam is the main voice service and browser speech is the fallback. Pipecat is 
 
 - Government/municipal integration or public-authority credentials.
 - A public board exposing residents' reports to all community members.
-- Legal case intake, police workflows, payments, access control, analytics, and emergency dispatch.
+- Legal case intake, police workflows, payments, access control, a separate analytics page, and emergency dispatch.
 - A large generic role/permission engine or microservice architecture.

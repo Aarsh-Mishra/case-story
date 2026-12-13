@@ -70,4 +70,4 @@ See [Progress and handoff](progress.md) for what is built, the latest test resul
 
 ## Out of scope
 
-No government integration, public report feed, payments, photos, GPS, notifications, analytics, social login, password reset, WebSockets, AI-provider key requirement, or microservices. The optional demo host does not expand the product scope.
+No government integration, public report feed, payments, photos, GPS, notifications, a separate analytics page, social login, password reset, WebSockets, AI-provider key requirement, or microservices. The optional demo host does not expand the product scope.

@@ -6,7 +6,7 @@
 
 - Keep resident screens warm, minimal, and friendly with the female Mitra design. Keep team screens calm and practical using the same typography, colors, and components.
 - Mobile is the resident's primary layout. The coordinator queue should be comfortable on a laptop and still usable on a phone.
-- Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
+- Each screen has one main action. The home page shows a few numbers for each role; do not add a separate analytics page, dense cards, or generic admin controls.
 - Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
 - Signed-in users have a Home link to their workspace. Signed-out pages have no Home link; the logo opens the landing page.
 - Keep a compact profile button beside Home. The profile shows account email, current community, and the active community role with its responsibilities.
@@ -36,19 +36,19 @@
 
 ### Resident view
 
-One Mitra greeting, one action (“Tell Mitra what needs attention”), and a short list of the resident's own recent issues with current status. The language is chosen inside the conversation with Mitra. No public issue feed.
+One Mitra greeting, one action (“Tell Mitra what needs attention”), and a short list of the resident's own recent issues with current status. Three numbers show what is being worked on, needs their answer, and is confirmed fixed. The language is chosen inside the conversation with Mitra. No public issue feed.
 
-**API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?limit=5`.
+**API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?limit=100`.
 
 ### Coordinator view
 
-One compact count/label for issues needing attention, a direct link to the issue queue, and an invite-code action. Avoid a metrics dashboard.
+Four numbers (open, not assigned, overdue, and confirmed fixed), a small chart of open issues by type, the issue queue, and an invite-code action.
 
 **API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?status=submitted&limit=5`; `POST /api/v1/communities/:communityId/invitations` when inviting.
 
 ### Responder view
 
-Show assigned issues and their current status, with a direct open action.
+Show four numbers (to do, overdue, waiting for resident, and confirmed fixed), then assigned issues and their current status, with a direct open action.
 
 **API:** `GET /api/v1/communities/:communityId/issues?assignedToMe=true`.
 
