@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from secrets import token_urlsafe
+
 from ..crud import communities as community_crud
 from ..infrastructure.errors import ApiError
 

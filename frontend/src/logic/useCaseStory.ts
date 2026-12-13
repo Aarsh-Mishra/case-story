@@ -147,19 +147,22 @@ export function useCaseStory() {
     }
   }
 
+  async function openWorkspace(nextUser: User) {
+    const activeCommunity = await loadWorkspace(nextUser);
+    navigate(activeCommunity ? '/issues' : '/community', { replace: true });
+  }
+
   async function signIn(email: string, password: string) {
     await act(async () => {
       const result = await authCrud.signIn(email, password);
-      const activeCommunity = await loadWorkspace(result.user);
-      navigate(activeCommunity ? '/issues' : '/community', { replace: true });
+      await openWorkspace(result.user);
     });
   }
 
   async function signUp(email: string, password: string) {
     await act(async () => {
       const result = await authCrud.signUp(email, password);
-      const activeCommunity = await loadWorkspace(result.user);
-      navigate(activeCommunity ? '/issues' : '/community', { replace: true });
+      await openWorkspace(result.user);
     });
   }
 
@@ -390,13 +393,16 @@ export function useCaseStory() {
   }
 
   return {
-    user, communities, community, issues, selectedIssue, draft, setDraft, members, invitationPreview, sessionReady,
-    busy, error, notice, signIn, signUp, signOut, switchCommunity, openIssue, loadIssue, shareIssue, updateStatus, postIssueUpdate,
-    confirmFixed, saveSpokenUpdate, talkAboutIssues,
-    assignResponder, changePriority, reportCheck, reviewReport, joinSimilarIssue, createCommunity, acceptInvite, previewInvite, createInvite, startReport, clearReport, goHome,
-    dismissMessage, setReportStep,
-    reportStep,
-    reportInProgress: !isEmptyDraft(draft),
+    // Session and messages
+    user, sessionReady, busy, error, notice, signIn, signUp, signOut, goHome, dismissMessage,
+    // Community and team
+    communities, community, members, invitationPreview, switchCommunity, createCommunity, acceptInvite, previewInvite, createInvite,
+    // Issues
+    issues, selectedIssue, openIssue, loadIssue, updateStatus, postIssueUpdate, confirmFixed, assignResponder, changePriority,
+    saveSpokenUpdate, talkAboutIssues,
+    // Report
+    draft, setDraft, reportStep, setReportStep, reportCheck, reportInProgress: !isEmptyDraft(draft),
+    startReport, reviewReport, shareIssue, joinSimilarIssue, clearReport,
   };
 }
 

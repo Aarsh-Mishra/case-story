@@ -143,7 +143,7 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 79 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. The automated checks use generated speech or typed sentences, so they can be repeated. Aarsh also tested the app with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed.
+Last results: 79 backend tests passed. All five browser tests passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. The automated checks use generated speech or typed sentences, so they can be repeated. Aarsh also tested the app with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed.
 
 ## Known gaps
 

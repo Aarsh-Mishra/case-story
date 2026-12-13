@@ -27,6 +27,25 @@ This is a working prototype with a fictional demo community. It has no governmen
 
 See the [demo script](docs/demo-script.md) to try the full story, and [Progress and handoff](docs/progress.md) for the current state and known gaps.
 
+## Find your way around the code
+
+Each layer calls only the one after it: page → logic → crud on the frontend, and router → logic → crud on the backend. Every file starts with one line that says what it does.
+
+**Follow one spoken report through the code:**
+
+| Step | File |
+| --- | --- |
+| 1. Listen, get a reply, speak it, and listen again | `frontend/src/logic/useVoiceLoop.ts` |
+| 2. Send the words to the server | `frontend/src/crud/voice.ts` → `backend/app/router/voice.py` |
+| 3. Choose what Mitra says next | `backend/app/logic/conversation.py` |
+| 4. Work out what the person meant | `backend/app/logic/understanding.py`, with the prompts in `prompts.py` |
+| 5. Check priority, place, and duplicates with our own rules | `backend/app/logic/triage.py` |
+| 6. Let the AI look up facts, but never change them | `backend/app/logic/mitra_tools.py` |
+| 7. After a clear yes, check access and set the deadline | `backend/app/logic/issues.py` |
+| 8. Save the report | `backend/app/crud/issues.py` |
+
+Workers' updates and residents' confirmations follow the same path through `issue_conversation.py` and `update_understanding.py`. All calls to the AI and speech service are in `backend/app/infrastructure/sarvam.py`.
+
 ## Planning documents
 
 Start with [the product and implementation planning pack](docs/README.md). It describes the broader product, the implemented prototype, API contracts, page flows, architecture, voice limitations, and draft Canva references. Application routes use `/api/v1`; breaking API changes require a new major path such as `/api/v2`.

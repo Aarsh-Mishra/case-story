@@ -71,8 +71,7 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
         if intent == 'yes' and similar:
             reply = 'already_reported' if similar['already_following'] else 'join'
             return answer(language_code, state, reply, action='join', similar=similar)
-        state['declined_issue_id'] = similar['id'] if similar else None
-        return next_question(community_id, member, language_code, state)
+        return next_question(community_id, member, language_code, decline_issue(state, similar))
 
     if expects == 'confirmation' and intent in ('yes', 'no'):
         if intent == 'yes':
@@ -91,8 +90,7 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
 
     if expects == 'same_issue' and says_different(text):
         # Do not ask about the same issue again after the new details are added.
-        similar = describe_similar_issue(community_id, member, draft)
-        state['declined_issue_id'] = similar['id'] if similar else None
+        state = decline_issue(state, describe_similar_issue(community_id, member, draft))
 
     was_emergency = state['priority'] == 'emergency'
     state = update_report(state, meaning)
@@ -100,6 +98,11 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
     if state['priority'] == 'emergency' and not was_emergency:
         result['reply'] = localize('emergency', language_code) + result['reply']
     return result
+
+
+def decline_issue(state: dict, issue: dict | None) -> dict:
+    """Remember the similar issue that the resident said is a different problem."""
+    return {**state, 'declined_issue_id': issue['id'] if issue else None}
 
 
 def update_report(state: dict, meaning: dict) -> dict:
