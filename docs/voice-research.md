@@ -1,5 +1,7 @@
 # Voice technology research for the shared issue desk
 
+**History only.** This was written for Round 2. The app now uses Sarvam for the whole conversation; see [Progress and handoff](progress.md).
+
 ## What “smooth” voice interaction needs
 
 The voice-led part of the product vision is the resident reporting an issue and correcting it before sharing. In the prototype, the resident uses browser recognition to create a transcript and browser speech synthesis reads back the report during review. Issue timeline updates are text. Coordinators and responders use a clear queue and simple status controls.

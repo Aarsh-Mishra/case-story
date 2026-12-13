@@ -2,7 +2,18 @@
 
 **Read this first when picking up the project.** Update it in the same commit as each feature.
 
-Last updated: 12 December 2026, during Step 6.
+Last updated: 13 December 2026, before the finale.
+
+## Where we are
+
+- **All planned features are built** and merged into `main`. No large feature is in progress.
+- **The demo runs on Aarsh's laptop** with Docker. Aarsh tried it and reported that it worked.
+- **A hosted copy is the backup.** It runs the same app on Render. See [Deployment](deployment.md).
+- **What is left is polish.** See [Finale day](#finale-day).
+
+## What we are building
+
+Apni Baat is a shared repair desk for apartment societies. A resident tells Mitra, the voice helper, what is wrong. The coordinator assigns a worker. The worker updates the job by speaking. Mitra then asks the resident if it is really fixed: yes confirms it, and no reopens it. Each person can use their own language.
 
 ## Goal
 
@@ -12,7 +23,7 @@ Round 1 scoring: build depth 50%, live reliability 20%, voice-first flow 15%, us
 
 Round 2 scoring (top 15), 25% each: market, competition and adoption, technical depth, risks.
 
-**Pitch:** the resident reports by speaking, the repair worker updates by speaking, and the issue closes only when the resident says it is fixed. ADDA already advertises voice complaints, so the worker's voice flow and resident confirmation are what set this apart.
+**What sets it apart:** the repair worker also updates by speaking, and a repair counts as confirmed only when the resident says it is fixed. Protect these two flows first.
 
 ## Steps
 
@@ -23,7 +34,7 @@ Round 2 scoring (top 15), 25% each: market, competition and adoption, technical 
 | 3. Mitra conversation: follow-up questions and spoken corrections | Done | `feat/mitra-conversation` |
 | 4. Worker voice updates and resident voice confirmation | Done | `feat/worker-voice` |
 | 5. Fallbacks and off-script testing | Done, except real microphones | `feat/tough-testing` |
-| 6. Demo script, pitch, and jury answers | Demo script done and rehearsed; pitch in progress | `feat/demo-ready` |
+| 6. Demo script, pitch, and jury answers | Demo script done and rehearsed; Aarsh is practising the pitch | `feat/demo-ready` |
 
 Each branch started from the one before it, and all of them are merged into `main`. Start new work on a new branch, and merge only when Aarsh approves.
 
@@ -88,7 +99,7 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 73 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. A person speaking into a real microphone is still to be checked.
+Last results: 73 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. Aarsh then tried the app and reported that it worked; there is no measured accuracy for real voices.
 
 ## Known gaps
 
@@ -102,12 +113,30 @@ Last results: 73 backend tests passed. All three browser journeys passed with an
 - A signed-in user with a community cannot open the page to add another one.
 - Sign-in has no rate limit.
 
-## Next: Step 6
+## Finale day
 
-- Try a real microphone and phone in a noisy place.
-- Practise the demo script with a person speaking.
-- Judges use Aarsh's laptop, so the app does not need hosting. Their own phones would need HTTPS for the microphone.
-- Write fixed Mitra phrases for the demo languages, checked by a native speaker, if the demo goes beyond Hindi and English.
+There are 5 hours. Only polish, and keep `main` working at all times.
+
+**Order of work**
+
+1. Run the [demo script](demo-script.md) once on the venue's Wi-Fi, before changing anything.
+2. Fix what mentors find, starting with anything that stops a voice step.
+3. Then take small items from the list below, one at a time.
+4. Stop changing code one hour before judging. Reset the demo data and rehearse.
+
+**Small items, most useful first**
+
+| Item | Where | Done when |
+| --- | --- | --- |
+| Add words that mentors used and the rules missed | `backend/app/logic/triage_words.py` | A test contains the missed sentence |
+| Show the microphone, Yes, and No buttons in Hindi when Hindi is chosen | `frontend/src/components/voice/ConversationPanel.tsx` and the pages that pass `yesOrNo` | The browser tests pass, with their button names updated |
+| Limit repeated sign-in attempts | `backend/app/logic/auth.py`, using the idea in `infrastructure/rate_limit.py` | A test covers it, and the demo accounts can still switch quickly |
+
+**Do not start today:** photos, notifications, phone calls, payments, maps, new user roles, a new AI service, or a redesign. They are future ideas for the pitch.
+
+**If a change goes wrong:** go back to the working version with `git switch main`, then run `docker compose up -d --build`. Building needs good internet, so try changes early.
+
+**After the finale:** replace the Sarvam key in `.env` and on Render.
 
 ## Working rules
 
@@ -115,4 +144,6 @@ Last results: 73 backend tests passed. All three browser journeys passed with an
 - Keep code simple, start each file with a one-line description, and add tests for each rule.
 - Add a numbered SQL migration for schema changes. Migrations run at every start, so they must be safe to repeat.
 - Do not log speech, issue text, or locations. Do not add GitHub Actions.
-- Push with Aarsh's personal GitHub account over SSH.
+- Push with Aarsh's personal GitHub account over SSH. The `gh` command is signed in to a work account, so do not use it here.
+- The Sarvam key lives only in `.env` and in Render's settings. Never print, log, or commit it.
+- Pitch and jury notes are PDFs in `docs/private/` on Aarsh's laptop. Git ignores that folder, so never add it.

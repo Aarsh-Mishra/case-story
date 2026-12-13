@@ -1,6 +1,6 @@
 # Apni Baat — finalized product scope
 
-**Scope status:** The product vision is broader than the completed Round 2 prototype. The prototype demonstrates one resident-to-team issue journey; optional hosting is a separate delivery step.
+**Scope status:** The product vision is broader than the prototype. The prototype demonstrates one issue journey, from a spoken report to a confirmed repair.
 
 ## Product in one sentence
 
@@ -47,7 +47,7 @@ Residents report, answer, and confirm by voice. Responders hear and update their
 - A resident issue detail page with the current status and chronological update history.
 - Hindi, English, and nine more Indian languages through the voice service, with browser speech as the fallback.
 - A responsive resident experience for mobile and a clean queue/detail experience for laptop and mobile.
-- A fictional apartment community and one end-to-end demo issue, from spoken report through a manager update to resolution.
+- A fictional apartment community and one end-to-end demo issue, from spoken report to the resident's confirmation.
 
 ## Privacy and visibility
 
@@ -62,13 +62,13 @@ Residents report, answer, and confirm by voice. Responders hear and update their
 - It is not a government or municipal complaint portal, and it does not need a government account, API, or integration to work.
 - It does not claim that an issue has been filed with a city or public authority.
 - It is not a public social feed, building access-control tool, payment system, emergency-response service, legal case tracker, or analytics dashboard.
-- The prototype does not need push notifications, live audio streaming, external AI-provider keys, photos, or maps to demonstrate the core workflow.
+- The prototype has no push notifications, live audio streaming, photos, or maps. It works without an AI key, using browser speech and its own rules; a Sarvam key adds the full voice experience.
 
 ## Demo story
 
-Use a fictional apartment community, such as “Shanti Apartments,” for the demo. The intended story is a resident report followed by coordinator assignment/update, responder progress, and resident-visible resolution. The prototype does not have generated questions: the resident speaks, reviews the browser transcript, optionally enters title, category, area, or problem-start date, and explicitly shares the report. Do not imply that Mitra understands, verifies, or automatically infers details.
+The demo follows one problem in a fictional apartment community. A resident reports a leak by speaking and corrects the place. The coordinator assigns a worker, who updates the job in Hindi. The resident says it is still leaking, the worker hears why and fixes it, and the resident confirms the repair. See the [demo script](demo-script.md).
 
-This scenario demonstrates the shared report-to-resolution workflow; it does not limit the product to water issues or apartment societies.
+This scenario does not limit the product to water issues or apartment societies.
 
 ## Product growth path
 

@@ -1,5 +1,7 @@
 # Apni Baat Round 2 delivery status
 
+**History only.** This describes the app on 30 November 2026. See [Progress and handoff](progress.md) for the current app.
+
 **Status:** Local prototype implementation and Hindi/English real-microphone checks complete. Submission materials are handled separately.
 
 ## Implemented scope

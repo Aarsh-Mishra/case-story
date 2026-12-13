@@ -1,5 +1,15 @@
 # Free demo deployment
 
+## Current state
+
+The app is hosted on Render and was last deployed by hand from `main` on 13 December 2026. The address is in the Render dashboard. It is the backup for the finale; the demo runs on a laptop.
+
+- **To update it:** in Render, open the service and choose **Manual Deploy → Deploy latest commit**. Pushing to GitHub does not update it.
+- **Settings it needs:** `DATABASE_URL`, `JWT_SECRET`, and `SARVAM_API_KEY`. Without the Sarvam key, it uses browser speech and the app's own rules.
+- **Its data is separate** from the laptop's database. Do not run the demo seed against it.
+- **Anyone with the address can sign up** and use the Sarvam credits, so share it carefully.
+- **Open it a few minutes early,** because it sleeps when nobody uses it.
+
 ## Recommended setup
 
 Use one Render Docker web service to serve the Vite frontend and FastAPI API from the same origin, with Neon Free PostgreSQL for the database. This preserves the existing HttpOnly `SameSite=Lax` session cookie without requiring cross-site cookie changes. The deployment files are [`Dockerfile.deploy`](../Dockerfile.deploy) and [`render.yaml`](../render.yaml); local Docker Compose is unchanged.

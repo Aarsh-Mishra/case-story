@@ -36,7 +36,7 @@
 
 ### Resident view
 
-One Mitra greeting, one action (“Tell Mitra what needs attention”), a Hindi or English recognition choice, and a short list of the resident's own recent issues with current status. A resident may speak mixed Hindi and English while choosing the closer locale. No public issue feed.
+One Mitra greeting, one action (“Tell Mitra what needs attention”), and a short list of the resident's own recent issues with current status. The language is chosen inside the conversation with Mitra. No public issue feed.
 
 **API:** `GET /api/v1/communities`; `GET /api/v1/communities/:communityId/issues?limit=5`.
 
