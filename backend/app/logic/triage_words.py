@@ -148,6 +148,7 @@ NO_WORDS = [
     'no', 'nope', 'not', 'wrong', 'different', 'change', 'nahi', 'nahin', 'galat', 'alag', 'mat',
     'नहीं', 'ना', 'गलत', 'अलग', 'मत', 'नो',
 ]
+DIFFERENT_WORDS = ['different', 'another', 'not the same', 'not same', 'alag', 'dusra', 'dusri', 'doosra', 'doosri', 'अलग', 'दूसरा', 'दूसरी']
 # These words only complete an answer, as in "bhej do" or "send it".
 ANSWER_ENDINGS = ['do', 'karo', 'kar', 'it', 'please', 'dijiye', 'दो', 'करो', 'कर', 'दीजिए', 'प्लीज']
 UNKNOWN_WORDS = ['dont know', 'don t know', 'not sure', 'skip', 'pata nahi', 'nahi pata', 'maloom nahi', 'पता नहीं', 'नहीं पता', 'मालूम नहीं']

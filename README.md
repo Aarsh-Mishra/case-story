@@ -46,7 +46,7 @@ For a local test journey, you can explicitly load the fictional fixture after st
 
 To run the browser journey locally, start the Compose app, then run `npm ci` and `npm run test:e2e` from `frontend/`. The test uses Google Chrome (set `PLAYWRIGHT_CHANNEL=msedge` for Microsoft Edge), simulates the browser speech-recognition result, and removes its temporary accounts and issue data when it finishes.
 
-Hindi and English real-microphone transcription have been confirmed by the user in their local browser. Browser support and recognition quality can vary.
+In Round 2, Hindi and English were checked with a real microphone using the browser's speech recognition. The new voice service has been tested with generated speech; use the [test cases](docs/test-cases.md) to check it with your own voice. Speech quality can vary.
 
 For the optional free hosted demo, see the [deployment guide](docs/deployment.md). The checked-in Render setup generates a production JWT secret and uses Neon for PostgreSQL; hosted deployment is separate from local Docker Compose.
 

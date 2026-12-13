@@ -7,7 +7,7 @@ Last updated: 13 December 2026, before the finale.
 ## Where we are
 
 - **All planned features are built** and merged into `main`. No large feature is in progress.
-- **The demo runs on Aarsh's laptop** with Docker. Aarsh tried it and reported that it worked.
+- **The demo runs on Aarsh's laptop** with Docker. **It has not been tested with a person's voice yet.** Use the [test cases](test-cases.md).
 - **A hosted copy is the backup.** It runs the same app on Render. See [Deployment](deployment.md).
 - **What is left is polish.** See [Finale day](#finale-day).
 
@@ -116,6 +116,7 @@ Each branch started from the one before it, and all of them are merged into `mai
 - `repeatIfLost()` in `crud/api.ts` repeats a lost request once. Only requests that save nothing use it.
 - Reporting and existing issues now share the remembered language, so the greeting is in the right language.
 - Pitch notes are kept outside the public repository.
+- “No, this is a different problem” now counts as a no. Before, Mitra asked about the same issue again (`says_different()` in `understanding.py`).
 
 ## Run and test
 
@@ -131,7 +132,7 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 73 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. Aarsh then tried the app and reported that it worked; there is no measured accuracy for real voices.
+Last results: 74 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. All of this used generated speech or typed sentences; testing with a person's voice is still to be done.
 
 ## Known gaps
 
@@ -151,7 +152,7 @@ There are 5 hours. Only polish, and keep `main` working at all times.
 
 **Order of work**
 
-1. Run the [demo script](demo-script.md) once on the venue's Wi-Fi, before changing anything.
+1. Go through Part A of the [test cases](test-cases.md), then run the [demo script](demo-script.md) once on the venue's Wi-Fi, before changing anything.
 2. Fix what mentors find, starting with anything that stops a voice step.
 3. Then take small items from the list below, one at a time.
 4. Stop changing code one hour before judging. Reset the demo data and rehearse.

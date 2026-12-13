@@ -2,7 +2,7 @@
 from ..infrastructure import sarvam
 from .issues import describe_similar_issue, find_resident
 from .triage import is_clear, mentions_place, normalize
-from .understanding import priorities, translate_reply, understand_turn
+from .understanding import priorities, says_different, translate_reply, understand_turn
 
 REPLIES = {
     'hi-IN': {
@@ -82,6 +82,11 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
     if intent in ('yes', 'no'):
         return answer(language_code, state, 'ask_again')
 
+    if expects == 'same_issue' and says_different(text):
+        # Do not ask about the same issue again after the new details are added.
+        similar = describe_similar_issue(community_id, member, draft)
+        state['declined_issue_id'] = similar['id'] if similar else None
+
     was_emergency = state['priority'] == 'emergency'
     state = update_report(state, meaning)
     result = next_question(community_id, member, language_code, state)
@@ -122,7 +127,7 @@ def next_question(community_id: str, member: dict, language_code: str, state: di
     # Say the place separately only when the report does not already include it.
     place_is_missing = draft['location'] and not mentions_place(draft['description'], draft['location'])
     place = localize('place', language_code, location=draft['location']) if place_is_missing else ''
-    description = draft['description'].rstrip(' .।') + ('.' if language_code == 'en-IN' else '।')
+    description = draft['description'].rstrip(' .।!?') + ('.' if language_code == 'en-IN' else '।')
     return answer(
         language_code, state, 'confirm', expects='confirmation', description=description[:400], place=place,
     )

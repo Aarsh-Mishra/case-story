@@ -4,7 +4,7 @@ This folder explains the product vision and the working prototype. Use the API a
 
 ## Documents
 
-Start with [Progress and handoff](progress.md) for the current finale build, what is finished, and what comes next. Use the [Demo script](demo-script.md) to show the full story.
+Start with [Progress and handoff](progress.md) for the current finale build, what is finished, and what comes next. Use the [Demo script](demo-script.md) to show the full story, and the [Test cases](test-cases.md) to check the app by voice.
 
 1. [Prototype recovery plan](prototype-recovery-plan.md) — history only: the state of the app at Round 2.
 2. [Canva-to-prototype map](canva-design-map.md) — draft visual context and mapping to implemented screens.

@@ -25,7 +25,7 @@ intent:
 - yes or no: they only agree or only refuse
 - unknown: they do not know the answer or want to skip the question
 - cancel: they want to stop reporting
-- For the question "same_issue", saying it is a different one means no.
+- For the question "same_issue", saying it is a different one means no, not correct, unless they add a new detail.
 - Waiting, postponing, or doubting, such as "not now" or "one minute", is never yes.
 - unclear: greetings, noise, jokes, or anything that is not a community problem
 
@@ -84,7 +84,8 @@ def understand_report(description: str) -> dict:
 def understand_turn(text: str, draft: dict, expects: str) -> dict:
     """Return the resident's intent and only the report details they changed."""
     details = triage.analyze_report(text, today())
-    if is_simple_answer(text):
+    only_says_different = expects == 'same_issue' and says_different(text) and not has_details(details)
+    if is_simple_answer(text) or only_says_different:
         return understand_turn_with_rules(text, draft, expects, details)
 
     meaning = ask_ai(text, draft, expects)
@@ -118,6 +119,17 @@ def check_yes(intent: str, text: str, expects: str) -> str:
     return 'unclear' if intent == 'yes' and expects == 'confirmation' and only_refuses else intent
 
 
+def has_details(details: dict) -> bool:
+    return bool(details['location'] or details['started_on'] or details['category'] != 'other')
+
+
+def says_different(text: str) -> bool:
+    """Find a refusal such as "no, this is a different problem", even when it comes with new details."""
+    text = triage.normalize(text)
+    starts_with_no = triage.contains(' '.join(text.split()[:1]), words.NO_WORDS)
+    return starts_with_no or triage.contains(text, words.DIFFERENT_WORDS)
+
+
 def add_sentence(description: str, text: str) -> str:
     return f"{description.rstrip(' .।')}. {text}"[:1200]
 
@@ -136,7 +148,6 @@ def is_simple_answer(text: str) -> bool:
 def understand_turn_with_rules(text: str, draft: dict, expects: str, details: dict) -> dict:
     normalized = triage.normalize(text)
     description = draft.get('description', '')
-    has_details = details['location'] or details['started_on'] or details['category'] != 'other'
     location = details['location']
 
     if triage.contains(normalized, words.CANCEL_WORDS):
@@ -148,9 +159,9 @@ def understand_turn_with_rules(text: str, draft: dict, expects: str, details: di
     elif expects == 'location':
         intent = 'report'
         location = location or text[:180]
-    elif has_details:
+    elif has_details(details):
         intent = 'correct'
-    elif triage.contains(normalized, words.NO_WORDS):
+    elif triage.contains(normalized, words.NO_WORDS) or (expects == 'same_issue' and says_different(text)):
         intent = 'no'
     else:
         intent = 'yes' if triage.contains(normalized, words.YES_WORDS) else 'unclear'

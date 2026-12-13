@@ -90,6 +90,23 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(self.talk('B block ki lift band hai', 'haan')['action'], 'join')
         self.assertEqual(self.talk('B block ki lift band hai', 'nahi alag hai')['state']['expects'], 'confirmation')
 
+    def test_a_different_problem_is_not_asked_about_again(self):
+        self.mocks['issues'].return_value = [{
+            'id': 'issue-id', 'category': 'lift_maintenance', 'title': None, 'description': 'Lift band hai',
+            'location': 'B Block', 'status': 'submitted', 'created_at': datetime.now(timezone.utc), 'report_count': 1,
+            'reporter_membership_id': 'neighbour',
+        }]
+        state = self.talk('B block ki lift band hai')['state']
+        self.mocks['ai'].side_effect = None
+        # The AI sometimes calls this a correction instead of a no.
+        self.mocks['ai'].return_value = ai_answer(intent='correct', description='B block ki lift band hai')
+        for text in ['No, this is a different problem', 'It is another problem', 'No, it is on the third floor']:
+            result = take_turn('user-id', 'community-id', text, 'en-IN', state)
+            self.assertEqual(result['state']['expects'], 'confirmation', text)
+            self.assertNotIn('problem', result['state']['draft']['description'])
+        result = take_turn('user-id', 'community-id', 'It is also very noisy', 'en-IN', state)
+        self.assertEqual(result['state']['expects'], 'same_issue')
+
     def test_opens_the_residents_own_matching_issue(self):
         self.mocks['issues'].return_value = [{
             'id': 'issue-id', 'category': 'lift_maintenance', 'title': None, 'description': 'Lift band hai',
