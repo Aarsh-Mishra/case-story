@@ -45,6 +45,13 @@ class IssueConversationTests(unittest.TestCase):
         for part in ['2 काम', 'emergency', 'देर', 'B Block', 'Paani nahi aa raha']:
             self.assertIn(part, reply)
 
+    def test_greets_once_in_each_conversation(self):
+        for role in ('responder', 'resident'):
+            self.mocks['issues'].return_value = [make_issue('1', status='needs_info' if role == 'resident' else 'in_progress')]
+            self.assertTrue(self.talk(role=role)['reply'].startswith('नमस्ते'))
+        self.mocks['issues'].return_value = [make_issue('1'), make_issue('2')]
+        self.assertNotIn('नमस्ते', self.talk('agla')['reply'])
+
     def test_worker_hears_why_a_job_was_reopened(self):
         self.mocks['detail'].return_value = {'events': [
             {'type': 'status_changed', 'actor_role': 'resident', 'new_status': 'in_progress', 'message': 'Gate abhi bhi khula hai'},

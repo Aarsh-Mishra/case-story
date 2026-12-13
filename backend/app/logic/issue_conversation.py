@@ -9,6 +9,7 @@ from .update_understanding import UpdateMeaning, understand_update
 
 REPLIES = {
     'hi-IN': {
+        'greeting': 'नमस्ते, मैं मित्रा हूं। ',
         'job_count': 'आपके {count} काम बाकी हैं। ',
         'job': '{flags}{place}{problem} {resident_note}क्या update है?',
         'resident_reply': 'Resident ने अभी बताया: {message} ',
@@ -34,6 +35,7 @@ REPLIES = {
         'stop': 'ठीक है, फिर मिलते हैं।',
     },
     'en-IN': {
+        'greeting': 'Hello, I am Mitra. ',
         'job_count': 'You have {count} open jobs. ',
         'job': '{flags}{place}{problem} {resident_note}What is the update?',
         'resident_reply': 'The resident now says: {message} ',
@@ -78,8 +80,10 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
     introduction = ''
     if text and state['issue_id']:
         introduction = localize('job_changed', language_code)
-    elif not state['issue_id'] and not state['finished_issue_ids'] and member['role'] == 'responder' and len(waiting) > 1:
-        introduction = localize('job_count', language_code, count=len(waiting))
+    elif not state['finished_issue_ids']:
+        introduction = localize('greeting', language_code)
+        if not state['issue_id'] and member['role'] == 'responder' and len(waiting) > 1:
+            introduction += localize('job_count', language_code, count=len(waiting))
     return introduce(issue or next(iter(waiting), None), member, language_code, state, introduction)
 
 

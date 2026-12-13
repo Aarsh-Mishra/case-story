@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from app.infrastructure import sarvam
 from app.logic.conversation import take_turn
+from app.logic.mitra_tools import report_tools
 from app.logic.understanding import understand_report, understand_turn
 
 
@@ -53,6 +54,25 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(result['action'], 'listen')
 
         self.assertEqual(self.talk('Lift kharab hai', 'B block', 'haan bhej do')['action'], 'share')
+
+    def test_greets_before_continuing_an_unfinished_report(self):
+        state = self.talk('B block ki lift band hai')['state']
+        reply = take_turn('user-id', 'community-id', '', 'hi-IN', state)['reply']
+        self.assertTrue(reply.startswith('नमस्ते'))
+        self.assertIn('भेज दूं', reply)
+
+    def test_the_similar_issue_check_hides_private_details(self):
+        self.mocks['issues'].return_value = [{
+            'id': 'issue-id', 'category': 'lift_maintenance', 'title': 'Secret title', 'description': 'Lift band hai',
+            'location': 'B Block', 'status': 'submitted', 'created_at': datetime.now(timezone.utc), 'report_count': 1,
+            'reporter_membership_id': 'neighbour',
+        }]
+        find_similar_issue = report_tools('community-id', {'id': 'me'})[1].run
+        self.assertEqual(
+            find_similar_issue('B block ki lift band hai', ''),
+            {'found': True, 'category': 'lift_maintenance', 'location': 'B Block'},
+        )
+        self.assertEqual(find_similar_issue('C block ki lift band hai', ''), {'found': False})
 
     def test_does_not_ask_for_a_place_it_already_heard(self):
         self.assertEqual(self.talk('B block ki lift band hai')['state']['expects'], 'confirmation')

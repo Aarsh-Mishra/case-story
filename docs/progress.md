@@ -116,7 +116,17 @@ Each branch started from the one before it, and all of them are merged into `mai
 - `repeatIfLost()` in `crud/api.ts` repeats a lost request once. Only requests that save nothing use it.
 - Reporting and existing issues now share the remembered language, so the greeting is in the right language.
 - Pitch notes are kept outside the public repository.
+- The landing page now scrolls and explains the whole app (`LandingStory.tsx` and `LandingSections.tsx` in `frontend/src/pages/public/`). If a rule, language, or target time changes, update its text there too.
 - “No, this is a different problem” now counts as a no. Before, Mitra asked about the same issue again (`says_different()` in `understanding.py`).
+
+**Finale day, after mentor feedback**
+- `backend/app/logic/prompts.py` holds every system prompt: who Mitra is, the rules she always follows, and one task for reporting, job updates, and translation.
+- `backend/app/logic/mitra_tools.py` gives the AI two read-only checks while a resident reports: `check_priority` (our safety rules) and `find_similar_issue` (our records, without private details). `sarvam.py` runs them in `run_checks()`.
+- The AI chooses when to call a check. It has no function that saves, sends, assigns, or closes. Our code repeats both checks afterwards and still chooses the next question.
+- If the checks fail or take over 2 seconds, Mitra answers without them. Without AI, the word rules work as before.
+- The log shows `mitra_check_completed` with the check's name, never the person's words.
+- Mitra greets once at the start of every conversation.
+- A worker's or resident's note now stays in the language they spoke. English answers used to come back in Hinglish.
 
 ## Run and test
 
@@ -132,7 +142,7 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 74 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. The automated checks use generated speech or typed sentences, so they can be repeated. Aarsh also tested the app with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed.
+Last results: 79 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. The automated checks use generated speech or typed sentences, so they can be repeated. Aarsh also tested the app with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed.
 
 ## Known gaps
 

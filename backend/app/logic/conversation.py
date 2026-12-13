@@ -1,11 +1,13 @@
 """Decides what Mitra says next while a resident reports an issue."""
 from ..infrastructure import sarvam
 from .issues import describe_similar_issue, find_resident
+from .mitra_tools import report_tools
 from .triage import is_clear, mentions_place, normalize
 from .understanding import priorities, says_different, translate_reply, understand_turn
 
 REPLIES = {
     'hi-IN': {
+        'greeting': 'नमस्ते, मैं मित्रा हूं। ',
         'ask_problem': 'नमस्ते, मैं मित्रा हूं। बताइए, क्या दिक्कत है और कहां है?',
         'ask_again': 'माफ़ कीजिए, मैं समझ नहीं पाई। क्या खराब है और कहां है, फिर से बताइए।',
         'ask_location': 'समझ गई। यह किस जगह की बात है? जैसे B Block या main gate।',
@@ -23,6 +25,7 @@ REPLIES = {
         'place_inline': ', {location} में',
     },
     'en-IN': {
+        'greeting': 'Hello, I am Mitra. ',
         'ask_problem': 'Hello, I am Mitra. What is the problem, and where is it?',
         'ask_again': 'Sorry, I did not understand. Please tell me what is wrong and where it is.',
         'ask_location': 'Got it. Where is this? For example, B Block or the main gate.',
@@ -48,10 +51,14 @@ def take_turn(user_id: str, community_id: str, text: str, language_code: str, st
     draft = {**state['draft'], 'language': sarvam.languages[language_code]}
     state = {**state, 'draft': draft}
     if not text:
-        return next_question(community_id, member, language_code, state)
+        result = next_question(community_id, member, language_code, state)
+        if draft['description']:
+            # The first question already has a greeting, but an unfinished report continues without one.
+            result['reply'] = localize('greeting', language_code) + result['reply']
+        return result
 
     expects = state['expects']
-    meaning = understand_turn(text, draft, expects)
+    meaning = understand_turn(text, draft, expects, report_tools(community_id, member))
     intent = meaning['intent']
     if intent == 'cancel':
         return answer(language_code, state, 'cancel', action='cancel')

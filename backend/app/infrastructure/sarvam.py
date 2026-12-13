@@ -3,6 +3,8 @@ import base64
 import json
 import os
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from functools import lru_cache
 
 import httpx
@@ -26,6 +28,16 @@ languages = {
 
 class SarvamError(Exception):
     """Means the caller should use its fallback."""
+
+
+@dataclass
+class Tool:
+    """Describes one read-only check that the AI may ask our code to run."""
+    name: str
+    description: str
+    # Each argument is text, with a description for the AI.
+    arguments: dict[str, str]
+    run: Callable[..., dict]
 
 
 def is_available() -> bool:
@@ -57,13 +69,15 @@ def speak(text: str, language_code: str) -> bytes:
         raise SarvamError from error
 
 
-def complete_json(instructions: str, content: str, schema: dict) -> dict:
+def complete_json(instructions: str, content: str, schema: dict, tools: list[Tool] | None = None) -> dict:
     """Return an answer that follows the JSON schema, using the second model when the first is busy."""
+    question = [{'role': 'system', 'content': instructions}, {'role': 'user', 'content': content}]
     for model in chat_models:
         try:
+            checks = run_checks(model, question, tools) if tools else []
             result = request('/v2/chat/completions', name=model, timeout=5, json={
                 'model': model,
-                'messages': [{'role': 'system', 'content': instructions}, {'role': 'user', 'content': content}],
+                'messages': question + checks,
                 'temperature': 0.1,
                 'max_tokens': 700,
                 'response_format': {
@@ -74,6 +88,45 @@ def complete_json(instructions: str, content: str, schema: dict) -> dict:
         except (SarvamError, KeyError, IndexError, TypeError, ValueError):
             continue
     raise SarvamError
+
+
+def run_checks(model: str, question: list[dict], tools: list[Tool]) -> list[dict]:
+    """Let the AI choose checks, run them in our code, and return the results for its answer."""
+    tools_by_name = {tool.name: tool for tool in tools}
+    try:
+        # The separate name keeps a slow check from also pausing normal answers.
+        result = request('/v2/chat/completions', name=f'{model} checks', timeout=2, json={
+            'model': model, 'messages': question, 'tools': [describe_tool(tool) for tool in tools],
+            'tool_choice': 'auto', 'temperature': 0.1, 'max_tokens': 300,
+        })
+        # Each check runs at most once.
+        calls = {call['function']['name']: call for call in result['choices'][0]['message'].get('tool_calls') or []}
+        calls = {name: call for name, call in calls.items() if name in tools_by_name}
+        if not calls:
+            return []
+        messages = [{'role': 'assistant', 'content': '', 'tool_calls': list(calls.values())}]
+        for name, call in calls.items():
+            tool = tools_by_name[name]
+            given = json.loads(call['function']['arguments'])
+            found = tool.run(**{key: str(given.get(key) or '')[:1200] for key in tool.arguments})
+            messages.append({'role': 'tool', 'tool_call_id': call['id'], 'content': json.dumps(found, ensure_ascii=False)})
+            logger.info('mitra_check_completed', check=name)
+        return messages
+    except (SarvamError, KeyError, IndexError, TypeError, AttributeError, ValueError):
+        # The AI can still answer without the checks, and our code repeats them afterwards.
+        return []
+
+
+def describe_tool(tool: Tool) -> dict:
+    return {'type': 'function', 'function': {
+        'name': tool.name,
+        'description': tool.description,
+        'parameters': {
+            'type': 'object',
+            'properties': {key: {'type': 'string', 'description': text} for key, text in tool.arguments.items()},
+            'required': list(tool.arguments),
+        },
+    }}
 
 
 def request(path: str, name: str = '', **options) -> dict:

@@ -53,6 +53,7 @@ case-story/
 - **Frontend:** page → logic → CRUD → API. Pages render UI; logic owns interaction state; CRUD modules call the API; models describe browser data.
 - **Backend:** router → logic → CRUD → models. Routers bind HTTP input and declare response models; logic checks permissions and applies rules; CRUD owns SQL; Pydantic models validate request and response shapes.
 - Pydantic models use camelCase aliases on the wire and snake_case in Python, and reject extra input fields. FastAPI validates request bodies before calling a route and validates/serializes results declared with `response_model`.
+- `prompts` holds the system prompts, and `mitra_tools` holds the read-only checks the AI may call.
 - `triage` owns the word rules, `understanding` and `update_understanding` combine them with the AI, and `conversation` and `issue_conversation` choose what Mitra says next.
 - `issues` owns issue access, assignment, valid status transitions, and events. `communities` owns membership and invitation rules. `auth` owns passwords and sessions.
 - Keep functions small and names familiar. Add a module or dependency only when it makes the workflow clearer or safer.

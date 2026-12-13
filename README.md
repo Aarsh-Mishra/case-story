@@ -17,6 +17,7 @@ Every voice step also works by tapping and typing.
 
 **The AI listens, and the code decides.** The speech and AI service turns speech into words and explains what the person meant. The server chooses each next step, checks access, and saves nothing without a clear yes.
 
+- **The AI can check facts, but never change them.** It can call two of our read-only functions: one for how urgent a problem is, and one for whether it is already reported.
 - **Rules that need no AI** find the priority, place, start date, duplicates, deadline, and best worker from Hindi, Hinglish, and English words.
 - **Checks on the AI** reject translations that add a sentence or a number, and never treat a question or a doubt as a yes.
 - **Fallbacks** cover each service: a second AI model, then word rules; browser speech, then typing; and a retry that keeps the recording when the connection drops.

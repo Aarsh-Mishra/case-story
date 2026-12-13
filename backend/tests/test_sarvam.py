@@ -7,6 +7,7 @@ import httpx
 
 from app.infrastructure import sarvam
 from app.logic import understanding
+from app.logic.mitra_tools import check_priority
 
 
 def respond(status: int, body: dict | None = None) -> httpx.Response:
@@ -28,6 +29,29 @@ class SarvamTests(unittest.TestCase):
 
         self.assertEqual(sarvam.complete_json('', '', {}), {'ok': True})
         self.assertEqual(self.post.call_args.kwargs['json']['model'], sarvam.chat_models[1])
+
+    def test_runs_the_checks_the_ai_asks_for(self):
+        call = {'id': '1', 'function': {'name': 'check_priority', 'arguments': '{"description": "lift mein koi phasa hai"}'}}
+        unknown = {'id': '2', 'function': {'name': 'close_issue', 'arguments': '{}'}}
+        self.post.side_effect = [
+            respond(200, {'choices': [{'message': {'content': None, 'tool_calls': [call, unknown]}}]}),
+            respond(200, {'choices': [{'message': {'content': json.dumps({'ok': True})}}]}),
+        ]
+        tools = [sarvam.Tool('check_priority', '', {'description': ''}, check_priority)]
+
+        self.assertEqual(sarvam.complete_json('', '', {}, tools), {'ok': True})
+        results = [item for item in self.post.call_args.kwargs['json']['messages'] if item['role'] == 'tool']
+        self.assertEqual([item['tool_call_id'] for item in results], ['1'])
+        self.assertEqual(json.loads(results[0]['content'])['priority'], 'emergency')
+
+    def test_answers_without_the_checks_when_they_fail(self):
+        answer = respond(200, {'choices': [{'message': {'content': json.dumps({'ok': True})}}]})
+        bad_call = {'id': '1', 'function': {'name': 'check_priority', 'arguments': 'not json'}}
+        tools = [sarvam.Tool('check_priority', '', {'description': ''}, check_priority)]
+        for failure in (httpx.ReadTimeout('slow'), respond(200, {'choices': [{'message': {'tool_calls': [bad_call]}}]})):
+            sarvam.paused_until.clear()
+            self.post.side_effect = [failure, answer]
+            self.assertEqual(sarvam.complete_json('', '', {}, tools), {'ok': True})
 
     def test_does_not_wait_again_for_a_service_that_just_failed(self):
         self.post.side_effect = httpx.ReadTimeout('slow')
