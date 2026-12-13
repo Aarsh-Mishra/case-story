@@ -1,75 +1,129 @@
 # Apni Baat
 
-**Report a repair by speaking. The worker updates it by speaking. It counts as confirmed only when the resident says it is fixed.**
+**Apartment repairs, finished by voice. The resident reports by speaking, the worker updates by speaking, and a repair counts as confirmed only when the resident says it is fixed.**
 
-Apni Baat is a shared issue desk for apartment societies, housing groups, and village communities. Mitra, its voice helper, talks with residents and repair workers in their own languages.
+You report a leaking pipe. Two days later the app says "Resolved". The pipe is still leaking, and the plumber never opened the app: someone in the office closed the job. Apni Baat closes that gap. Mitra, its voice helper, talks with both sides, each in their own language.
 
-## What it does
+## Try it in two minutes
 
-1. **A resident tells Mitra what is wrong**, in Hindi, English, mixed Hindi-English, or nine more Indian languages. Mitra asks for a missing place, accepts spoken corrections, and reads the report back. Nothing is shared without a yes.
-2. **The coordinator sees one queue** with emergencies first, and assigns the suggested worker in one tap.
-3. **The worker hears each job and updates it by speaking.** Mitra translates between the resident and the worker.
-4. **Mitra asks the resident if it is really fixed.** A yes confirms the repair. A no reopens it, and the worker hears why.
+You need Docker. No AI key is required.
 
-Every voice step also works by tapping and typing.
+```sh
+docker compose up --build -d
+docker compose exec backend python -m backend.app.seed   # loads a fictional society
+```
 
-## How it works
+Open [http://localhost:5173](http://localhost:5173) and sign in with the password `case-story-demo`:
 
-**The AI listens, and the code decides.** The speech and AI service turns speech into words and explains what the person meant. The server chooses each next step, checks access, and saves nothing without a clear yes.
+| Person | Email |
+| --- | --- |
+| Resident | `resident@case-story.local` |
+| Coordinator | `coordinator@case-story.local` |
+| Repair worker | `responder@case-story.local` |
 
-- **The AI can check facts, but never change them.** It can call two of our read-only functions: one for how urgent a problem is, and one for whether it is already reported.
-- **Rules that need no AI** find the priority, place, start date, duplicates, deadline, and best worker from Hindi, Hinglish, and English words.
-- **Checks on the AI** reject translations that add a sentence or a number, and never treat a question or a doubt as a yes.
-- **Fallbacks** cover each service: a second AI model, then word rules; browser speech, then typing; and a retry that keeps the recording when the connection drops.
-- **Privacy:** the app does not store recordings or write speech to its logs. With a voice key set, Sarvam processes the speech.
+For Indian-language voice and AI understanding, copy `.env.example` to `.env`, set `SARVAM_API_KEY`, and run `docker compose up -d` again. Without a key, the app uses browser speech and its own rules. Follow the [demo script](docs/demo-script.md) for the full story.
 
-This is a working prototype with a fictional demo community. It has no government integration, does not contact emergency services, and has no public feed of reports.
+## One repair, from start to finish
 
-See the [demo script](docs/demo-script.md) to try the full story, and [Progress and handoff](docs/progress.md) for the current state and known gaps.
+```mermaid
+flowchart LR
+    A[Resident speaks] --> B[Mitra reads it back]
+    B -->|Yes| C[Coordinator assigns in one tap]
+    C --> D[Worker hears the job and answers by voice]
+    D --> E[Mitra asks the resident: is it fixed?]
+    E -->|Yes| F[Confirmed]
+    E -->|No, with the reason| D
+```
+
+1. **The resident tells Mitra what is wrong.** Mitra asks for a missing place, accepts spoken corrections, and reads the report back. Nothing is shared without a yes.
+2. **The coordinator sees one queue**, with emergencies first, and assigns the suggested worker in one tap.
+3. **The worker hears the job and updates it by speaking.** Mitra translates between the worker and the resident.
+4. **The resident decides.** A yes confirms the repair. A no reopens it, and the worker hears why.
+
+## Why voice
+
+- **Workers have wet or busy hands.** They can finish an update without typing.
+- **People speak their own language.** Mitra talks in Hindi, English, and nine more Indian languages, and understands mixed Hindi-English. A resident can speak English while the worker speaks Hindi.
+- **A conversation does what a form cannot.** Mitra asks only for what is missing and accepts "no, sorry, it is D Block".
+- **Nobody is forced to speak.** Every voice step also works by tapping and typing.
+
+## The AI listens, and our code decides
+
+Speech and language models turn speech into words and explain what the person meant. Everything after that is our own code.
+
+| What we built | How it works | Where |
+| --- | --- | --- |
+| **Conversation engine** | Our code chooses every next question and decides when a report is ready to share. The AI never does. | [`conversation.py`](backend/app/logic/conversation.py), [`issue_conversation.py`](backend/app/logic/issue_conversation.py) |
+| **Safety rules** | Rules for Hindi, Hinglish, and English find emergencies, places, and dates. The most serious result from the rules or the AI wins, so neither can hide an emergency. | [`triage.py`](backend/app/logic/triage.py) |
+| **Duplicate detection** | Reports are matched by category, building, floor, and shared words. Neighbours join one issue instead of creating five. | [`triage.py`](backend/app/logic/triage.py) |
+| **Best worker and deadlines** | Suggests the right specialist with the fewest open jobs. Targets are 1, 8, or 72 hours, based on priority. | [`communities.py`](backend/app/logic/communities.py), [`issues.py`](backend/app/logic/issues.py) |
+| **Read-only AI tools** | The AI can call two of our functions: `check_priority` and `find_similar_issue`. It has no tool to save, send, assign, or close anything. | [`mitra_tools.py`](backend/app/logic/mitra_tools.py) |
+| **Structured prompts** | One set of rules shared by every conversation, and answers that must follow a strict JSON schema. | [`prompts.py`](backend/app/logic/prompts.py) |
+| **Checks on the AI** | "Not now" never counts as a yes to share. A translation that adds a sentence or a number is rejected. | [`understanding.py`](backend/app/logic/understanding.py) |
+| **Hands-free loop** | Listens, detects the end of speech, replies aloud, and listens again. | [`useVoiceLoop.ts`](frontend/src/logic/useVoiceLoop.ts), [`listen.ts`](frontend/src/logic/listen.ts) |
+
+## It keeps working when something fails
+
+| If this fails | This takes over |
+| --- | --- |
+| The main AI model | A second model, then our own word rules |
+| The voice service | The browser's speech, then typing |
+| The AI's fact checks, after 2 seconds | Mitra answers without them, and our code runs the same checks |
+| The connection | The recording is kept, and the person can try again |
+| A translation | The original words are shown instead of a wrong translation |
+| Two people update one issue together | The second person sees the latest status, and nothing is overwritten |
+
+## Privacy and safety
+
+- **Speech stays private.** The app stores no recordings and never writes speech, reports, or locations to its logs. When a voice key is set, Sarvam processes the speech.
+- **People see only what they should.** Residents see issues they reported or joined, workers see jobs assigned to them, and the server checks access on every request. A duplicate match never shows who reported it or what they said.
+- **The AI key stays on the server.** It is never sent to the browser.
+- **Accounts are protected** with Argon2id password hashes, signed 24-hour sessions, and single-use invitations that expire. Production refuses to start with a weak secret.
+- **Emergencies come first.** Mitra tells the person to call 112 or security straight away.
 
 ## Find your way around the code
 
-Each layer calls only the one after it: page → logic → crud on the frontend, and router → logic → crud on the backend. Every file starts with one line that says what it does.
+Each layer calls only the one after it, and every source file starts with one line that says what it does.
+
+```text
+frontend/src   page → logic → crud
+backend/app    router → logic → crud → PostgreSQL
+```
 
 **Follow one spoken report through the code:**
 
 | Step | File |
 | --- | --- |
-| 1. Listen, get a reply, speak it, and listen again | `frontend/src/logic/useVoiceLoop.ts` |
-| 2. Send the words to the server | `frontend/src/crud/voice.ts` → `backend/app/router/voice.py` |
-| 3. Choose what Mitra says next | `backend/app/logic/conversation.py` |
-| 4. Work out what the person meant | `backend/app/logic/understanding.py`, with the prompts in `prompts.py` |
-| 5. Check priority, place, and duplicates with our own rules | `backend/app/logic/triage.py` |
-| 6. Let the AI look up facts, but never change them | `backend/app/logic/mitra_tools.py` |
-| 7. After a clear yes, check access and set the deadline | `backend/app/logic/issues.py` |
-| 8. Save the report | `backend/app/crud/issues.py` |
+| 1. Listen, get a reply, speak it, and listen again | [`useVoiceLoop.ts`](frontend/src/logic/useVoiceLoop.ts) |
+| 2. Send the words to the server | [`crud/voice.ts`](frontend/src/crud/voice.ts) → [`router/voice.py`](backend/app/router/voice.py) |
+| 3. Choose what Mitra says next | [`conversation.py`](backend/app/logic/conversation.py) |
+| 4. Work out what the person meant | [`understanding.py`](backend/app/logic/understanding.py) |
+| 5. Check priority, place, and duplicates with our own rules | [`triage.py`](backend/app/logic/triage.py) |
+| 6. After a clear yes, check access and set the deadline | [`logic/issues.py`](backend/app/logic/issues.py) |
+| 7. Save the report | [`crud/issues.py`](backend/app/crud/issues.py) |
 
-Workers' updates and residents' confirmations follow the same path through `issue_conversation.py` and `update_understanding.py`. All calls to the AI and speech service are in `backend/app/infrastructure/sarvam.py`.
+Workers' updates and residents' confirmations follow the same path through `issue_conversation.py` and `update_understanding.py`. Only [`sarvam.py`](backend/app/infrastructure/sarvam.py) calls the AI and speech service, so the provider can be changed in one place.
 
-## Planning documents
+**Stack:** React, TypeScript, Vite, and Tailwind; Python, FastAPI, and Pydantic; PostgreSQL with SQL migrations; Docker Compose. Speech and understanding use Sarvam's `saaras:v4`, `bulbul:v4-flash`, and `sarvam-105b-conversations`.
 
-Start with [the product and implementation planning pack](docs/README.md). It describes the broader product, the implemented prototype, API contracts, page flows, architecture, voice limitations, and draft Canva references. Application routes use `/api/v1`; breaking API changes require a new major path such as `/api/v2`.
+## Tests
 
-The stack is React, TypeScript, Vite, Tailwind, and React Router in `frontend/`; Python, FastAPI, Pydantic, and SQL migrations in `backend/`; PostgreSQL; and Docker Compose. The backend uses Argon2id password hashes, a 24-hour JWT cookie, and structured JSON logs. Canva materials are draft visual references, not approved screen specifications; current behavior is documented in the page guide and code.
-
-## Local prototype
-
-From the repository root, run:
+- **79 backend tests** cover the conversations, safety rules, duplicates, access, fallbacks, and AI tools.
+- **5 browser tests** include the full journey: a worker finishes a job by voice and the resident confirms it. They also cover a lost connection and an emergency that a neighbour joins.
+- **Real voice:** the app was also tested by speaking to it, using these [test cases](docs/test-cases.md).
 
 ```sh
-docker compose up --build
+# Browser tests: start the app first. They use Google Chrome and remove their own data.
+cd frontend && npm ci && npm run test:e2e
+
+# Backend tests: Python 3.12
+cd backend && pip install -r requirements.txt && python -m unittest discover -s tests
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The API health endpoint is [http://localhost:3000/health](http://localhost:3000/health). Stop the app with `Ctrl+C`; run `docker compose down` to remove its containers while keeping the database volume. The database starts with its schema and no accounts, communities, or issues. Create an account from the sign-in page, then create your community or join one with an invitation. No AI-provider key is required. To use Indian-language voice and AI understanding, copy `.env.example` to `.env` and set `SARVAM_API_KEY`; without it the app uses browser speech and its own rules. The backend applies checked-in SQL migrations at startup.
+## More
 
-For a local test journey, you can explicitly load the fictional fixture after starting the app with `docker compose exec backend python -m backend.app.seed`. This creates the Shanti Apartments community, five test accounts (`resident`, `neighbour`, `coordinator`, `responder`, and `electrician`, all `@case-story.local`), and six example issues. Running it again resets that demo community's issues to the same starting point. Its test password is `case-story-demo`; pass a different value with `docker compose exec -e DEMO_PASSWORD=your-test-password backend python -m backend.app.seed`. These records are optional test data; normal startup never creates them. Local startup does not deploy the application or start any hosted service. Set a private `JWT_SECRET` before sharing a deployment; production startup rejects a missing or short secret.
+[Product brief](docs/product-brief.md) · [API design](docs/api-design.md) · [Page flows](docs/frontend-pages.md) · [Deployment](docs/deployment.md) · [Progress and handoff](docs/progress.md) · [All documents](docs/README.md)
 
-To run the browser journey locally, start the Compose app, then run `npm ci` and `npm run test:e2e` from `frontend/`. The test uses Google Chrome (set `PLAYWRIGHT_CHANNEL=msedge` for Microsoft Edge), simulates the browser speech-recognition result, and removes its temporary accounts and issue data when it finishes.
+Run `docker compose down` to stop the app and keep its data. A normal start creates no accounts; the demo society is loaded only by the seed command, and running it again resets it.
 
-The app has been tested with a real voice and with automated checks. See the [test cases](docs/test-cases.md). Speech quality can vary with the microphone and background noise.
-
-For the optional free hosted demo, see the [deployment guide](docs/deployment.md). The checked-in Render setup generates a production JWT secret and uses Neon for PostgreSQL; hosted deployment is separate from local Docker Compose.
-
-## Hackathon
-
-Built for Scaler × Wispr "India Runs on Voice" by Aarsh Mishra. The repository starts with Docker Compose and needs no secret AI key. GitHub Actions are intentionally not used. Canva designs are drafts, not screen specifications.
+Built by Aarsh Mishra for Scaler × Wispr "India Runs on Voice".
