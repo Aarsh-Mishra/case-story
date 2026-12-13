@@ -7,7 +7,7 @@ Last updated: 13 December 2026, before the finale.
 ## Where we are
 
 - **All planned features are built** and merged into `main`. No large feature is in progress.
-- **The demo runs on Aarsh's laptop** with Docker. Aarsh reported that tests 1 to 12 of the [test cases](test-cases.md) passed on 13 December 2026.
+- **The demo runs on Aarsh's laptop** with Docker. Aarsh tested it with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed on 13 December 2026.
 - **A hosted copy is the backup.** It runs the same app on Render. See [Deployment](deployment.md).
 - **What is left is polish.** See [Finale day](#finale-day).
 
@@ -65,7 +65,7 @@ From the organiser's finale email. Use this to choose what to polish: a change t
 | 2. Smart rules: priority, details, duplicates, best responder, overdue | Done | `feat/smart-triage` |
 | 3. Mitra conversation: follow-up questions and spoken corrections | Done | `feat/mitra-conversation` |
 | 4. Worker voice updates and resident voice confirmation | Done | `feat/worker-voice` |
-| 5. Fallbacks and off-script testing | Done, except real microphones | `feat/tough-testing` |
+| 5. Fallbacks and off-script testing | Done | `feat/tough-testing` |
 | 6. Demo script, pitch, and jury answers | Demo script done and rehearsed; Aarsh is practising the pitch | `feat/demo-ready` |
 
 Each branch started from the one before it, and all of them are merged into `main`. Start new work on a new branch, and merge only when Aarsh approves.
@@ -132,7 +132,7 @@ Backend tests run from `backend/` with Python 3.12 and `requirements.txt` instal
 
 Demo accounts are `resident`, `neighbour`, `coordinator`, `responder` (plumber), and `electrician`, all `@case-story.local`. The password is in the main [README](../README.md).
 
-Last results: 74 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. These results used generated speech or typed sentences. Aarsh then went through tests 1 to 12 of the [test cases](test-cases.md) and reported that all passed.
+Last results: 74 backend tests passed. All three browser journeys passed with and without the key, using simulated speech and one lost connection. In a set of off-script sentences, 24 of 25 report answers and 23 of 24 job answers were understood; the other two were not saved as a yes. Chrome runs used generated Hindi and Tamil speech. They recovered from silence, a failed upload, and a wrong key. With other voices in the background, full sentences were understood, but short answers were often misheard. Nothing was saved without a yes. The automated checks use generated speech or typed sentences, so they can be repeated. Aarsh also tested the app with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed.
 
 ## Known gaps
 
