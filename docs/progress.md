@@ -19,11 +19,43 @@ Apni Baat is a shared repair desk for apartment societies. A resident tells Mitr
 
 Place in the top 15 at the Scaler × Wispr "India Runs on Voice" finale on 13 December 2026. The day includes a 5-hour build.
 
-Round 1 scoring: build depth 50%, live reliability 20%, voice-first flow 15%, user fit for voice 15%. Mentors use the app themselves, off-script.
-
-Round 2 scoring (top 15), 25% each: market, competition and adoption, technical depth, risks.
+See [How we are judged](#how-we-are-judged) for the scoring.
 
 **What sets it apart:** the repair worker also updates by speaking, and a repair counts as confirmed only when the resident says it is fixed. Protect these two flows first.
+
+## How we are judged
+
+From the organiser's finale email. Use this to choose what to polish: a change that helps no row below can wait.
+
+**Round 1: every team, scored by mentors, 100 points**
+
+| Criterion | Points | What mentors look for | What we show |
+| --- | --- | --- | --- |
+| Build depth | 50 | The logic, data, and fallbacks built beyond the APIs | Our own rules for priority, duplicates, deadlines, and the best worker; checks on the AI; a fallback for each voice and AI service |
+| Live reliability | 20 | Mentors use it themselves, off-script, and it holds up | Unclear answers, corrections, silence, and lost connections are handled; nothing is saved without a yes |
+| Voice-first flow | 15 | How much of the core task runs on voice | The resident reports, answers, and confirms by voice; the worker hears and updates jobs by voice |
+| User fit for voice | 15 | A clear user, a real pain point, and why voice wins | Workers with busy hands, and residents who would rather speak than type, each in their own language |
+
+**Round 2: top 15 teams, scored by the jury, 100 points**
+
+| Criterion | Points | What the jury looks for |
+| --- | --- | --- |
+| Problem and market opportunity | 25 | Who it is for, and how big the opportunity is |
+| Competitive edge and adoption potential | 25 | Competition, why voice wins, and what is hard to copy |
+| Technical depth and relevance | 25 | Whether the product solves the problem it describes |
+| Risks and challenges | 25 | What could go wrong, and how we would handle it |
+
+**Special awards, separate from the top 15:** Best UX, Moonshot (most ambitious), and Best Use of Voice (voice at its most useful).
+
+**Rules and expectations**
+
+- The finale continues the Round 2 project; there is no new problem statement.
+- The 5-hour build is for polishing and for using the mentors' feedback.
+- AI coding assistants, our own API keys, and other services are allowed.
+- A local app or a hosted app is fine.
+- The final deliverables are announced in the opening keynote. Write them here as soon as they are known.
+
+**Order of the day:** opening keynote, 5-hour build, Round 1, Round 2, awards.
 
 ## Steps
 

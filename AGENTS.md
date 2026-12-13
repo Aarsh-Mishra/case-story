@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Read [docs/progress.md](docs/progress.md) first. It has the goal, the current state, what to work on, and the known gaps. Update it in the same commit as each change.
+Read [docs/progress.md](docs/progress.md) first. It has the goal, the [judging criteria](docs/progress.md#how-we-are-judged), the current state, what to work on, and the known gaps. Update it in the same commit as each change.
 
 ## Now
 
