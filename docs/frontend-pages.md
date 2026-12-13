@@ -145,6 +145,8 @@ Show assigned issues and their current status, with a direct open action.
 
 **Content:** the first screen has one short explanation, Mitra artwork, “Get started”, “See how it works”, and a sign-in link. Scrolling then shows one example repair in four steps, the three roles, the languages, the priority target times, what the AI and our rules each do, and a closing action with the prototype's limits. Describe only what the app really does. Do not add testimonials, metrics, a public issue feed, or extra setup steps.
 
+**Motion:** each section stops while the next one slides over it, the four repair steps stack like cards, and their content appears in order. `useScrollStory.ts` measures and marks the sections; the effects are in `styles.css`. People who prefer less motion get a plain scrolling page.
+
 The page title is “A simpler way to resolve community issues.” Its supporting copy explains that the resident tells Mitra what needs attention and the community team follows through. The first screen has one primary “Get started” link and a secondary “Sign in” link.
 
 **Visual source:** reuse the existing Canva cream/coral palette and Mitra artwork. This small public entry page extends the eight-slide deck; it does not need a new Canva design.

@@ -27,7 +27,7 @@ const fallbacks = [
 export function LandingPeople() {
   return <Section title="Three people. One shared story.">
     <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-case-line">
-      {people.map((person) => <div key={person.name} className="md:px-8 md:first:pl-0 md:last:pr-0">
+      {people.map((person) => <div key={person.name} data-reveal className="md:px-8 md:first:pl-0 md:last:pr-0">
         <h3 className="text-sm font-semibold text-case-coral">{person.name}</h3>
         <p className="mt-2 text-xl font-semibold leading-snug tracking-tight">{person.need}</p>
         <TaskList tasks={person.features} />
@@ -40,7 +40,7 @@ export function LandingLanguages() {
   return <Section title="Speak your language. They hear theirs." className="bg-case-coral text-white">
     <p className="mt-4 max-w-xl text-pretty text-base leading-7 sm:text-lg">Report in English, and the worker can hear it in Hindi. Mixing Hindi and English is fine too.</p>
     <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 lg:grid-cols-6" aria-label="Languages Mitra speaks">
-      {Object.entries(languages).map(([code, language]) => <li key={code}>
+      {Object.entries(languages).map(([code, language]) => <li key={code} data-reveal>
         <span lang={code} className="block text-2xl font-semibold leading-snug sm:text-3xl">{language.label}</span>
         {language.label !== language.name && <span className="text-sm">{language.name}</span>}
       </li>)}
@@ -53,7 +53,7 @@ export function LandingPriorities() {
   return <Section title="Danger goes to the front." className="bg-case-paper">
     <p className="mt-4 max-w-xl text-pretty leading-7 text-case-muted">The app looks for danger in what people say, and gives every repair a target time.</p>
     <dl className="mt-10 grid gap-4 md:grid-cols-3">
-      {priorities.map((priority) => <div key={priority.name} className={`rounded-2xl p-6 ${priority.color}`}>
+      {priorities.map((priority) => <div key={priority.name} data-reveal className={`rounded-2xl p-6 ${priority.color}`}>
         <dt className="font-semibold">{priority.name}</dt>
         <dd className="mt-3 text-4xl font-semibold tracking-tight">{priority.time}</dd>
         <dd className="mt-3 leading-6">{priority.example}</dd>
@@ -66,18 +66,18 @@ export function LandingPriorities() {
 export function LandingTrust() {
   return <Section title="The AI listens. Our rules decide.">
     <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
-      <div>
+      <div data-reveal>
         <h3 className="text-xl font-semibold tracking-tight">What the AI does</h3>
         <TaskList tasks={aiTasks} />
       </div>
-      <div>
+      <div data-reveal>
         <h3 className="text-xl font-semibold tracking-tight">What our rules do</h3>
         <TaskList tasks={ruleTasks} />
       </div>
     </div>
     <h3 className="mt-14 text-xl font-semibold tracking-tight">And when something fails</h3>
     <dl className="mt-4 border-t border-case-line">
-      {fallbacks.map((fallback) => <div key={fallback.problem} className="grid gap-1 border-b border-case-line py-4 md:grid-cols-2 md:gap-16">
+      {fallbacks.map((fallback) => <div key={fallback.problem} data-reveal className="grid gap-1 border-b border-case-line py-4 md:grid-cols-2 md:gap-16">
         <dt className="font-semibold">{fallback.problem}</dt>
         <dd className="text-case-muted">{fallback.answer}</dd>
       </div>)}
@@ -86,9 +86,9 @@ export function LandingTrust() {
 }
 
 export function LandingClosing() {
-  return <footer className="overflow-hidden bg-case-ink px-4 text-white sm:px-6">
+  return <footer data-layer className="rounded-t-[2rem] bg-case-ink px-4 text-white sm:px-6">
     <div className="mx-auto max-w-6xl py-16 sm:py-20">
-      <h2 className="max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">Something broken? Just say it.</h2>
+      <h2 data-reveal className="max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">Something broken? Just say it.</h2>
       <LinkButton size="large" className="mt-7" to="/signup">Create your account</LinkButton>
       <div className="mt-14 grid gap-4 border-t border-white/20 pt-6 text-sm leading-6 text-white/80 md:grid-cols-2 md:gap-16">
         <p>Apni Baat is a working prototype. It is not connected to any government or emergency service.</p>
@@ -98,10 +98,10 @@ export function LandingClosing() {
   </footer>;
 }
 
-function Section({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) {
-  return <section className={`px-4 py-16 sm:px-6 sm:py-24 ${className}`}>
-    <div className="mx-auto max-w-6xl">
-      <h2 className="max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h2>
+function Section({ title, className = 'bg-case-canvas', children }: { title: string; className?: string; children: ReactNode }) {
+  return <section data-layer className={`flex flex-col justify-center rounded-t-[2rem] px-4 py-16 motion-safe:min-h-svh sm:px-6 sm:py-24 ${className}`}>
+    <div className="mx-auto w-full max-w-6xl">
+      <h2 data-reveal className="max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h2>
       {children}
     </div>
   </section>;

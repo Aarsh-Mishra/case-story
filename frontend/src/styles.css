@@ -2,3 +2,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Landing page: each layer stops while the next one slides over it. People who prefer less motion get a plain page. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-layer]) {
+    scroll-behavior: smooth;
+  }
+
+  [data-layer] {
+    position: sticky;
+    top: min(var(--layer-top, 0px), calc(100svh - var(--layer-height, 100svh)));
+  }
+
+  [data-layer]::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #2d2422;
+    content: '';
+    opacity: calc(var(--covered, 0) * 0.45);
+    pointer-events: none;
+  }
+
+  [data-layer='card'] {
+    transform: scale(calc(1 - var(--covered, 0) * 0.07));
+    transform-origin: top;
+  }
+
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.97);
+    transition: opacity 600ms ease-out, transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--reveal-order, 0) * var(--reveal-gap, 90ms));
+  }
+
+  [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal]:nth-child(2) { --reveal-order: 1; }
+  [data-reveal]:nth-child(3) { --reveal-order: 2; }
+  [data-reveal]:nth-child(4) { --reveal-order: 3; }
+  [data-reveal]:nth-child(n + 5) { --reveal-order: 4; }
+}

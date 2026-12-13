@@ -343,6 +343,23 @@ test('landing page explains the app on laptop and phone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
 });
 
+test('landing page sections stack up, or stay plain for people who prefer less motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const hero = page.locator('[data-layer]').first();
+  const heroTop = () => hero.evaluate((layer) => Math.round(layer.getBoundingClientRect().top));
+  const scrollDown = () => page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+
+  await page.goto('/');
+  await scrollDown();
+  expect(await heroTop()).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await scrollDown();
+  expect(await heroTop()).toBe(-500);
+  await expect(page.locator('[data-reveal]').last()).toHaveCSS('opacity', '1');
+});
+
 async function createAccount(page: Page, email: string) {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Home' })).toHaveCount(0);
