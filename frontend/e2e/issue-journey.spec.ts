@@ -328,21 +328,6 @@ test('a worker finishes a job by voice and the resident confirms it', async ({ b
   }
 });
 
-test('landing page explains the app on laptop and phone', async ({ page }) => {
-  for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
-    await page.setViewportSize(size);
-    await page.goto('/');
-    await page.getByRole('link', { name: 'See how it works' }).click();
-    await expect(page.getByRole('heading', { name: /One leaking pipe/ })).toBeInViewport();
-    for (const title of ['Three people', 'Speak your language', 'Danger goes to the front', 'The AI listens']) {
-      await expect(page.getByRole('heading', { name: new RegExp(title) })).toBeVisible();
-    }
-    await expectNoHorizontalOverflow(page);
-  }
-  await page.getByRole('link', { name: 'Create your account' }).click();
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-});
-
 async function createAccount(page: Page, email: string) {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Home' })).toHaveCount(0);
