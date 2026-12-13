@@ -10,16 +10,16 @@ Start with [Progress and handoff](progress.md) for the current finale build, wha
 2. [Canva-to-prototype map](canva-design-map.md) — draft visual context and mapping to implemented screens.
 3. [Product brief](product-brief.md) — community users, resident-to-team workflow, privacy, prototype scope, and demo.
 4. [Final product decisions](decisions.md) — the settled product scope and implementation baseline.
-5. [Implementation plan](implementation-plan.md) — frontend/backend layers, database entities, authorization, logging, and delivery phases.
+5. [Implementation plan](implementation-plan.md) — folder structure, frontend/backend layers, database entities, authorization, and logging.
 6. [Versioned API design](api-design.md) — `/api/v1` contracts, permissions, role-specific routes, and page-by-page calls.
 7. [Frontend and page flows](frontend-pages.md) — resident, coordinator, and responder screens with responsive behavior and API calls.
 8. [Canva design references](canva-designs.md) — existing female Mitra designs and community-team references.
 9. [Voice technology research](voice-research.md) — history only: the research behind the Round 2 voice choice.
-10. [Free demo deployment](deployment.md) — Render and Neon setup, generated secrets, and free-tier limits.
+10. [Free demo deployment](deployment.md) — how the hosted copy is updated, its setup, and its free-tier limits.
 
 ## Approval boundary
 
-These documents describe the current prototype and broader product direction. Local app implementation is complete; optional free deployment preparation is documented in [the deployment guide](deployment.md).
+These documents describe the current app and the broader product direction. Work on a new branch, and merge to `main` only when Aarsh approves.
 
 ## Source design rule
 

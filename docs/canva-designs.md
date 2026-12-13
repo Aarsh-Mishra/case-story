@@ -16,6 +16,6 @@
 
 The warm cream, espresso text, coral action, sage status palette and Mitra illustration informed the interface. The frontend uses real responsive components; it does not use Canva page screenshots as backgrounds. The full designs are not authoritative for current layout, copy, routes, or behavior.
 
-The shared draft contains inconsistent demo details: its voice and review screens describe different water problems, timeline details vary, and phrases such as “Mitra understands” overstate what browser speech recognition does. The app only turns browser speech into a transcript for resident review; it does not interpret the report or generate follow-up questions. Do not use the draft's sample issue copy as the demo script.
+The shared draft contains inconsistent demo details: its voice and review screens describe different water problems, and timeline details vary. They were drawn before Mitra could hold a conversation. Use the [demo script](demo-script.md), not the draft's sample issue copy.
 
 The broader product vision and the implemented prototype are documented in the [product brief](product-brief.md). The mapping of design concepts to current screens is in the [Canva-to-prototype map](canva-design-map.md). This documentation pass does not edit the Canva files.

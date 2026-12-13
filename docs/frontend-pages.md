@@ -1,6 +1,6 @@
 # Frontend pages and API calls
 
-**Status: as-built guide for the Round 2 prototype. The broader product may grow beyond these pages. Canva files are draft visual references, not approved screen specifications.**
+**Status: guide to the current app. The broader product may grow beyond these pages. Canva files are draft visual references, not approved screen specifications.**
 
 ## Shared visual rules
 
@@ -8,7 +8,7 @@
 - Mobile is the resident's primary layout. The coordinator queue should be comfortable on a laptop and still usable on a phone.
 - Each screen has one main action. Do not add analytics, dense cards, or generic admin controls.
 - Show only the information needed for the current role. Never show a resident-wide feed of private issue details.
-- Keep one visible Home link in the navigation. Signed-in users go to their workspace; signed-out users go to the public landing page.
+- Signed-in users have a Home link to their workspace. Signed-out pages have no Home link; the logo opens the landing page.
 - Keep a compact profile button beside Home. The profile shows account email, current community, and the active community role with its responsibilities.
 - Keep clear listening, stopped, correction, loading, empty, error, and saved states. Explain clearly if speech is unavailable.
 
@@ -68,7 +68,7 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** responder or resident, at `/issues/talk`. Opens from “Talk to Mitra”, “Answer by voice”, or “Update by voice” on one issue.
 
-**Content:** the same conversation panel as “Tell Mitra”. Mitra reads one waiting issue, listens, reads the note back, and moves to the next issue after a yes.
+**Content:** the same conversation panel as “Tell Mitra”. Mitra reads one waiting issue, listens, reads the note back, and moves to the next issue after a yes. For a resolved issue, Mitra asks the resident if it is really fixed: yes confirms it, and no reopens it with the reason.
 
 **API:** `POST /api/v1/communities/:communityId/issue-conversation`, then the status, updates, or confirmation route.
 
@@ -84,11 +84,11 @@ Show assigned issues and their current status, with a direct open action.
 
 ## Page 6 — Resident issue detail
 
-**Who:** reporting resident.
+**Who:** a resident who reported or joined the issue.
 
-**Content:** issue title, current status, assigned team/person when appropriate, location, and a chronological timeline. Timeline updates are text. Resident can add a reply or answer a request for more information. Do not show other residents' reports. Browser read-aloud is available for the report summary on review, not the issue timeline.
+**Content:** issue title, current status, assigned team/person when appropriate, location, and a chronological timeline. The resident can reply, answer a request for more information, and confirm or reopen a resolved issue, by voice or on screen. Mitra reads the team's note aloud in the resident's language. Do not show other residents' reports.
 
-**API:** `GET /api/v1/issues/:issueId`; `POST /api/v1/issues/:issueId/updates` for a confirmed reply.
+**API:** `GET /api/v1/issues/:issueId`; `POST /api/v1/issues/:issueId/updates` for a confirmed reply; `POST /api/v1/issues/:issueId/confirmation` when it is fixed; `PATCH /api/v1/issues/:issueId/status` to reopen.
 
 ## Page 7 — Coordinator issue queue
 
@@ -106,9 +106,9 @@ Show assigned issues and their current status, with a direct open action.
 
 **Who:** coordinator or assigned responder.
 
-**Content:** same issue summary and resident-visible timeline. Coordinator can assign a responder and change status. Coordinator or assigned responder can post an update. Responder sees only assigned issues and can update progress/status. Every status change creates a timeline event.
+**Content:** same issue summary and resident-visible timeline. Coordinator can assign the suggested responder or another one, correct the priority, and change status. Coordinator or assigned responder can post an update. Responder sees only assigned issues and can update them on screen or with “Update by voice”. Every status change creates a timeline event.
 
-**API:** `GET /api/v1/issues/:issueId`; coordinator uses `PATCH /api/v1/issues/:issueId/assignment`; coordinator/assigned responder uses `PATCH /api/v1/issues/:issueId/status`; either authorized team role may use `POST /api/v1/issues/:issueId/updates`.
+**API:** `GET /api/v1/issues/:issueId`; coordinator uses `PATCH /api/v1/issues/:issueId/assignment` and `PATCH /api/v1/issues/:issueId/priority`; coordinator/assigned responder uses `PATCH /api/v1/issues/:issueId/status`; either authorized team role may use `POST /api/v1/issues/:issueId/updates`.
 
 ## API call map by user journey
 
@@ -119,13 +119,16 @@ Show assigned issues and their current status, with a direct open action.
 | Create or join workspace | `POST /api/v1/communities`, `GET /api/v1/communities`, `POST /api/v1/invitations/preview`, `POST /api/v1/invitations/accept` |
 | Create invitation | `POST /api/v1/communities/:communityId/invitations` |
 | Resident opens own issues | `GET /api/v1/communities/:communityId/issues` |
-| Resident speaks and corrects | No request until confirmed |
+| Resident speaks and corrects | `POST /api/v1/communities/:communityId/conversation`, which saves nothing |
 | Resident shares issue | `POST /api/v1/communities/:communityId/issues` |
+| Resident joins a matching issue | `POST /api/v1/issues/:issueId/join` |
 | Coordinator/responder loads queue | `GET /api/v1/communities/:communityId/issues` with role-safe filters |
 | Team or resident opens issue history | `GET /api/v1/issues/:issueId` |
 | Coordinator assigns | `PATCH /api/v1/issues/:issueId/assignment` |
 | Team changes status | `PATCH /api/v1/issues/:issueId/status` |
 | Resident/team posts visible update | `POST /api/v1/issues/:issueId/updates` |
+| Worker or resident talks about an issue | `POST /api/v1/communities/:communityId/issue-conversation`, which saves nothing |
+| Resident confirms the repair | `POST /api/v1/issues/:issueId/confirmation` |
 
 ## Responsive review checklist
 

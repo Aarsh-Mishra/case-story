@@ -1,6 +1,6 @@
 # API design — versioned community issue desk
 
-**Status: API source of truth for the implemented Round 2 prototype.** Routes use `/api/v1`; breaking contract changes use a new major path such as `/api/v2`. Future product capabilities are not implied by this contract.
+**Status: API source of truth for the current app.** Routes use `/api/v1`; breaking contract changes use a new major path such as `/api/v2`. Future product capabilities are not implied by this contract.
 
 ## API versioning
 
@@ -15,7 +15,7 @@
 - JSON request/response bodies use UTF-8. Use ISO 8601 UTC timestamps.
 - Authentication is a signed JWT with a 24-hour expiry in an `HttpOnly`, `SameSite` cookie. The cookie is `Secure` in production; the frontend never reads the token.
 - All community and issue routes require membership in the community in the URL. Check membership and role on every request; never trust a client-supplied role or user ID.
-- Residents can read and update their own issues. Coordinators can manage issues in their community. Responders can read/update issues assigned to them. No resident-wide issue feed is exposed by default.
+- Residents can read and reply to issues they reported or joined. Coordinators can manage issues in their community. Responders can read/update issues assigned to them. No resident-wide issue feed is exposed by default.
 - All updates on an issue are visible to its reporter and the responsible community team. The prototype has no private staff-only notes.
 - Saving an issue means sharing it inside the selected community workspace. It does not contact a government or municipal service.
 - Standard error: `{"error":{"code":"...","message":"..."}}`. Validation responses use a generic message and do not echo submitted values.
@@ -101,7 +101,7 @@ Accept an invitation code and create a membership for the signed-in user. Reques
 
 ### `GET /api/v1/communities/:communityId/issues`
 
-Return issues visible to the current role. Residents receive their own reports; coordinators receive all issues in the community; responders receive issues assigned to them. Optional query parameters are `status` and `limit` (1–100). Residents see their latest updates first. Teams see emergencies, then urgent and overdue issues, with resolved issues last. Results are shaped as the issue response, including confirmed report details needed by the responsible team. No unrelated resident email or public feed is exposed. The response is `{ "issues": [ ... ], "nextCursor": null }`.
+Return issues visible to the current role. Residents receive issues they reported or joined; coordinators receive all issues in the community; responders receive issues assigned to them. Optional query parameters are `status` and `limit` (1–100). Residents see their latest updates first. Teams see emergencies, then urgent and overdue issues, with resolved issues last. Results are shaped as the issue response, including confirmed report details needed by the responsible team. No unrelated resident email or public feed is exposed. The response is `{ "issues": [ ... ], "nextCursor": null }`.
 
 ### `POST /api/v1/communities/:communityId/issues/check`
 
@@ -196,7 +196,7 @@ Coordinator-only. Assign to a responder membership in the same community, or cle
 
 ### `PATCH /api/v1/issues/:issueId/status`
 
-Coordinator or assigned responder, plus the reporter for reopening only. Accept only supported transitions: `submitted`, `acknowledged`, `in_progress`, `needs_info`, and `resolved`. Include an optional short update visible to the reporter. Store the new status and timeline event atomically.
+Coordinator or assigned responder, plus the issue's residents for reopening only. Accept only supported transitions: `submitted`, `acknowledged`, `in_progress`, `needs_info`, and `resolved`. Include an optional short update visible to the reporter. Store the new status and timeline event atomically.
 
 ```json
 {
@@ -209,7 +209,7 @@ Allowed transitions are `submitted -> acknowledged | in_progress | needs_info | 
 
 ### `POST /api/v1/issues/:issueId/updates`
 
-The reporter, community coordinator, or assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. When the reporter replies to a `needs_info` issue, it returns to `in_progress` if a responder is assigned, otherwise `acknowledged`. Return the updated issue, including its event history.
+A resident of the issue, a community coordinator, or the assigned responder can add a short visible reply/update. This supports a resident answering a follow-up and a team posting progress. Speech-to-text may happen in the browser, but only the user's confirmed text is submitted. When a resident replies to a `needs_info` issue, it returns to `in_progress` if a responder is assigned, otherwise `acknowledged`. Return the updated issue, including its event history.
 
 ```json
 { "message": "It is still low on the third floor." }
@@ -236,18 +236,22 @@ Every issue query must include community membership and role checks. Every assig
 | Create a community | `POST /api/v1/communities` | Signed-in user | Create workspace and coordinator membership. |
 | Join a community | `POST /api/v1/invitations/accept` | Signed-in user | Add invited role membership. |
 | Community home opens | `GET /api/v1/communities` | Signed-in user | Select workspace and role. |
-| Resident issue list | `GET /api/v1/communities/:id/issues` | Resident | Own reports and statuses only. |
+| Resident issue list | `GET /api/v1/communities/:id/issues` | Resident | Issues they reported or joined. |
 | Coordinator/responder queue | `GET /api/v1/communities/:id/issues` | Coordinator/responder | Community queue or assigned work. |
 | Resident confirms report | `POST /api/v1/communities/:id/issues` | Resident | Save confirmed report and create timeline. |
-| Open issue detail | `GET /api/v1/issues/:id` | Reporter/team | Current record and visible timeline. |
+| Join a matching issue | `POST /api/v1/issues/:id/join` | Resident | Add their report to an existing issue. |
+| Open issue detail | `GET /api/v1/issues/:id` | Issue's residents/team | Current record and visible timeline. |
 | Assign issue | `PATCH /api/v1/issues/:id/assignment` | Coordinator | Set responder and record event. |
 | Update status | `PATCH /api/v1/issues/:id/status` | Coordinator/assigned responder | Change status and add visible update. |
-| Add a reply/update | `POST /api/v1/issues/:id/updates` | Reporter/team | Append visible timeline entry. |
-| Talk with Mitra | `POST /api/v1/communities/:id/conversation` | Resident | Choose the next question without saving anything. |
+| Correct the priority | `PATCH /api/v1/issues/:id/priority` | Coordinator | Set the priority and restart the deadline. |
+| Add a reply/update | `POST /api/v1/issues/:id/updates` | Issue's residents/team | Append visible timeline entry. |
+| Confirm a repair | `POST /api/v1/issues/:id/confirmation` | Issue's residents | Mark the repair as confirmed. |
+| Report to Mitra | `POST /api/v1/communities/:id/conversation` | Resident | Choose the next question without saving anything. |
+| Talk about existing issues | `POST /api/v1/communities/:id/issue-conversation` | Responder/resident | Hear, update, or answer about waiting issues. |
 
 ## Safe defaults
 
-- Validate all fields and lengths on the server. Add rate limiting before any hosted release.
+- Validate all fields and lengths on the server. Voice requests are limited per user; sign-in attempts are not limited yet.
 - Check request origin on state-changing routes.
 - Redact credentials and never log passwords, cookies, tokens, raw speech, transcripts, complaint content, or personal location details.
 - Keep issue access within community boundaries. Return no information about cross-community records.

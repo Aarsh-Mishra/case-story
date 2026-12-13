@@ -1,6 +1,6 @@
 # Final product decisions and implementation choices
 
-This file records the settled product scope and implementation choices. Optional deployment setup is documented separately; creating live hosted services requires a final user review.
+This file records the settled product scope and implementation choices.
 
 ## Finalized product scope
 
@@ -16,15 +16,15 @@ This file records the settled product scope and implementation choices. Optional
 | Matching reports | A resident may join a matching issue instead of creating a duplicate. Before joining they see only its type, place, status, and number of reports. After joining they see its history. Reports about a flat or home are never matched. |
 | Closing an issue | “Resolved” is the team's claim. The issue shows “Waiting for resident” until a resident of that issue confirms the repair. A “no” reopens it with the resident's reason. If nobody answers, it stays resolved and unconfirmed. |
 | Worker voice | A responder can finish the whole job queue by speaking. Mitra reads every note back, and only a clear yes sends it. |
-| Translation | Mitra reads reports and notes aloud in the listener's language. The original words stay in the timeline. A translation that adds a number is rejected. |
-| Issue visibility | Residents see issues they reported or joined; coordinators see the community queue; responders see issues assigned to them. No resident-wide public feed by default. All issue updates shown in the prototype are visible to the reporter and responsible team. |
+| Translation | Mitra reads reports and notes aloud in the listener's language. The original words stay in the timeline. A translation that adds a number or a sentence is rejected. |
+| Issue visibility | Residents see issues they reported or joined; coordinators see the community queue; responders see issues assigned to them. No resident-wide public feed by default. All issue updates are visible to the issue's residents and the responsible team. |
 | Languages | Sarvam understands and speaks 11 languages, including mixed Hindi-English. Mitra follows the language used to describe the problem, and the resident can change it. Without the service, the browser recognizes the selected language. |
 | Voice service | Sarvam provides speech-to-text, understanding, and speech. The key stays on the server. Each part has a fallback: browser speech, the triage rules, then typing. The conversation's steps are decided by `backend/app/logic/conversation.py`, not by the AI, so the AI can never share a report by itself. |
 | Voice privacy | Audio goes through the API to Sarvam and is not stored or logged by Apni Baat. The screen tells residents that a voice service is used. |
 | Integrations | Apni Baat is a standalone product. It does not depend on government or municipal systems, and the prototype does not submit issues to them. |
-| Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report through team assignment/update to a visible resolution. The demo issue is illustrative only. |
+| Demo | One fictional apartment community and one issue, demonstrated from a resident's voice report, through the worker's voice update, to the resident's confirmation. The demo issue is illustrative only. |
 | Simplicity | Keep the prototype to the complete resident-to-team loop. No public feed, analytics dashboard, push notifications, payments, emergency response, photo uploads, or live audio streaming in v1. |
-| Code approval | Aarsh approved local app code, migrations, and Docker Compose on 28 November 2026. Deployment preparation is now in scope; the live service has not yet been created. |
+| Code approval | Aarsh approved local app code, migrations, and Docker Compose on 28 November 2026. The app was first hosted on Render on 29 November 2026; see [Deployment](deployment.md). |
 
 ## Confirmed technical requirements
 
@@ -51,9 +51,9 @@ This file records the settled product scope and implementation choices. Optional
 | Structure | Top-level `frontend/` and `backend/`; SQL migrations in `backend/migrations/` | Keep backend startup code and the schema changes it applies together, with no npm workspaces. |
 | Local launch | Docker Compose starts app and PostgreSQL without AI-provider secrets | Satisfies the supplied hackathon launch rule. |
 
-## Prototype limits and remaining user work
+## Prototype limits
 
-Canva files remain draft visual references; their copy and layouts are not approved screen specifications. Hindi and English real-microphone voice have been confirmed by the user in their local browser. Recognition quality and availability differ by browser; code-switched voice reliability has not been verified across environments. The demo video and PDF pitch deck are handled separately from this codebase status.
+Canva files remain draft visual references; their copy and layouts are not approved screen specifications. Speech quality differs by language, microphone, and background noise.
 
 Sarvam is the main voice service and browser speech is the fallback. Pipecat is not used. See [Progress and handoff](progress.md) for the current behavior.
 
@@ -63,4 +63,3 @@ Sarvam is the main voice service and browser speech is the fallback. Pipecat is 
 - A public board exposing residents' reports to all community members.
 - Legal case intake, police workflows, payments, access control, analytics, and emergency dispatch.
 - A large generic role/permission engine or microservice architecture.
-- Creating or publishing a live hosted service before the final configuration review.

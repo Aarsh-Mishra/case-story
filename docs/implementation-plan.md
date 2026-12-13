@@ -1,6 +1,6 @@
-# Implementation plan — local prototype
+# How the app is built
 
-**Status: Round 2 implementation complete.** The broader product scope is in [Product brief](product-brief.md). Optional free hosting is documented in [Deployment](deployment.md).
+**Status: all planned features are built.** The product scope is in [Product brief](product-brief.md), and hosting is in [Deployment](deployment.md).
 
 ## Stack
 
@@ -24,6 +24,7 @@ case-story/
 │       ├── logic/                  # Frontend workflow state and actions
 │       ├── crud/                   # HTTP calls grouped by resource
 │       ├── models/                 # Frontend types and labels
+│       ├── storage/                # Unfinished report and chosen language
 │       ├── main.tsx                # Browser entry and router provider
 │       └── styles.css
 ├── backend/
@@ -32,14 +33,17 @@ case-story/
 │   │   ├── logic/                  # Permissions and business rules
 │   │   ├── crud/                   # PostgreSQL queries and transactions
 │   │   ├── models/                 # Pydantic request and response schemas
-│   │   ├── infrastructure/         # Database pool, auth, errors, logging
+│   │   ├── infrastructure/         # Database, auth, errors, logging, limits, Sarvam
 │   │   ├── main.py                 # FastAPI configuration and startup
 │   │   ├── migrate.py              # Apply SQL migrations
 │   │   └── seed.py                 # Optional local test fixture; never runs at startup
 │   ├── migrations/                 # Versioned PostgreSQL SQL
 │   ├── Dockerfile
 │   └── requirements.txt
-├── docs/                           # Product, API, design, and recovery plan
+├── docs/                           # Product, API, design, and handoff
+├── AGENTS.md                       # Rules for coding agents
+├── Dockerfile.deploy               # Builds the hosted version
+├── render.yaml                     # Render settings
 ├── docker-compose.yml
 └── README.md
 ```
@@ -49,18 +53,19 @@ case-story/
 - **Frontend:** page → logic → CRUD → API. Pages render UI; logic owns interaction state; CRUD modules call the API; models describe browser data.
 - **Backend:** router → logic → CRUD → models. Routers bind HTTP input and declare response models; logic checks permissions and applies rules; CRUD owns SQL; Pydantic models validate request and response shapes.
 - Pydantic models use camelCase aliases on the wire and snake_case in Python, and reject extra input fields. FastAPI validates request bodies before calling a route and validates/serializes results declared with `response_model`.
+- `triage` owns the word rules, `understanding` and `update_understanding` combine them with the AI, and `conversation` and `issue_conversation` choose what Mitra says next.
 - `issues` owns issue access, assignment, valid status transitions, and events. `communities` owns membership and invitation rules. `auth` owns passwords and sessions.
 - Keep functions small and names familiar. Add a module or dependency only when it makes the workflow clearer or safer.
 
 ## Core data and permissions
 
-The SQL schema contains users, communities, memberships, invitations, issues, and issue events. Membership roles are scoped to a community. Database constraints keep issue reporters and assigned responders in the same community. Creating an issue and its first event, or changing status/assignment and its event, must commit together.
+The SQL schema contains users, communities, memberships, invitations, issues, issue followers, and issue events. Membership roles are scoped to a community. Database constraints keep issue reporters and assigned responders in the same community. Creating an issue and its first event, or changing status/assignment and its event, must commit together.
 
-Residents see only their own reports. Coordinators see their community queue. Responders see issues assigned to them. A resident confirms sharing before issue creation; no general member feed or government integration is included.
+Residents see issues they reported or joined. Coordinators see their community queue. Responders see issues assigned to them. A resident confirms sharing before issue creation; no general member feed or government integration is included.
 
-## Implemented delivery
+## Current state
 
-The layered frontend and backend, Compose startup, account/community flows, resident voice report and review, coordinator queue/assignment, responder updates/resolution, and resident issue history are implemented. Build, backend unit tests, and the Playwright journey have passed; evidence and remaining manual checks are tracked in [the recovery plan](prototype-recovery-plan.md). Canva files are still drafts and were not approved as exact UI specifications.
+See [Progress and handoff](progress.md) for what is built, the latest test results, and the known gaps.
 
 ## Out of scope
 
