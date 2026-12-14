@@ -1,10 +1,10 @@
 # Instructions for coding agents
 
-Read [docs/progress.md](docs/progress.md) first. It has the goal, the [judging criteria](docs/progress.md#how-we-are-judged), the current state, what to work on, and the known gaps. Update it in the same commit as each change.
+Read [docs/progress.md](docs/progress.md) first. It has the current state, [what is next](docs/progress.md#what-is-next), and the known gaps. Update it in the same commit as each change.
 
 ## Now
 
-The app is finished. The finale is on 13 December 2026, so only polish it: small, tested changes that cannot break the [demo script](docs/demo-script.md).
+The planned app is finished and the finale is over. Nothing is in progress. Make small, tested changes that cannot break the [demo script](docs/demo-script.md), and ask Aarsh before starting a large feature.
 
 ## Rules
 

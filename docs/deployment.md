@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is hosted on Render and was last deployed by hand from `main` on 13 December 2026. The address is in the Render dashboard. It is the backup for the finale; the demo runs on a laptop.
+The app is hosted on Render and was last deployed by hand from `main` on 13 December 2026. The address is in the Render dashboard. It is the backup; the main demo runs on a laptop.
 
 - **To update it:** in Render, open the service and choose **Manual Deploy → Deploy latest commit**. Pushing to GitHub does not update it.
 - **Settings it needs:** `DATABASE_URL`, `JWT_SECRET`, and `SARVAM_API_KEY`. Without the Sarvam key, it uses browser speech and the app's own rules.

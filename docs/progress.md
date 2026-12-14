@@ -2,60 +2,20 @@
 
 **Read this first when picking up the project.** Update it in the same commit as each feature.
 
-Last updated: 13 December 2026, before the finale.
+Last updated: 14 December 2026, after the finale.
 
 ## Where we are
 
 - **All planned features are built** and merged into `main`. No large feature is in progress.
-- **The demo runs on Aarsh's laptop** with Docker. Aarsh tested it with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed on 13 December 2026.
+- **The main demo runs on Aarsh's laptop** with Docker. Aarsh tested it with a real voice, and tests 1 to 12 of the [test cases](test-cases.md) passed on 13 December 2026.
 - **A hosted copy is the backup.** It runs the same app on Render. See [Deployment](deployment.md).
-- **What is left is polish.** See [Finale day](#finale-day).
+- **The finale is over.** Apni Baat was a finalist at the Scaler × Wispr "India Runs on Voice" hackathon on 13 December 2026. See [What is next](#what-is-next).
 
 ## What we are building
 
-Apni Baat is a shared repair desk for apartment societies. A resident tells Mitra, the voice helper, what is wrong. The coordinator assigns a worker. The worker updates the job by speaking. Mitra then asks the resident if it is really fixed: yes confirms it, and no reopens it. Each person can use their own language.
+Apni Baat handles apartment society complaints by voice. A resident tells Mitra, the voice helper, what is wrong. The coordinator assigns a worker. The worker updates the job by speaking. Mitra then asks the resident if it is really fixed: yes confirms it, and no reopens it. Each person can use their own language.
 
-## Goal
-
-Place in the top 15 at the Scaler × Wispr "India Runs on Voice" finale on 13 December 2026. The day includes a 5-hour build.
-
-See [How we are judged](#how-we-are-judged) for the scoring.
-
-**What sets it apart:** the repair worker also updates by speaking, and a repair counts as confirmed only when the resident says it is fixed. Protect these two flows first.
-
-## How we are judged
-
-From the organiser's finale email. Use this to choose what to polish: a change that helps no row below can wait.
-
-**Round 1: every team, scored by mentors, 100 points**
-
-| Criterion | Points | What mentors look for | What we show |
-| --- | --- | --- | --- |
-| Build depth | 50 | The logic, data, and fallbacks built beyond the APIs | Our own rules for priority, duplicates, deadlines, and the best worker; checks on the AI; a fallback for each voice and AI service |
-| Live reliability | 20 | Mentors use it themselves, off-script, and it holds up | Unclear answers, corrections, silence, and lost connections are handled; nothing is saved without a yes |
-| Voice-first flow | 15 | How much of the core task runs on voice | The resident reports, answers, and confirms by voice; the worker hears and updates jobs by voice |
-| User fit for voice | 15 | A clear user, a real pain point, and why voice wins | Workers with busy hands, and residents who would rather speak than type, each in their own language |
-
-**Round 2: top 15 teams, scored by the jury, 100 points**
-
-| Criterion | Points | What the jury looks for |
-| --- | --- | --- |
-| Problem and market opportunity | 25 | Who it is for, and how big the opportunity is |
-| Competitive edge and adoption potential | 25 | Competition, why voice wins, and what is hard to copy |
-| Technical depth and relevance | 25 | Whether the product solves the problem it describes |
-| Risks and challenges | 25 | What could go wrong, and how we would handle it |
-
-**Special awards, separate from the top 15:** Best UX, Moonshot (most ambitious), and Best Use of Voice (voice at its most useful).
-
-**Rules and expectations**
-
-- The finale continues the Round 2 project; there is no new problem statement.
-- The 5-hour build is for polishing and for using the mentors' feedback.
-- AI coding assistants, our own API keys, and other services are allowed.
-- A local app or a hosted app is fine.
-- The final deliverables are announced in the opening keynote. Write them here as soon as they are known.
-
-**Order of the day:** opening keynote, 5-hour build, Round 1, Round 2, awards.
+**What sets it apart:** the worker also updates by speaking, and a complaint is closed only when the resident says it is fixed. Protect these two flows first.
 
 ## Steps
 
@@ -66,7 +26,7 @@ From the organiser's finale email. Use this to choose what to polish: a change t
 | 3. Mitra conversation: follow-up questions and spoken corrections | Done | `feat/mitra-conversation` |
 | 4. Worker voice updates and resident voice confirmation | Done | `feat/worker-voice` |
 | 5. Fallbacks and off-script testing | Done | `feat/tough-testing` |
-| 6. Demo script, pitch, and jury answers | Demo script done and rehearsed; Aarsh is practising the pitch | `feat/demo-ready` |
+| 6. Demo script | Done | `feat/demo-ready` |
 
 Each branch started from the one before it, and all of them are merged into `main`. Start new work on a new branch, and merge only when Aarsh approves.
 
@@ -115,7 +75,6 @@ Each branch started from the one before it, and all of them are merged into `mai
 - `translate()` keeps text that is already English, and rejects Hinglish when English was asked for.
 - `repeatIfLost()` in `crud/api.ts` repeats a lost request once. Only requests that save nothing use it.
 - Reporting and existing issues now share the remembered language, so the greeting is in the right language.
-- Pitch notes are kept outside the public repository.
 - The landing page now scrolls and explains the whole app (`LandingStory.tsx` and `LandingSections.tsx` in `frontend/src/pages/public/`). If a rule, language, or target time changes, update its text there too.
 - Landing page sections now stack and appear while scrolling (`useScrollStory.ts` and `styles.css`), with no new library. A section needs `data-layer` to stack and an item needs `data-reveal` to appear.
 - “No, this is a different problem” now counts as a no. Before, Mitra asked about the same issue again (`says_different()` in `understanding.py`).
@@ -160,30 +119,21 @@ Last results: 79 backend tests passed. All five browser tests passed with and wi
 - The home page numbers count up to 100 issues, the most that one request returns.
 - Sign-in has no rate limit.
 
-## Finale day
+## What is next
 
-There are 5 hours. Only polish, and keep `main` working at all times.
-
-**Order of work**
-
-1. Go through Part A of the [test cases](test-cases.md), then run the [demo script](demo-script.md) once on the venue's Wi-Fi, before changing anything.
-2. Fix what mentors find, starting with anything that stops a voice step.
-3. Then take small items from the list below, one at a time.
-4. Stop changing code one hour before judging. Reset the demo data and rehearse.
+Nothing is in progress. Before starting a large feature, check the idea with a few workers and a facility manager.
 
 **Small items, most useful first**
 
 | Item | Where | Done when |
 | --- | --- | --- |
-| Add words that mentors used and the rules missed | `backend/app/logic/triage_words.py` | A test contains the missed sentence |
+| Add words that people use and the rules miss | `backend/app/logic/triage_words.py` | A test contains the missed sentence |
 | Show the microphone, Yes, and No buttons in Hindi when Hindi is chosen | `frontend/src/components/voice/ConversationPanel.tsx` and the pages that pass `yesOrNo` | The browser tests pass, with their button names updated |
 | Limit repeated sign-in attempts | `backend/app/logic/auth.py`, using the idea in `infrastructure/rate_limit.py` | A test covers it, and the demo accounts can still switch quickly |
 
-**Do not start today:** photos, notifications, phone calls, payments, maps, new user roles, a new AI service, or a redesign. They are future ideas for the pitch.
+**Larger ideas, not built:** phone calls from Mitra, photos, notifications, and screens in Indian languages. Ask Aarsh before starting one.
 
-**If a change goes wrong:** go back to the working version with `git switch main`, then run `docker compose up -d --build`. Building needs good internet, so try changes early.
-
-**After the finale:** replace the Sarvam key in `.env` and on Render.
+**If a change goes wrong:** go back to the working version with `git switch main`, then run `docker compose up -d --build`.
 
 ## Working rules
 
@@ -193,4 +143,4 @@ There are 5 hours. Only polish, and keep `main` working at all times.
 - Do not log speech, issue text, or locations. Do not add GitHub Actions.
 - Push with Aarsh's personal GitHub account over SSH. The `gh` command is signed in to a work account, so do not use it here.
 - The Sarvam key lives only in `.env` and in Render's settings. Never print, log, or commit it.
-- Pitch and jury notes are PDFs in `docs/private/` on Aarsh's laptop. Git ignores that folder, so never add it.
+- Private notes are in `docs/private/` on Aarsh's laptop. Git ignores that folder, so never add it.
